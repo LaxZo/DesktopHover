@@ -20,7 +20,7 @@
 
 ---
 
-Desktop Hover ir Windows lietotne, kas darbojas sistēmas teknē un rāda lokāla faila priekšskatījumu, kad uz tā uzved peli darbvirsmā vai File Explorer. Apskati attēlu, noklausies audio, noskaties video vai ieskaties koda failā. Aizvirzot peli, priekšskatījums aizveras un atskaņošana apstājas. Ar **Ctrl+Alt+P** pēdējo priekšskatījumu var paturēt atvērtu interaktīvā logā.
+Desktop Hover ir Windows lietotne, kas darbojas sistēmas teknē un rāda lokāla faila priekšskatījumu, kad uz tā uzved peli darbvirsmā vai File Explorer. Apskati attēlu, noklausies audio, noskaties video vai ieskaties koda failā. Aizvirzot peli, priekšskatījums aizveras un atskaņošana apstājas. Ar **Ctrl+Alt+P** pēdējo priekšskatījumu var paturēt atvērtu interaktīvā logā. Priekšskatījuma parādīšana, uzvedot peli, līdzinās QTTabBar priekšskatījuma funkcijai un pārlūka paplašinājumam Hover Zoom+.
 
 <p align="center">
   <img src="docs/assets/image-preview.png" width="720" alt="Attēla priekšskatījums ar faila nosaukumu, izmēriem un faila lielumu">

@@ -1,5 +1,7 @@
 # Screenshot assets
 
+The hover-preview interaction shown in these screenshots is similar to QTTabBar's preview feature and the Hover Zoom+ browser extension: content appears when you rest the pointer over a file.
+
 The two Settings screenshots were captured on **2026-11-13** with Desktop Hover **1.5.2**. The other nine screenshots are from **2026-11-01**. All use the application's Windows Forms controls in English with a 720 × 540 preview limit, a 0.45-second delay and 65% playback volume. Interface animations are disabled for stable captures. The Settings window has a 1000 × 780 content area at 100% scaling.
 
 | File | Content |

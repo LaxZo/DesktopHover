@@ -20,7 +20,7 @@
 
 ---
 
-Desktop Hover is a Windows tray app that previews a local file when you rest the pointer over it on the desktop or in File Explorer. See an image, listen to an audio clip, watch a video, or inspect a source file. Move away and the preview closes; media playback stops with it. Press **Ctrl+Alt+P** to keep the last preview open in an interactive window.
+Desktop Hover is a Windows tray app that previews a local file when you rest the pointer over it on the desktop or in File Explorer. See an image, listen to an audio clip, watch a video, or inspect a source file. Move away and the preview closes; media playback stops with it. Press **Ctrl+Alt+P** to keep the last preview open in an interactive window. Its hover-preview interaction is similar to QTTabBar's preview feature and the Hover Zoom+ browser extension.
 
 <p align="center">
   <img src="docs/assets/image-preview.png" width="720" alt="Desktop Hover showing a sample landscape image with its filename, dimensions and file size">
