@@ -67,13 +67,13 @@ namespace DesktopHover
                 Until(() => window.CurrentPath == extra && Field<TextPreviewContent>(window, "textPreview") != null, 5000);
                 var md = Field<TextPreviewContent>(window, "textPreview");
                 int rows = md.Lines.Length;
-                var widths = md.MarkdownExtents;
+                var widths = md.LineExtents;
                 Set(window, "textOffset", 36);
-                int anchor = md.Lines[36].MarkdownBlock;
+                int anchor = md.Lines[36].SourceRow;
                 window.ClientSize = new Size(860, 450);
                 Pump(100);
-                Check(widths != null && widths == md.MarkdownExtents && md.Lines.Length < rows &&
-                    md.Lines[Field<int>(window, "textOffset")].MarkdownBlock == anchor,
+                Check(widths != null && widths == md.LineExtents && md.Lines.Length < rows &&
+                    md.Lines[Field<int>(window, "textOffset")].SourceRow == anchor,
                     "resizing Markdown reuses measured widths and keeps the paragraph in view");
                 Check(Array.TrueForAll(md.Lines, line => line.Text.Length == 0 || !Char.IsLowSurrogate(line.Text[0])),
                     "Markdown wrapping keeps surrogate pairs together");

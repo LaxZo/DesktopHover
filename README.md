@@ -45,7 +45,7 @@ Requires **64-bit Windows**, .NET Framework 4.x with Windows Forms and WPF, and 
 
 For a portable copy, keep `DesktopHover.exe`, [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) together. The [repository ZIP](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip) includes all three. Desktop Hover supports the Windows desktop and File Explorer only.
 
-**v1.7** lets you browse a folder with <kbd>Alt+←</kbd> and <kbd>Alt+→</kbd> in a pinned window. Pinning keeps your place in audio, video and PowerPoint. Large folders and Markdown previews load faster.
+**v1.8** adds text selection and copying to pinned text, code and Markdown previews. Toggle line wrapping with <kbd>Alt+Z</kbd>, or scroll sideways to read long lines of code. The footer shows how much of the file is loaded.
 
 The download button points to the latest published release. The older [v1.6 download](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) displays **1.5.2** in its file properties.
 
@@ -124,6 +124,10 @@ Choose **Dark**, **Light** or **Translucent**, use the Windows accent color and 
 
 ### Code, without launching an editor
 
+Press <kbd>Alt+Z</kbd> to fit long lines in the pinned window. The selected title below spans two rows on screen. Copy it with <kbd>Ctrl+C</kbd> and it pastes as a single line.
+
+![Desktop Hover v1.8 shows the title of Fjord.png selected across two visual rows of line 2. The pink arrow shows that wrapping is on.](docs/assets/reader-en.png)
+
 The preview highlights keywords, strings, comments, numbers and other tokens. Its colors follow your chosen theme.
 
 ![C++ code preview in the dark theme](docs/assets/code-dark.png)
@@ -191,7 +195,9 @@ In Settings, select either shortcut, choose its modifier keys and key, then sele
 | Browse files in the same folder | Press **Alt+←** or **Alt+→**, or click the arrows beside the file counter. **2 / 7** means the second of seven available files. |
 | Browse PDF or TIFF pages and PowerPoint slides | Use **← / →**, the mouse wheel or the buttons beside the page counter. To jump directly, press **Ctrl+G** or click the page counter, enter a number and press **Enter**. Choosing a slide pauses the slideshow. |
 | Scroll text, code, Markdown or tables | **↑ / ↓** scroll one row. **Page Up / Page Down** scroll one screen. |
-| Search the loaded text or table | **Ctrl+F** opens search. **Enter** or **F3** selects the next match. **Shift+F3** selects the previous match. |
+| Read long lines | Press **Alt+Z** or click **Wrap lines**. Plain text and Markdown wrap automatically. Code starts unwrapped. Use **Shift+wheel**, **← / →** or the horizontal scrollbar to read across a wide line. |
+| Select and copy text, code or Markdown | Drag to select, double-click a word or extend the selection with **Shift+arrows**. **Ctrl+A** selects the loaded text. **Ctrl+C** or the Copy button copies the selection. |
+| Search the loaded text or table | **Ctrl+F** opens search. Select part of a line first to search for it. **Enter** or **F3** selects the next match. **Shift+F3** selects the previous match. |
 | Zoom or pan | Use **+ / −** or **Ctrl+wheel** to zoom. Drag to pan. Press **0** or double-click the image to fit it to the window. |
 | Play or pause | Press **Space** for audio, video, animated GIFs or a slideshow. |
 | Close | **Esc** dismisses the page-number field or search first. Otherwise it closes the pinned window. |
@@ -309,7 +315,7 @@ Preview files support MP4/MOV/WebM/M4V/AVI/WMV video and PNG/JPG/JPEG/WebP/BMP i
 ### Current limits
 
 - Previews work with **locally available files**. Network shares, mapped network drives and online-only cloud files are skipped.
-- Text previews read up to **256 KiB**, **300 lines** and **500 characters per line**. Hover shows the beginning; the pinned window can scroll through the loaded lines. Shortened previews are marked in the footer.
+- Text, code and Markdown previews read up to **256 KiB** and **300 source lines**. Each line can show up to **500 columns on hover** or **4,096 when pinned**, counting expanded tabs. The pinned footer shows the line count and, for shortened previews, the loaded size and total file size. Selection and search cover the loaded text. Markdown copies the displayed text, including formatted headings and list markers.
 - Syntax coloring is a basic lexer, not a full language service. Code is displayed without being executed or edited.
 - HTML is displayed as source. SVG previews support static drawing elements in local files up to 2 MiB. Scripts, external resources, embedded images, filters and stylesheets are omitted.
 - Document/project parsing is limited to **512 MiB** per file; Adobe preview files have the separate limits above. ZIP packages also have limits on entries, XML and embedded images; encrypted, malformed or oversized content may be unavailable.
@@ -361,6 +367,8 @@ The suite checks background loading and cancellation, refresh state, missing-fil
 The test script warns when the portable executable and the source have different versions. Run `.\build.ps1` to update the copy used by the installer. To run just the stability checks after compiling the tests, use `.\.verification\Regression.exe .\.verification\stability stability`.
 
 To check folder navigation, Markdown resizing and playback continuity separately, run `.\.verification\Regression.exe .\.verification\version17 version17`.
+
+Run `.\.verification\Regression.exe .\.verification\reader reader` to check wrapping, scrolling, selection, copying and search. These checks use a test buffer and leave your clipboard untouched.
 
 ### Repository layout
 

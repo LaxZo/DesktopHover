@@ -18,6 +18,8 @@ The `-en` and `-lv` variants pair localized controls with matching captions. The
 
 ## Standalone screenshots
 
+The [English](reader-en.png) and [Latvian](reader-lv.png) pinned code screenshots were captured from the Windows x64 v1.8 portable build using a sample JavaScript file. Both show a selection spanning a wrapped line. The selected title copies as a single line. The older screenshot generator below does not overwrite these files.
+
 The hover-preview interaction shown in these screenshots is similar to QTTabBar's preview feature and the Hover Zoom+ browser extension: content appears when you rest the pointer over a file.
 
 The two Settings screenshots were captured on **2026-11-13** with Desktop Hover **1.5.2**. The other nine screenshots are from **2026-11-01**. All use the application's Windows Forms controls in English with a 720 × 540 preview limit, a 0.45-second delay and 65% playback volume. Interface animations are disabled for stable captures. The Settings window has a 1000 × 780 content area at 100% scaling.

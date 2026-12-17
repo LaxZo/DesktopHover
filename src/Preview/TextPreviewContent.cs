@@ -19,7 +19,8 @@ namespace DesktopHover
         internal TextSpan[] Spans;
         internal int Heading;
         internal bool CodeBlock, ListItem;
-        internal int MarkdownBlock, MarkdownOffset;
+        internal int SourceRow, SourceOffset;
+        internal List<int> Tabs;
     }
 
     internal sealed partial class TextPreviewContent
@@ -27,7 +28,13 @@ namespace DesktopHover
         private const int MaximumBytes = 256 * 1024;
         private const int MaximumLines = 300;
         private const int MaximumColumns = 500;
-        internal TextPreviewLine[] Lines;
+        private const int PinnedColumns = 4096;
+        internal TextPreviewLine[] Lines, SourceLines;
+        internal int LoadedBytes, LoadedLines;
+        internal int LayoutWidth, OverflowWidth;
+        internal float LayoutScale;
+        internal bool Wrapped;
+        internal int[][] LineExtents;
         internal string[][] TableRows;
         internal int TableColumns;
         internal int RowCount { get { return TableRows == null ? Lines.Length : TableRows.Length; } }
@@ -74,7 +81,7 @@ namespace DesktopHover
         }
 
         internal static TextPreviewContent Load(string path, System.Threading.CancellationToken cancellation = default(System.Threading.CancellationToken),
-            char? csvSeparator = null)
+            char? csvSeparator = null, bool pinned = false)
         {
             cancellation.ThrowIfCancellationRequested();
             if (!IsSupported(path) && !ArchiveListing.Supports(path)) throw new InvalidDataException("Unsupported text file.");
@@ -99,7 +106,9 @@ namespace DesktopHover
             }
             bool truncated = fileBytes > count;
             string encodingName;
-            string text = Decode(bytes, count, truncated, out encodingName);
+            Encoding encoding;
+            int preamble;
+            string text = Decode(bytes, count, truncated, out encodingName, out encoding, out preamble);
             RejectBinary(text);
             string extension = Path.GetExtension(path).ToLowerInvariant();
             if (extension == ".csv" || extension == ".tsv")
@@ -111,6 +120,8 @@ namespace DesktopHover
             }
             string language = LanguageFor(path);
             var lexer = language == "Markdown" ? null : new Lexer(language);
+            int limit = pinned ? PinnedColumns : MaximumColumns;
+            int skippedBytes = 0;
             var lines = new List<TextPreviewLine>();
             int start = 0;
             while (start <= text.Length && lines.Count < MaximumLines)
@@ -118,32 +129,41 @@ namespace DesktopHover
                 cancellation.ThrowIfCancellationRequested();
                 int end = start;
                 while (end < text.Length && text[end] != '\r' && text[end] != '\n') end++;
-                string line = NormalizeLine(text, start, end);
-                if (line.Length > MaximumColumns) truncated = true;
-                // Scan the complete (bounded) line so a comment after column 500 still
-                // affects the following line, even though only its first 500 columns show.
-                TextSpan[] spans = lexer == null ? null : lexer.Scan(line);
-                lines.Add(new TextPreviewLine {
-                    Text = line.Length > MaximumColumns ? line.Substring(0, MaximumColumns) : line,
-                    Spans = spans
-                });
+                var row = new TextPreviewLine { SourceRow = lines.Count };
+                string line = NormalizeLine(text, start, end, row, limit);
+                int length = Math.Min(line.Length, limit);
+                if (length < line.Length)
+                {
+                    if (Char.IsSurrogatePair(line, length - 1)) length--;
+                    truncated = true;
+                    int retained = length;
+                    if (row.Tabs != null)
+                        foreach (int tab in row.Tabs) retained -= 3 - tab % 4;
+                    skippedBytes += encoding.GetByteCount(text.Substring(start + retained, end - start - retained));
+                }
+                // Scan the complete line for multiline comments, even after the visible limit.
+                row.Spans = lexer == null ? null : lexer.Scan(line, length);
+                row.Text = line.Substring(0, length);
+                lines.Add(row);
                 if (end == text.Length) { start = text.Length + 1; break; }
                 start = end + 1;
                 if (text[end] == '\r' && start < text.Length && text[start] == '\n') start++;
             }
-            if (start <= text.Length) truncated = true;
+            if (start < text.Length) truncated = true;
             var content = new TextPreviewContent {
                 Lines = lines.ToArray(), LanguageName = language, EncodingName = encodingName,
+                LoadedLines = lines.Count - (start > text.Length && lines[lines.Count - 1].Text.Length == 0 ? 1 : 0),
+                LoadedBytes = preamble + encoding.GetByteCount(text.Substring(0, Math.Min(start, text.Length))) - skippedBytes,
                 IsCode = language != "Plain text" && language != "Markdown", Truncated = truncated, FileBytes = fileBytes
             };
             if (language == "Markdown") content.FormatMarkdown();
+            content.SourceLines = content.Lines;
             return content;
         }
 
-        private static string Decode(byte[] bytes, int count, bool truncated, out string name)
+        private static string Decode(byte[] bytes, int count, bool truncated, out string name, out Encoding encoding, out int offset)
         {
-            Encoding encoding;
-            int offset = 0;
+            offset = 0;
             bool explicitEncoding = true;
             if (count >= 4 && bytes[0] == 0xFF && bytes[1] == 0xFE && bytes[2] == 0 && bytes[3] == 0)
             { encoding = new UTF32Encoding(false, true, true); name = "UTF-32 LE"; offset = 4; }
@@ -192,13 +212,21 @@ namespace DesktopHover
                 throw new InvalidDataException("Binary files cannot be previewed as text.");
         }
 
-        internal static string NormalizeLine(string text, int start, int end)
+        internal static string NormalizeLine(string text, int start, int end, TextPreviewLine row = null, int limit = 0)
         {
             var line = new StringBuilder(end - start);
             for (int i = start; i < end; i++)
             {
                 char c = text[i];
-                if (c == '\t') line.Append(' ', 4 - line.Length % 4);
+                if (c == '\t')
+                {
+                    if (row != null && line.Length < limit)
+                    {
+                        if (row.Tabs == null) row.Tabs = new List<int>();
+                        row.Tabs.Add(line.Length);
+                    }
+                    line.Append(' ', 4 - line.Length % 4);
+                }
                 else if (Char.IsControl(c) || (c >= '\u202A' && c <= '\u202E') ||
                     (c >= '\u2066' && c <= '\u2069') || c == '\u2028' || c == '\u2029') line.Append(' ');
                 else line.Append(c);
@@ -271,8 +299,11 @@ namespace DesktopHover
                 types = new HashSet<string>(("bool boolean byte char decimal double dynamic float int integer long object sbyte short signed size_t string String uint ulong unsigned ushort var void wchar_t auto number symbol bigint never unknown any list dict set tuple bytes str Array Object Date Promise Task Exception IEnumerable List Dictionary Console std").Split(' '), StringComparer.Ordinal);
             }
 
-            internal TextSpan[] Scan(string line)
+            private int visibleLength;
+
+            internal TextSpan[] Scan(string line, int length)
             {
+                visibleLength = length;
                 var spans = new List<TextSpan>();
                 if (language == "Plain text") return spans.ToArray();
                 int i = 0;
@@ -397,10 +428,10 @@ namespace DesktopHover
                 }
             }
 
-            private static void Add(List<TextSpan> spans, int start, int end, TextTokenKind kind)
+            private void Add(List<TextSpan> spans, int start, int end, TextTokenKind kind)
             {
-                if (kind == TextTokenKind.Plain || start >= MaximumColumns) return;
-                end = Math.Min(end, MaximumColumns);
+                if (kind == TextTokenKind.Plain || start >= visibleLength) return;
+                end = Math.Min(end, visibleLength);
                 if (end > start) spans.Add(new TextSpan { Start = start, Length = end - start, Kind = kind });
             }
 

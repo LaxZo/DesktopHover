@@ -64,7 +64,7 @@ namespace DesktopHover
             window.ClientSize = new Size(520, 440);
             Call(window, "OpenFind");
             var lines = Field<TextPreviewContent>(window, "textPreview").Lines;
-            Check(lines.Length > 2 && lines[1].MarkdownBlock == lines[0].MarkdownBlock, "the paragraph wraps across visual rows");
+            Check(lines.Length > 2 && lines[1].SourceRow == lines[0].SourceRow, "the paragraph wraps across visual rows");
             string first = lines[0].Text.Substring(lines[0].Text.LastIndexOf(' ') + 1);
             string second = lines[1].Text.Split(' ')[0];
             Field<TextBox>(window, "findText").Text = first + " " + second;

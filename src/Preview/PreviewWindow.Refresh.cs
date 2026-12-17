@@ -17,7 +17,7 @@ namespace DesktopHover
             internal float Zoom;
             internal bool Fit, Paused;
             internal Point Pan;
-            internal int Page, Slide, TextOffset, TableColumn;
+            internal int Page, Slide, TextOffset, TextLeft, TableColumn;
             internal char? CsvSeparator;
             internal OfficeViewOptions Office;
             internal TimeSpan Position;
@@ -27,7 +27,7 @@ namespace DesktopHover
         {
             return reloadView ?? new PinnedViewState { Zoom = zoom, Fit = fitMode, Pan = pan,
                 Paused = playbackPaused, Page = pageIndex, Slide = documentSlideIndex,
-                TextOffset = textOffset, TableColumn = tableColumn, CsvSeparator = csvSeparator,
+                TextOffset = textOffset, TextLeft = textLeft, TableColumn = tableColumn, CsvSeparator = csvSeparator,
                 Office = officeView.Copy(), Position = PlaybackPosition };
         }
 
@@ -149,6 +149,7 @@ namespace DesktopHover
             if (reloadView == null) return;
             PinnedViewState view = reloadView; reloadView = null;
             fitMode = view.Fit; zoom = view.Zoom; pan = view.Pan; textOffset = view.TextOffset; tableColumn = view.TableColumn;
+            textLeft = view.TextLeft;
             playbackPaused = view.Paused;
             if (media != null && media.IsOpen)
             {

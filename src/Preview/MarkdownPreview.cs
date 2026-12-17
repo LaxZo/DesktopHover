@@ -9,11 +9,7 @@ namespace DesktopHover
 {
     internal sealed partial class TextPreviewContent
     {
-        internal TextPreviewLine[] MarkdownSource;
-        internal bool IsMarkdown { get { return MarkdownSource != null; } }
-        internal int MarkdownWidth;
-        internal float MarkdownScale;
-        internal int[][] MarkdownExtents;
+        internal bool IsMarkdown { get { return LanguageName == "Markdown"; } }
         private static readonly Regex listMarker = new Regex(@"^(\s*)([-+*]|\d{1,9}[.)])\s+", RegexOptions.CultureInvariant);
 
         private void FormatMarkdown()
@@ -30,7 +26,8 @@ namespace DesktopHover
                     if (fence == '\0') { fence = first; fenceLength = n; continue; }
                     if (first == fence && n >= fenceLength && value.Substring(n).Trim().Length == 0) { fence = '\0'; continue; }
                 }
-                var line = new TextPreviewLine { Text = source.Text, CodeBlock = fence != '\0', MarkdownBlock = blocks.Count };
+                var line = new TextPreviewLine { Text = source.Text, CodeBlock = fence != '\0', SourceRow = blocks.Count };
+                if (line.CodeBlock) line.Tabs = source.Tabs;
                 if (!line.CodeBlock)
                 {
                     if (first == '#' && n <= 6 && (n == value.Length || value[n] == ' '))
@@ -48,7 +45,7 @@ namespace DesktopHover
                 }
                 blocks.Add(line);
             }
-            Lines = MarkdownSource = blocks.ToArray();
+            Lines = blocks.ToArray();
         }
     }
 
@@ -70,10 +67,10 @@ namespace DesktopHover
 
         // One GDI call per paragraph supplies cumulative widths. Keep them until
         // the font scale changes so resizing needs only a linear pass over text.
-        private int[][] MeasureMarkdown(TextPreviewLine[] source)
+        private int[][] MeasureLines(TextPreviewLine[] source)
         {
             var widths = new int[source.Length][];
-            var fonts = new IntPtr[7];
+            var fonts = new IntPtr[8];
             using (var graphics = CreateGraphics())
             {
                 IntPtr dc = graphics.GetHdc();
@@ -82,10 +79,13 @@ namespace DesktopHover
                     for (int i = 0; i < source.Length; i++)
                     {
                         var block = source[i];
-                        if (block.CodeBlock || block.Text.Length == 0) continue;
-                        int h = block.Heading;
+                        if (block.Text.Length == 0 || (block.CodeBlock && !interactive)) continue;
+                        int h = !textPreview.IsMarkdown || block.CodeBlock ? 7 : block.Heading;
                         if (fonts[h] == IntPtr.Zero)
-                            using (var font = MarkdownFont(h)) fonts[h] = font.ToHfont();
+                        {
+                            if (h == 7) fonts[h] = codeFont.ToHfont();
+                            else using (var font = MarkdownFont(h)) fonts[h] = font.ToHfont();
+                        }
                         IntPtr previous = SelectObject(dc, fonts[h]);
                         try
                         {
@@ -107,19 +107,24 @@ namespace DesktopHover
             return widths;
         }
 
-        private bool LayoutMarkdown(int width)
+        private bool LayoutLines(int width, bool wrap)
         {
-            if (textPreview.MarkdownWidth == width && textPreview.MarkdownScale == scale) return false;
-            var anchor = textOffset > 0 && textOffset < textPreview.Lines.Length ? textPreview.Lines[textOffset] : null;
-            if (textPreview.MarkdownExtents == null || textPreview.MarkdownScale != scale)
-                textPreview.MarkdownExtents = MeasureMarkdown(textPreview.MarkdownSource);
-            textPreview.MarkdownWidth = width; textPreview.MarkdownScale = scale;
+            if (textPreview.LayoutWidth == width && textPreview.LayoutScale == scale && textPreview.Wrapped == wrap) return false;
+            if (textPreview.LineExtents == null || textPreview.LayoutScale != scale)
+                textPreview.LineExtents = MeasureLines(textPreview.SourceLines);
+            textPreview.LayoutWidth = width; textPreview.LayoutScale = scale; textPreview.Wrapped = wrap;
             var rows = new List<TextPreviewLine>();
-            foreach (var block in textPreview.MarkdownSource)
+            textPreview.OverflowWidth = 0;
+            foreach (var block in textPreview.SourceLines)
             {
-                int available = Math.Max(Px(50), width - Px(block.ListItem ? 56 : 32));
-                int[] dx = textPreview.MarkdownExtents[block.MarkdownBlock];
-                if (dx == null || dx[dx.Length - 1] <= available) { rows.Add(block); continue; }
+                int inset = textPreview.IsMarkdown ? Px(block.ListItem ? 56 : 32) : textGutterWidth + Px(20);
+                int available = Math.Max(Px(50), width - inset);
+                int[] dx = textPreview.LineExtents[block.SourceRow];
+                if (dx == null || dx[dx.Length - 1] <= available || !wrap)
+                {
+                    if (dx != null) textPreview.OverflowWidth = Math.Max(textPreview.OverflowWidth, dx[dx.Length - 1] - available);
+                    rows.Add(block); continue;
+                }
                 string text = block.Text;
                 for (int start = 0; start < text.Length; )
                 {
@@ -129,17 +134,17 @@ namespace DesktopHover
                     if (end < text.Length)
                     {
                         int space = text.LastIndexOf(' ', end, end - start);
-                        if (space > start) end = space;
+                        if (space > start && textPreview.IsMarkdown && !block.CodeBlock) end = space;
+                        else if (space > start && space < end) end = space + 1;
                         else if (Char.IsSurrogatePair(text, end - 1)) end += end > start + 1 ? -1 : 1;
                     }
                     rows.Add(new TextPreviewLine { Text = text.Substring(start, end - start), Heading = block.Heading,
-                        ListItem = block.ListItem, MarkdownBlock = block.MarkdownBlock, MarkdownOffset = start });
+                        ListItem = block.ListItem, CodeBlock = block.CodeBlock, SourceRow = block.SourceRow, SourceOffset = start });
                     start = end;
-                    while (start < text.Length && Char.IsWhiteSpace(text[start])) start++;
+                    if (textPreview.IsMarkdown && !block.CodeBlock)
+                        while (start < text.Length && Char.IsWhiteSpace(text[start])) start++;
                 }
             }
-            if (anchor != null) textOffset = Math.Max(0, rows.FindLastIndex(line => line.MarkdownBlock == anchor.MarkdownBlock &&
-                line.MarkdownOffset <= anchor.MarkdownOffset));
             textPreview.Lines = rows.ToArray(); return true;
         }
         private void PaintMarkdown(Graphics g)

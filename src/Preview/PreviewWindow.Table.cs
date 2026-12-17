@@ -53,6 +53,7 @@ namespace DesktopHover
 
         private void ScrollText(int delta)
         {
+            if (HasReader) { ScrollReader(textOffset + delta, textLeft); return; }
             textOffset = Math.Max(0, Math.Min(textPreview.RowCount - textVisibleLines, textOffset + delta));
             Invalidate(imageArea);
             if (HasTable) UpdateTableTip(PointToClient(Cursor.Position));

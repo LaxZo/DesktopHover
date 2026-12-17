@@ -45,7 +45,7 @@ Nepieciešama **64 bitu Windows** sistēma, .NET Framework 4.x ar Windows Forms 
 
 Ja vēlies lietotni izmantot bez instalēšanas, glabā `DesktopHover.exe`, [LICENSE](LICENSE) un [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) vienā mapē. Visi trīs faili ir [repozitorija ZIP arhīvā](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip). Priekšskatījumi darbojas Windows darbvirsmā un failu pārlūkā File Explorer.
 
-**v1.7** piespraustajā logā vari pāršķirt mapes failus ar <kbd>Alt+←</kbd> un <kbd>Alt+→</kbd>. Piespraužot saglabājas audio vai video atskaņošanas vieta un pašreizējais PowerPoint slaids. Priekšskatījumi lielās mapēs un Markdown faili ielādējas ātrāk.
+**v1.8** ļauj piespraustajā logā atlasīt un kopēt teksta, koda un Markdown fragmentus. Nospied <kbd>Alt+Z</kbd>, lai aplauztu garās rindas. Ja aplaušana izslēgta, vari ritināt horizontāli. Apakšējā josla rāda, cik daudz faila ir ielādēts.
 
 Lejupielādes poga ved uz jaunāko publicēto laidienu. Vecākā [v1.6 laidiena](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) izpildfaila rekvizītos norādīta versija **1.5.2**.
 
@@ -124,6 +124,10 @@ Izvēlies **tumšo**, **gaišo** vai **caurspīdīgo** tēmu, Windows akcenta kr
 
 ### Kods, neatverot redaktoru
 
+Nospied <kbd>Alt+Z</kbd>, lai garās rindas ietilptu piespraustajā logā. Piemērā atlasītais attēla nosaukums ekrānā aizņem divas rindas. Kopējot ar <kbd>Ctrl+C</kbd>, tas paliek vienā rindā.
+
+![Desktop Hover v1.8 logā atlasīts Fjord.png nosaukums, kas otrajā koda rindā sadalīts divās ekrāna rindās. Rozā bultiņa rāda, ka aplaušana ir ieslēgta.](docs/assets/reader-lv.png)
+
 Atslēgvārdi, virknes, komentāri, skaitļi un citi elementi ir iekrāsoti. Koda krāsas pielāgojas izvēlētajai tēmai.
 
 ![C++ koda priekšskatījums tumšajā tēmā](docs/assets/code-dark.png)
@@ -191,7 +195,9 @@ Iestatījumos nospied uz attiecīgās saīsnes, izvēlies taustiņu kombināciju
 | Pāršķirt tās pašas mapes failus | Nospied **Alt+←** vai **Alt+→** vai klikšķini uz bultiņām blakus failu skaitītājam. **2 / 7** apzīmē otro no septiņiem pieejamajiem failiem. |
 | Pāršķirt PDF vai TIFF lapas un PowerPoint slaidus | Izmanto **← / →**, peles ritenīti vai pogas blakus lapu skaitītājam. Lai pārietu uz konkrētu lapu vai slaidu, nospied **Ctrl+G** vai noklikšķini uz lapu skaitītāja, ievadi numuru un nospied **Enter**. Izvēloties slaidu, automātiskā pārslēgšana apstājas. |
 | Ritināt tekstu, kodu, Markdown vai tabulu | **↑ / ↓** ritina par vienu rindu, **Page Up / Page Down** — par vienu ekrānu. |
-| Meklēt ielādētajā tekstā vai tabulā | **Ctrl+F** atver meklēšanu. **Enter** vai **F3** pāriet uz nākamo atbilstību, **Shift+F3** — uz iepriekšējo. |
+| Lasīt garas rindas | Nospied **Alt+Z** vai noklikšķini uz **Aplauzt rindas**. Tekstam un Markdown aplaušana ir ieslēgta pēc noklusējuma. Kodam tā sākotnēji ir izslēgta. Horizontāli ritini ar **Shift** un peles ritenīti, **← / →** vai ritjoslu. |
+| Atlasīt un kopēt tekstu, kodu vai Markdown | Velc ar peli, veic dubultklikšķi uz vārda vai paplašini atlasi ar **Shift** un bulttaustiņiem. **Ctrl+A** atlasa ielādēto tekstu. Kopē ar **Ctrl+C** vai rīkjoslas pogu. |
+| Meklēt ielādētajā tekstā vai tabulā | **Ctrl+F** atver meklēšanu. Ja vispirms atlasi vienas rindas fragmentu, meklēšanas laukā parādās atlasītais teksts. **Enter** vai **F3** pāriet uz nākamo atbilstību, **Shift+F3** — uz iepriekšējo. |
 | Mainīt mērogu vai pārvietot attēlu | Izmanto **+ / −** vai **Ctrl+peles ritenīti**, lai mainītu mērogu. Palielinātu attēlu pārvieto velkot. Nospied **0** vai veic dubultklikšķi uz attēla, lai tas ietilptu logā. |
 | Atskaņot vai apturēt | Nospied **atstarpes taustiņu** audio, video, animēta GIF vai slaidrādes priekšskatījumā. |
 | Aizvērt | **Esc** vispirms aizver atvērto lapas numura lauku vai meklēšanu. Citādi tas aizver piesprausto logu. |
@@ -309,7 +315,7 @@ Priekšskatījuma faili atbalsta MP4/MOV/WebM/M4V/AVI/WMV video un PNG/JPG/JPEG/
 ### Pašreizējās robežas
 
 - Priekšskatījumi darbojas ar **lokāli pieejamiem failiem**. Tīkla mapes, piesaistīti tīkla diski un tikai mākonī pieejami faili tiek izlaisti.
-- Tekstam nolasa līdz **256 KiB**, **300 rindām** un **500 rakstzīmēm rindā**. Pēc peles uzvešanas redzams sākums; piespraustajā logā var ritināt ielādētās rindas. Par saīsinājumu informē apakšējā josla.
+- Teksta, koda un Markdown failiem nolasa līdz **256 KiB** un **300 avota rindām**. Rindā pēc peles uzvešanas rāda līdz **500 pozīcijām**, piespraužot līdz **4096**, ieskaitot tabulācijas atstarpes. Apakšējā josla rāda ielādēto rindu skaitu. Ja priekšskatījums ir saīsināts, redzams arī ielādētās daļas apjoms un faila kopējais izmērs. Atlase un meklēšana aptver ielādēto tekstu. No Markdown kopē redzamo tekstu, arī virsrakstus un sarakstu aizzīmes.
 - Sintakses krāsas nodrošina pamata leksiska analīze. Kods netiek izpildīts vai rediģēts.
 - HTML tiek rādīts kā pirmkods. SVG priekšskatījums atbalsta statiskos zīmēšanas elementus lokālos failos līdz 2 MiB. Skripti, ārējie resursi, iegultie attēli, filtri un stilu lapas tiek izlaisti.
 - Dokumentu/projektu satura nolasīšanai ir **512 MiB** faila robeža; Adobe priekšskatījuma failiem ir iepriekš norādītie atsevišķie ierobežojumi. ZIP pakotnēm ierobežots arī ierakstu, XML un iegulto attēlu apjoms; šifrēts, bojāts vai pārāk liels saturs var nebūt pieejams.
@@ -361,6 +367,8 @@ Pārbaudes aptver ielādi fonā un atcelšanu, skata saglabāšanu pēc atjauno�
 Testu skripts brīdina, ja portatīvās lietotnes un pirmkoda versijas atšķiras. Ar `.\build.ps1` atjaunini izpildfailu, kuru izmanto uzstādīšanas skripts. Lai pēc testu kompilēšanas palaistu tikai stabilitātes pārbaudes, izmanto `.\.verification\Regression.exe .\.verification\stability stability`.
 
 Lai atsevišķi pārbaudītu failu pāršķiršanu, Markdown izkārtojumu un atskaņošanas turpināšanu, palaid `.\.verification\Regression.exe .\.verification\version17 version17`.
+
+Lai pārbaudītu rindu aplaušanu, ritināšanu, atlasi, kopēšanu un meklēšanu, palaid `.\.verification\Regression.exe .\.verification\reader reader`. Šīs pārbaudes izmanto testa buferi un saglabā Windows starpliktuves saturu.
 
 ### Repozitorija struktūra
 

@@ -93,6 +93,7 @@ namespace DesktopHover
             fitButton = AddAction("", "fit", FitImage);
             refreshButton = AddAction("↻", "refresh_preview", RefreshPinned);
             findButton = AddAction("⌕", "find_preview", OpenFind);
+            InitializeReader();
             csvButton = new ToolStripDropDownButton { Visible = false, DisplayStyle = ToolStripItemDisplayStyle.Text };
             toolbar.Items.Add(csvButton);
             ShortcutField.StyleMenu(csvButton.DropDown, scale, true);
@@ -180,17 +181,13 @@ namespace DesktopHover
                 ClampPan();
                 titleArea = new Rectangle(padding, ClientSize.Height - footer, ClientSize.Width - padding * 2, Px(18));
                 descriptionArea = new Rectangle(padding, ClientSize.Height - Px(32), ClientSize.Width - padding * 2, Px(22));
-                if (textPreview != null)
+                if (HasReader) LayoutReader();
+                else if (HasTable)
                 {
-                    bool table = textPreview.TableRows != null;
-                    bool reflow = textPreview.IsMarkdown && LayoutMarkdown(viewport.Width);
-                    textLineHeight = Px(table ? 26 : textPreview.IsMarkdown ? 30 : 21);
-                    textVisibleLines = Math.Max(1, (viewport.Height - (table ? textLineHeight : Px(16))) / textLineHeight);
+                    textLineHeight = Px(26);
+                    textVisibleLines = Math.Max(1, (viewport.Height - textLineHeight) / textLineHeight);
                     textOffset = Math.Max(0, Math.Min(textOffset, Math.Max(0, textPreview.RowCount - textVisibleLines)));
-                    if (table) LayoutTable();
-                    else if (!textPreview.IsMarkdown) using (Graphics g = CreateGraphics())
-                        textGutterWidth = Math.Max(Px(38), TextRenderer.MeasureText(g, Math.Max(1, textPreview.Lines.Length).ToString(), codeFont).Width + Px(20));
-                    if (reflow && findOpen && matchIndex >= 0) StepMatch(0);
+                    LayoutTable();
                 }
                 if (media != null && media.IsOpen && media.HasVideo) media.SetVideoBounds(imageArea);
                 Text = String.IsNullOrEmpty(fileName) ? L10n.Text(language, "pinned_preview") : fileName + " — Desktop Hover";
@@ -216,6 +213,7 @@ namespace DesktopHover
                     item.AccessibleName = item.ToolTipText;
                 }
             UpdateFileButtons();
+            UpdateReaderButtons();
             bool slides = documentSlides != null && documentSlides.Length > 0;
             findButton.Visible = textPreview != null;
             findButton.ToolTipText = findButton.AccessibleName = L10n.Text(language, "find_preview") + " (Ctrl+F)";
@@ -474,6 +472,7 @@ namespace DesktopHover
                 if (pageInput.Available) return HandlePageKey(keyData) || base.ProcessCmdKey(ref msg, keyData);
                 if (keyData == (Keys.Control | Keys.G) && AvailablePages > 1) { BeginPageJump(); return true; }
                 if (keyData == (Keys.Control | Keys.F) && textPreview != null) { OpenFind(); return true; }
+                if (HasReader && keyData == (Keys.Alt | Keys.Z)) { ToggleWrap(); return true; }
                 if (findOpen && HandleFindKey(keyData)) return true;
                 if (findOpen && findField.ContainsFocus && keyData != Keys.F5) return base.ProcessCmdKey(ref msg, keyData);
                 if (sheetPicker != null && sheetPicker.DroppedDown && keyData != Keys.F5)
@@ -484,6 +483,7 @@ namespace DesktopHover
                     return base.ProcessCmdKey(ref msg, keyData);
                 if (textPreview != null)
                 {
+                    if (HasReader && HandleReaderKey(keyData)) return true;
                     switch (keyData)
                     {
                         case Keys.Left: if (HasTable) { ScrollTableColumns(-1); return true; } break;
@@ -520,6 +520,8 @@ namespace DesktopHover
             if (mediaKind == MediaKind.Text && textPreview != null)
             {
                 if (HasTable && (ModifierKeys & Keys.Shift) != 0) { ScrollTableColumns(-steps); return; }
+                if (HasReader && (ModifierKeys & Keys.Shift) != 0 && textPreview.OverflowWidth > 0)
+                { ScrollReader(textOffset, textLeft - steps * Px(72)); return; }
                 int lines = SystemInformation.MouseWheelScrollLines;
                 if (lines < 0) lines = textVisibleLines;
                 ScrollText(-steps * lines); return;
@@ -530,6 +532,8 @@ namespace DesktopHover
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
+            if (HasReader && e.Button == MouseButtons.Left && imageArea.Contains(e.Location))
+            { BeginSelection(e.Location, e.Clicks > 1); return; }
             Rectangle displayed = ZoomedImageArea();
             if (interactive && preview != null && e.Button == MouseButtons.Left && viewport.Contains(e.Location) &&
                 (displayed.Width > viewport.Width || displayed.Height > viewport.Height))
@@ -539,16 +543,27 @@ namespace DesktopHover
         {
             if (interactive && HasTable) UpdateTableTip(e.Location);
             base.OnMouseMove(e);
+            if (HasReader)
+            {
+                Cursor = imageArea.Contains(e.Location) ? Cursors.IBeam : Cursors.Default;
+                if (selecting) DragSelection(e.Location);
+                return;
+            }
             if (!panning) return;
             pan = new Point(panStart.X + e.X - mouseStart.X, panStart.Y + e.Y - mouseStart.Y);
             ClampPan(); Invalidate(viewport);
         }
         private void StopPanning() { panning = false; Capture = false; Cursor = Cursors.Default; }
-        protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); if (interactive) StopPanning(); }
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+            if (selecting) { DragSelection(e.Location); EndSelection(); return; }
+            if (interactive) StopPanning();
+        }
         protected override void OnMouseCaptureChanged(EventArgs e)
-        { base.OnMouseCaptureChanged(e); if (!Capture) { panning = false; Cursor = Cursors.Default; } }
+        { base.OnMouseCaptureChanged(e); if (!Capture) { EndSelection(); panning = false; Cursor = Cursors.Default; } }
         protected override void OnMouseDoubleClick(MouseEventArgs e)
-        { base.OnMouseDoubleClick(e); if (interactive && e.Button == MouseButtons.Left && viewport.Contains(e.Location)) FitImage(); }
+        { base.OnMouseDoubleClick(e); if (interactive && !HasReader && e.Button == MouseButtons.Left && viewport.Contains(e.Location)) FitImage(); }
     }
 
     internal sealed class PinnedToolbarRenderer : ToolStripProfessionalRenderer
@@ -587,6 +602,20 @@ namespace DesktopHover
                     {
                         int direction = key == "next" ? 1 : -1;
                         g.DrawLines(pen, new[] { new PointF(-3 * direction, -6), new PointF(3 * direction, 0), new PointF(-3 * direction, 6) });
+                    }
+                    else if (key == "wrap_lines")
+                    {
+                        g.DrawLine(pen, -8, -6, 8, -6);
+                        g.DrawLine(pen, -8, 0, 5, 0);
+                        g.DrawArc(pen, 2, 0, 6, 6, -90, 180);
+                        g.DrawLine(pen, 5, 6, -1, 6);
+                        g.DrawLines(pen, new[] { new PointF(1.5f, 3.5f), new PointF(-1, 6), new PointF(1.5f, 8.5f) });
+                        g.DrawLine(pen, -8, 6, -5, 6);
+                    }
+                    else if (key == "copy_selection")
+                    {
+                        g.DrawRectangle(pen, -3, -3, 10, 11);
+                        g.DrawLines(pen, new[] { new PointF(-7, 4), new PointF(-7, -7), new PointF(3, -7) });
                     }
                     else if (key == "close_advanced")
                     { g.DrawLine(pen, -5, -5, 5, 5); g.DrawLine(pen, 5, -5, -5, 5); }

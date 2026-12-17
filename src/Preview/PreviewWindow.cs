@@ -112,6 +112,8 @@ namespace DesktopHover
                 sheetPicker.RefreshTheme();
                 UiDrawing.RefreshNativeTheme(officeScroll);
                 UiDrawing.RefreshNativeTheme(officeHorizontalScroll);
+                UiDrawing.RefreshNativeTheme(textVertical);
+                UiDrawing.RefreshNativeTheme(textHorizontal);
                 if (mediaMute != null) mediaMute.Invalidate();
             }
             WindowBackdrop.Apply(this, settings.Theme);
@@ -622,7 +624,7 @@ namespace DesktopHover
                 textCancellation = new System.Threading.CancellationTokenSource();
                 var token = textCancellation.Token; string source = CurrentPath;
                 char? separator = csvSeparator;
-                textTask = StartFileLoad(source, () => TextPreviewContent.Load(source, token, separator));
+                textTask = StartFileLoad(source, () => TextPreviewContent.Load(source, token, separator, interactive));
                 mediaTimer.Interval = 40; mediaTimer.Start();
                 return true;
             }
@@ -638,6 +640,18 @@ namespace DesktopHover
             AccessibleName = table ? type + " · " + L10n.Text(language, "text_preview") : L10n.Text(language, textPreview.IsCode ? "code_preview" : "text_preview");
             Text = AccessibleName + " — Desktop Hover";
             description = type + " · " + detail + " · " + FormatBytes(sourceBytes);
+            if (interactive && !table)
+            {
+                string size = FormatBytes(sourceBytes);
+                if (textPreview.LoadedBytes < sourceBytes)
+                {
+                    string loaded = FormatBytes(textPreview.LoadedBytes);
+                    size = loaded == size ? String.Format(L10n.Culture(language), "{0:N0} / {1:N0} B", textPreview.LoadedBytes, sourceBytes)
+                        : loaded + " / " + size;
+                }
+                description = type + " · " + detail + " · " + String.Format(L10n.Culture(language),
+                    L10n.Text(language, "loaded_lines"), textPreview.LoadedLines) + " · " + size;
+            }
             if (truncated) description = L10n.Text(language, "text_truncated") + " · " + description;
         }
 
@@ -656,7 +670,7 @@ namespace DesktopHover
             int width = Math.Max(1, Math.Min(maximumPreviewWidth, workingArea.Width - padding * 2 - Px(32)));
             int maximumHeight = Math.Max(1, Math.Min(maximumPreviewHeight,
                 workingArea.Height - padding - footerPadding - footerHeight - Px(interactive ? 90 : 32)));
-            if (textPreview.IsMarkdown) LayoutMarkdown(width);
+            if (textPreview.IsMarkdown) LayoutLines(width, true);
             textLineHeight = Px(table ? 26 : textPreview.IsMarkdown ? 30 : 21);
             int height = Math.Min(maximumHeight, Math.Max(Px(120),
                 textPreview.RowCount * textLineHeight + (table ? textLineHeight : Px(16))));
@@ -701,7 +715,11 @@ namespace DesktopHover
                 graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
                 using (var background = new SolidBrush(Brand.EditorBackground)) graphics.FillRectangle(background, imageArea);
                 if (textPreview.TableRows != null && textPreview.RowCount > 0) { PaintTable(graphics); return; }
-                if (textPreview.IsMarkdown && textPreview.RowCount > 0) { PaintMarkdown(graphics); return; }
+                if (textPreview.RowCount > 0 && (textPreview.Lines.Length > 1 || textPreview.Lines[0].Text.Length > 0))
+                {
+                    if (HasReader) { PaintReader(graphics); return; }
+                    if (textPreview.IsMarkdown) { PaintMarkdown(graphics); return; }
+                }
                 using (var gutter = new SolidBrush(Brand.EditorGutter))
                     graphics.FillRectangle(gutter, imageArea.Left, imageArea.Top, textGutterWidth, imageArea.Height);
                 if (textPreview.RowCount == 0 ||
@@ -985,6 +1003,7 @@ namespace DesktopHover
             mediaKind = MediaKind.None;
             mediaState = null;
             documentMediaNoteKey = null;
+            ClearReader();
             textPreview = null;
             if (findOpen)
             {
@@ -1166,6 +1185,7 @@ namespace DesktopHover
             {
                 if (refreshTimer != null) refreshTimer.Dispose();
                 ClearPreview();
+                if (selectionTimer != null) selectionTimer.Dispose();
                 if (officeTimer != null) officeTimer.Dispose();
                 if (detailTimer != null) detailTimer.Dispose();
                 if (entranceMotion != null) entranceMotion.Dispose();

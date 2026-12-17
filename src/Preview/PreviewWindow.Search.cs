@@ -78,7 +78,19 @@ namespace DesktopHover
         }
         private void OpenFind()
         {
-            if (!findOpen) { findOpen = true; LayoutInteractive(); RebuildMatches(); }
+            if (!findOpen)
+            {
+                findOpen = true;
+                LayoutInteractive();
+                if (HasReader && HasSelection && selectionAnchor.Y == selectionEnd.Y &&
+                    Math.Abs(selectionAnchor.X - selectionEnd.X) <= findText.MaxLength)
+                {
+                    // Search uses displayed spaces, even if a copied tab is restored.
+                    findText.Text = textPreview.SourceLines[selectionAnchor.Y].Text.Substring(
+                        Math.Min(selectionAnchor.X, selectionEnd.X), Math.Abs(selectionAnchor.X - selectionEnd.X));
+                }
+                else RebuildMatches();
+            }
             findText.Focus(); findText.SelectAll();
         }
         private void SuspendFind()
@@ -107,7 +119,7 @@ namespace DesktopHover
             string term = findText.Text;
             if (term.Length != 0)
             {
-                var lines = textPreview.MarkdownSource ?? textPreview.Lines;
+                var lines = textPreview.SourceLines;
                 int rows = HasTable ? textPreview.TableRows.Length : lines.Length;
                 for (int row = 0; row < rows; row++)
                 {
@@ -155,15 +167,10 @@ namespace DesktopHover
             {
                 matchIndex = (matchIndex + step + matches.Count) % matches.Count;
                 var hit = matches[matchIndex];
-                int row = hit.Row;
-                if (textPreview.IsMarkdown)
-                {
-                    var lines = textPreview.Lines;
-                    row = Array.FindIndex(lines, line => line.MarkdownBlock == hit.Row &&
-                        line.MarkdownOffset + line.Text.Length > hit.Offset);
-                }
-                if (row >= 0 && (row < textOffset || row >= textOffset + textVisibleLines))
-                    textOffset = Math.Max(0, Math.Min(row - textVisibleLines / 2,textPreview.RowCount - textVisibleLines));
+                if (HasReader)
+                    RevealText(VisualRow(hit.Row, hit.Offset), hit.Offset, findText.TextLength);
+                else if (hit.Row < textOffset || hit.Row >= textOffset + textVisibleLines)
+                    textOffset = Math.Max(0, Math.Min(hit.Row - textVisibleLines / 2,textPreview.RowCount - textVisibleLines));
                 if (HasTable && (hit.Column < tableColumn || hit.Column >= tableColumn + tableVisibleColumns))
                 { tableColumn = hit.Column; LayoutTable(); UpdateToolbar(); }
             }
@@ -178,11 +185,13 @@ namespace DesktopHover
             if (!findOpen || matchIndex < 0 || matchIndex >= matches.Count) return false;
             var hit = matches[matchIndex];
             int offset = hit.Offset;
-            if (textPreview.IsMarkdown)
+            if (HasReader)
             {
                 var visualLine = textPreview.Lines[row];
-                row = visualLine.MarkdownBlock;
-                offset -= visualLine.MarkdownOffset;
+                if (hit.Row != visualLine.SourceRow) return false;
+                Color background = SystemInformation.HighContrast ? SystemColors.Highlight : Brand.AccentFill;
+                Color foreground = SystemInformation.HighContrast ? SystemColors.HighlightText : Brand.AccentMark(Color.White);
+                return PaintRange(g, visualLine, font, bounds, offset, offset + findText.TextLength, background, foreground);
             }
             if (hit.Row != row || hit.Column != col) return false;
             int prefix = Math.Max(0, offset);
