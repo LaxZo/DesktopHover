@@ -102,7 +102,8 @@ namespace DesktopHover
         private AppSettings settings;
         private SettingsWindow settingsWindow;
         private PreviewWindow pinnedWindow;
-        private string lastPreviewPath;
+        private HoverItem lastPreview;
+        private PreviewWindow.PlaybackBookmark lastPlayback;
         private readonly AppHotkeys hotkeys;
         private UISettings accentSource;
         private readonly System.Windows.Forms.Timer timer;
@@ -113,7 +114,8 @@ namespace DesktopHover
         private bool paused, busy, hoverSuspended;
         private Point last, requestedPoint;
         private IntPtr lastSurface;
-        private int generation, requestGeneration, resultGeneration;
+        private volatile int generation;
+        private int requestGeneration, resultGeneration;
         private HoverItem result, shown;
         private bool resultReady;
         private DateTime moved=DateTime.UtcNow, lastCheck=DateTime.MinValue;
@@ -131,7 +133,7 @@ namespace DesktopHover
             hotkeys=new AppHotkeys(delegate { SetPaused(!paused); }, PinPreview, settings);
             trayMenu=new TrayMenu(
                 delegate { settings.StartWithWindows=Startup.IsEnabled(); return settings.Clone(); },
-                delegate { return paused; }, ApplySettings, SetPaused, ShowSettings, delegate { ExitThread(); }, PinPreview, delegate { return settings.Allows(lastPreviewPath); });
+                delegate { return paused; }, ApplySettings, SetPaused, ShowSettings, delegate { ExitThread(); }, PinPreview, delegate { return lastPreview != null && settings.Allows(lastPreview.Path); });
             trayMenu.SetHotkeyState(hotkeys.ToggleRegistered, hotkeys.PinRegistered);
             trayMenu.Opening+=delegate { Reset(); };
             trayMenu.Closed+=delegate { if(!stopping) Reset(); };
@@ -166,8 +168,7 @@ namespace DesktopHover
         }
         private void PinPreview()
         {
-            string path = preview.CurrentPath ?? lastPreviewPath;
-            if (String.IsNullOrEmpty(path) || !File.Exists(path) || !settings.Allows(path)) return;
+            if (lastPreview == null || !settings.Allows(lastPreview.Path) || !ShellResolver.IsLocalFile(lastPreview.Path)) return;
             Reset();
             if (pinnedWindow == null || pinnedWindow.IsDisposed)
             {
@@ -175,8 +176,7 @@ namespace DesktopHover
                 pinnedWindow.FormClosed += delegate { pinnedWindow = null; };
             }
             pinnedWindow.Configure(settings);
-            pinnedWindow.ShowFile(path, Cursor.Position, Rectangle.Empty);
-            pinnedWindow.ActivatePinned();
+            pinnedWindow.PinFile(lastPreview, lastPlayback);
         }
 
         private void SetPaused(bool value)
@@ -252,6 +252,8 @@ namespace DesktopHover
         private void Reset()
         {
             // Moving between files resets our preview, not the folder's tooltip policy.
+            if (lastPreview != null && String.Equals(preview.CurrentPath, lastPreview.Path, StringComparison.OrdinalIgnoreCase))
+                lastPlayback = preview.CapturePlayback();
             generation++; shown=null;
             if(preview.CurrentPath!=null || preview.Visible) preview.ClearPreview();
             moved=DateTime.UtcNow;
@@ -301,7 +303,7 @@ namespace DesktopHover
                             if(root!=result.Root || surface!=result.Surface) { preview.ClearPreview(); shown=null; return; }
                             if(shown==null || !string.Equals(shown.Path,result.Path,StringComparison.OrdinalIgnoreCase))
                             {
-                                    if(preview.ShowFile(result.Path,now,result.Bounds)) { shown=result; lastPreviewPath=result.Path; }
+                                if(preview.ShowFile(result.Path,now,result.Bounds)) { shown=lastPreview=result; lastPlayback=null; }
                                 else shown=null;
                                 if(Program.StatusFile!=null)
                                     try { File.WriteAllText(Program.StatusFile,shown==null?"RENDER_FAILED":"SHOWN "+shown.Path+"\r\n"+preview.Bounds); } catch { }
@@ -328,7 +330,10 @@ namespace DesktopHover
                 Point point; int g;
                 lock(gate) { point=requestedPoint; g=requestGeneration; }
                 HoverItem item=null;
+                resolver.Trace = Program.StatusFile != null;
+                resolver.Cancelled = () => stopping || generation != g;
                 try { item=resolver.Resolve(point); }
+                catch(OperationCanceledException) { }
                 catch(Exception error)
                 {
                     AppLog.Write("Shell file lookup", error);

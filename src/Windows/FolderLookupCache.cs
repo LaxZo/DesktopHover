@@ -9,6 +9,21 @@ namespace DesktopHover
     {
         private readonly Dictionary<string, string> names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, string> aliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private Dictionary<string, List<string>> stems;
+
+        // A filesystem enumeration is much cheaper than asking Shell for every
+        // display name. Resolve just the candidates for the hovered name via COM.
+        internal void AddLocal(string path)
+        {
+            string leaf = Path.GetFileName(path);
+            AddName(aliases, leaf, path, true);
+            string stem = Path.GetFileNameWithoutExtension(leaf);
+            if (stem.Length == 0 || stem == leaf) return;
+            if (stems == null) stems = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+            List<string> candidates;
+            if (!stems.TryGetValue(stem, out candidates)) stems.Add(stem, candidates = new List<string>(1));
+            candidates.Add(path);
+        }
         internal void Add(string name, string path, bool supported)
         { AddName(names, name, path, supported); }
 
@@ -26,13 +41,27 @@ namespace DesktopHover
             if (map.TryGetValue(name, out old) && !String.Equals(old, value, StringComparison.OrdinalIgnoreCase)) value = null;
             map[name] = value;
         }
-        internal string Find(string name)
+        internal string Find(string name, Func<string,string> displayName = null)
         {
             string path;
             if (names.TryGetValue(name, out path)) return path;
-            return aliases.TryGetValue(name, out path) ? path : null;
+            aliases.TryGetValue(name, out path);
+            List<string> candidates;
+            if (displayName == null || stems == null || !stems.TryGetValue(name, out candidates)) return path;
+            // A visible display name takes precedence over a raw filename alias.
+            // If two items display the same name neither may be previewed.
+            string found = null;
+            if (path != null && String.Equals(displayName(path), name, StringComparison.OrdinalIgnoreCase)) found = path;
+            foreach (string candidate in candidates)
+            {
+                if (!String.Equals(displayName(candidate), name, StringComparison.OrdinalIgnoreCase)) continue;
+                if (found != null) return names[name] = null;
+                found = candidate;
+            }
+            return names[name] = found ?? path;
         }
-        internal bool Contains(string name) { return names.ContainsKey(name) || aliases.ContainsKey(name); }
+        internal bool Contains(string name)
+        { return names.ContainsKey(name) || aliases.ContainsKey(name) || (stems != null && stems.ContainsKey(name)); }
     }
 
     // Accessed by the shell worker only. Watcher callbacks update just an atomic revision.
@@ -54,13 +83,14 @@ namespace DesktopHover
             internal void Failed(object sender, ErrorEventArgs e) { Reliable = false; Interlocked.Increment(ref Revision); }
             public void Dispose() { if (Watcher != null) Watcher.Dispose(); }
         }
-        internal string Resolve(string directory, string name, Func<FolderNameIndex> build, bool showExtensions = true)
+        internal string Resolve(string directory, string name, Func<FolderNameIndex> build, bool showExtensions = true,
+            Func<string,string> displayName = null)
         {
             // Virtual/search folders may merge multiple locations; never reuse their name map.
             if (!String.IsNullOrEmpty(directory) && directory.StartsWith(@"\\", StringComparison.Ordinal)) return null;
-            if (String.IsNullOrEmpty(directory) || !Directory.Exists(directory)) return build().Find(name);
-            if (
-                new DriveInfo(System.IO.Path.GetPathRoot(directory)).DriveType == DriveType.Network) return null;
+            if (!String.IsNullOrEmpty(directory) && Path.IsPathRooted(directory) &&
+                new DriveInfo(Path.GetPathRoot(directory)).DriveType == DriveType.Network) return null;
+            if (String.IsNullOrEmpty(directory) || !Directory.Exists(directory)) return build().Find(name, displayName);
             Entry entry = null;
             for (var node = entries.First; node != null; node = node.Next)
                 if (String.Equals(node.Value.Path, directory, StringComparison.OrdinalIgnoreCase))
@@ -98,7 +128,7 @@ namespace DesktopHover
                 entry.LastMissRebuild = DateTime.UtcNow;
                 entry.Index = build(); entry.BuiltRevision = revision; entry.Written = written; entry.Built = DateTime.UtcNow;
             }
-            return entry.Index.Find(name);
+            return entry.Index.Find(name, displayName);
         }
         public void Dispose() { foreach (Entry entry in entries) entry.Dispose(); entries.Clear(); }
     }

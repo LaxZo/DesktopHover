@@ -45,7 +45,9 @@ Requires **64-bit Windows**, .NET Framework 4.x with Windows Forms and WPF, and 
 
 For a portable copy, keep `DesktopHover.exe`, [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) together. The [repository ZIP](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip) includes all three. Desktop Hover supports the Windows desktop and File Explorer only.
 
-**v1.6.1** fixes settings window errors, keeps the active search result when you refresh a pinned preview, and improves detection of semicolon-separated CSV files with decimal commas. The download button points to the latest published release. The older [v1.6 download](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) displays **1.5.2** in its file properties.
+**v1.7** lets you browse a folder with <kbd>Alt+←</kbd> and <kbd>Alt+→</kbd> in a pinned window. Pinning keeps your place in audio, video and PowerPoint. Large folders and Markdown previews load faster.
+
+The download button points to the latest published release. The older [v1.6 download](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) displays **1.5.2** in its file properties.
 
 ### Optional per-user installation
 
@@ -71,7 +73,7 @@ Where does `gallery.js` use `Fjord.png`? Hover over the script, pin the preview 
 
 ### Listen to a clip
 
-Hover over an audio or video file to start playback. Move away to stop it. Pin the preview to seek, adjust the volume or mute the sound. <kbd>Space</kbd> pauses and resumes playback. <kbd>Esc</kbd> closes the player.
+Hover over an audio or video file to start playback. Pin it to continue from the same position, seek, adjust the volume or mute the sound. <kbd>Space</kbd> pauses and resumes playback. <kbd>Esc</kbd> closes the player.
 
 ![The pinned audio player shows the timeline, volume slider and mute button. Space plays or pauses and Esc closes the window.](docs/assets/showcase/play-en.webp)
 
@@ -142,7 +144,7 @@ The preview highlights keywords, strings, comments, numbers and other tokens. It
 
 ## Everyday controls
 
-A pinned preview refreshes when the file changes. Press <kbd>F5</kbd> to reload it manually. You can change both global shortcuts in Settings.
+A pinned preview refreshes when the file changes. Press <kbd>F5</kbd> to reload the file and update the folder list after adding or sorting files. You can change both global shortcuts in Settings.
 
 <details>
 <summary>Tray menu, file filters and pinned previews</summary>
@@ -186,12 +188,17 @@ In Settings, select either shortcut, choose its modifier keys and key, then sele
 
 | Task | Control |
 | --- | --- |
-| Browse PDF or TIFF pages and PowerPoint slides | Use **← / →**, the mouse wheel or the toolbar arrows. To jump directly, press **Ctrl+G** or click the page counter, enter a number and press **Enter**. Choosing a slide pauses the slideshow. |
+| Browse files in the same folder | Press **Alt+←** or **Alt+→**, or click the arrows beside the file counter. **2 / 7** means the second of seven available files. |
+| Browse PDF or TIFF pages and PowerPoint slides | Use **← / →**, the mouse wheel or the buttons beside the page counter. To jump directly, press **Ctrl+G** or click the page counter, enter a number and press **Enter**. Choosing a slide pauses the slideshow. |
 | Scroll text, code, Markdown or tables | **↑ / ↓** scroll one row. **Page Up / Page Down** scroll one screen. |
 | Search the loaded text or table | **Ctrl+F** opens search. **Enter** or **F3** selects the next match. **Shift+F3** selects the previous match. |
 | Zoom or pan | Use **+ / −** or **Ctrl+wheel** to zoom. Drag to pan. Press **0** or double-click the image to fit it to the window. |
 | Play or pause | Press **Space** for audio, video, animated GIFs or a slideshow. |
 | Close | **Esc** dismisses the page-number field or search first. Otherwise it closes the pinned window. |
+
+The file counter appears when the folder contains at least two available previews. Desktop Hover follows the order in the original File Explorer tab when available. Otherwise it sorts by filename, placing `photo2` before `photo10`. It skips subfolders, unsupported or disabled formats and online-only files.
+
+Pinning keeps the playback position and pause state of an open audio or video file, or the current PowerPoint slide. If the hover preview already loaded all slides, you can browse them while PowerPoint prepares sharper images in the background.
 
 Wheel zoom is centered on the pointer, and the toolbar shows the current scale. You can resize or maximize the pinned window. Switching files keeps its size and position. Pinning the same unchanged file again brings the existing view forward.
 
@@ -352,6 +359,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\test.ps1
 The suite checks background loading and cancellation, refresh state, missing-file recovery, video colors, Office navigation and caching, GIF playback, settings scaling and saving, folder indexing, PDF navigation, media pause and shortcuts. Test builds use process-specific application signals, so the shutdown test cannot close the running portable app. Fixtures and screenshots go to the ignored `.verification` folder. `-BuildOnly` compiles the test harness without running it.
 
 The test script warns when the portable executable and the source have different versions. Run `.\build.ps1` to update the copy used by the installer. To run just the stability checks after compiling the tests, use `.\.verification\Regression.exe .\.verification\stability stability`.
+
+To check folder navigation, Markdown resizing and playback continuity separately, run `.\.verification\Regression.exe .\.verification\version17 version17`.
 
 ### Repository layout
 

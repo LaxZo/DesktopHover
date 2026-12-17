@@ -58,7 +58,7 @@ namespace DesktopHover
                 var preview = Field<PreviewWindow>(context, "preview");
                 string file = Path.Combine(output, "accent-preview.txt");
                 File.WriteAllText(file, "Accent preview");
-                typeof(HoverContext).GetField("lastPreviewPath", Private).SetValue(context, file);
+                typeof(HoverContext).GetField("lastPreview", Private).SetValue(context, new HoverItem { Path = file });
                 Call(context, "PinPreview");
                 var pinned = Field<PreviewWindow>(context, "pinnedWindow");
                 preview.Configure(new AppSettings()); pinned.Configure(new AppSettings());

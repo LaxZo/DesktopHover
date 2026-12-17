@@ -91,17 +91,38 @@ namespace DesktopHover
             string failureReason = null;
             if (SupportsNative(path))
             {
+                // A smaller completed hover export is usable while the pinned
+                // window requests sharper slides. Never replace it with a partial deck.
+                byte[][] warm = null;
                 if (progress != null)
                 {
-                    DocumentPreviewResult thumbnail = OfficePreviewReader.TryLoad(path, maximum, cancellation);
-                    if (thumbnail != null) progress(thumbnail);
+                    string identity = Path.GetFullPath(path) + "|" + length + "|" + writeTime + "|";
+                    lock (CacheGate)
+                    {
+                        foreach (var entry in cache)
+                            if (String.Equals(entry.Identity, identity, StringComparison.OrdinalIgnoreCase))
+                            {
+                                if (entry.Size.Width >= maximum.Width && entry.Size.Height >= maximum.Height)
+                                { warm = null; break; }
+                                warm = entry.Slides;
+                            }
+                    }
+                    if (warm != null)
+                        progress(new DocumentPreviewResult(LoadSlide(warm[0], maximum), "document_powerpoint")
+                            { Slides = warm, SlideCount = warm.Length, ProvisionalSlides = true });
+                    else
+                    {
+                        DocumentPreviewResult thumbnail = OfficePreviewReader.TryLoad(path, maximum, cancellation);
+                        if (thumbnail != null) progress(thumbnail);
+                    }
                 }
                 byte[][] slides = LoadSlides(path, length, writeTime, maximum, cancellation,
                     delegate(byte[][] available, int total)
                     {
-                        if (progress != null) progress(new DocumentPreviewResult(LoadSlide(available[0], maximum), "document_powerpoint")
+                        if (progress != null && warm == null) progress(new DocumentPreviewResult(LoadSlide(available[0], maximum), "document_powerpoint")
                             { Slides = available, SlideCount = total });
                     }, out failureReason);
+                if (slides == null || slides.Length == 0) slides = warm;
                 if (slides != null && slides.Length > 0)
                 {
                     cancellation.ThrowIfCancellationRequested();

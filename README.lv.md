@@ -45,7 +45,9 @@ Nepieciešama **64 bitu Windows** sistēma, .NET Framework 4.x ar Windows Forms 
 
 Ja vēlies lietotni izmantot bez instalēšanas, glabā `DesktopHover.exe`, [LICENSE](LICENSE) un [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) vienā mapē. Visi trīs faili ir [repozitorija ZIP arhīvā](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip). Priekšskatījumi darbojas Windows darbvirsmā un failu pārlūkā File Explorer.
 
-**v1.6.1** novērš kļūdu, aizverot iestatījumus, saglabā aktīvo meklēšanas rezultātu pēc priekšskatījuma pārlādes un labāk atpazīst CSV failus ar semikoliem un decimālkomatiem. Lejupielādes poga ved uz jaunāko publicēto laidienu. Vecākā [v1.6 laidiena](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) izpildfaila rekvizītos norādīta versija **1.5.2**.
+**v1.7** piespraustajā logā vari pāršķirt mapes failus ar <kbd>Alt+←</kbd> un <kbd>Alt+→</kbd>. Piespraužot saglabājas audio vai video atskaņošanas vieta un pašreizējais PowerPoint slaids. Priekšskatījumi lielās mapēs un Markdown faili ielādējas ātrāk.
+
+Lejupielādes poga ved uz jaunāko publicēto laidienu. Vecākā [v1.6 laidiena](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) izpildfaila rekvizītos norādīta versija **1.5.2**.
 
 ### Uzstādīšana pašreizējam lietotājam
 
@@ -71,7 +73,7 @@ Kurā koda rindā minēts `Fjord.png`? Uzved kursoru uz `gallery.js`, piespraud 
 
 ### Noklausies ieraksta fragmentu
 
-Uzved kursoru uz audio vai video faila, lai sāktu atskaņošanu. Aizvirzot kursoru, atskaņošana apstājas. Piespraustajā logā vari pārtīt ierakstu, mainīt skaļumu vai izslēgt skaņu. Ar <kbd>atstarpes taustiņu</kbd> apturi un atsāc atskaņošanu, ar <kbd>Esc</kbd> aizver logu.
+Uzved kursoru uz audio vai video faila, lai sāktu atskaņošanu. Piespraud logu, lai turpinātu no tās pašas vietas, pārtītu ierakstu, mainītu skaļumu vai izslēgtu skaņu. Ar <kbd>atstarpes taustiņu</kbd> apturi un atsāc atskaņošanu, ar <kbd>Esc</kbd> aizver logu.
 
 ![Piespraustajā audio priekšskatījumā redzama laika josla, skaļuma slīdnis un skaņas izslēgšanas poga. Atstarpes taustiņš aptur un atsāk atskaņošanu, Esc aizver logu.](docs/assets/showcase/play-lv.webp)
 
@@ -142,7 +144,7 @@ Atslēgvārdi, virknes, komentāri, skaitļi un citi elementi ir iekrāsoti. Kod
 
 ## Ikdienas vadība
 
-Piespraustais priekšskatījums atjaunojas, kad mainās faila saturs. Nospied <kbd>F5</kbd>, lai pārlādētu failu manuāli. Abas globālās saīsnes vari mainīt iestatījumos.
+Piespraustais priekšskatījums atjaunojas, kad mainās faila saturs. Nospied <kbd>F5</kbd>, lai pārlādētu failu un atjaunotu sarakstu pēc failu pievienošanas vai pārkārtošanas mapē. Abas globālās saīsnes vari mainīt iestatījumos.
 
 <details>
 <summary>Teknes izvēlne, failu atlase un piespraustie priekšskatījumi</summary>
@@ -186,12 +188,17 @@ Iestatījumos nospied uz attiecīgās saīsnes, izvēlies taustiņu kombināciju
 
 | Darbība | Vadība |
 | --- | --- |
-| Pāršķirt PDF vai TIFF lapas un PowerPoint slaidus | Izmanto **← / →**, peles ritenīti vai rīkjoslas bultiņas. Lai pārietu uz konkrētu lapu vai slaidu, nospied **Ctrl+G** vai noklikšķini uz lapu skaitītāja, ievadi numuru un nospied **Enter**. Izvēloties slaidu, automātiskā pārslēgšana apstājas. |
+| Pāršķirt tās pašas mapes failus | Nospied **Alt+←** vai **Alt+→** vai klikšķini uz bultiņām blakus failu skaitītājam. **2 / 7** apzīmē otro no septiņiem pieejamajiem failiem. |
+| Pāršķirt PDF vai TIFF lapas un PowerPoint slaidus | Izmanto **← / →**, peles ritenīti vai pogas blakus lapu skaitītājam. Lai pārietu uz konkrētu lapu vai slaidu, nospied **Ctrl+G** vai noklikšķini uz lapu skaitītāja, ievadi numuru un nospied **Enter**. Izvēloties slaidu, automātiskā pārslēgšana apstājas. |
 | Ritināt tekstu, kodu, Markdown vai tabulu | **↑ / ↓** ritina par vienu rindu, **Page Up / Page Down** — par vienu ekrānu. |
 | Meklēt ielādētajā tekstā vai tabulā | **Ctrl+F** atver meklēšanu. **Enter** vai **F3** pāriet uz nākamo atbilstību, **Shift+F3** — uz iepriekšējo. |
 | Mainīt mērogu vai pārvietot attēlu | Izmanto **+ / −** vai **Ctrl+peles ritenīti**, lai mainītu mērogu. Palielinātu attēlu pārvieto velkot. Nospied **0** vai veic dubultklikšķi uz attēla, lai tas ietilptu logā. |
 | Atskaņot vai apturēt | Nospied **atstarpes taustiņu** audio, video, animēta GIF vai slaidrādes priekšskatījumā. |
 | Aizvērt | **Esc** vispirms aizver atvērto lapas numura lauku vai meklēšanu. Citādi tas aizver piesprausto logu. |
+
+Failu skaitītājs parādās, ja mapē var priekšskatīt vismaz divus failus. Desktop Hover izmanto sākotnējā Explorer cilnē redzamo secību. Ja tā nav pieejama, lietotne kārto pēc nosaukuma, tāpēc `foto2` ir pirms `foto10`. Tā izlaiž apakšmapes, neatbalstītus un atslēgtus formātus, kā arī failus, kas pieejami tikai tiešsaistē.
+
+Piespraužot saglabājas atskaņošanas vieta un pauzes stāvoklis vai pašreizējais PowerPoint slaids. Ja priekšskatījumā jau ielādēti visi slaidi, vari tos šķirt, kamēr PowerPoint fonā sagatavo augstākas izšķirtspējas attēlus.
 
 Ar peles ritenīti attēlu pietuvina kursora vietā, un rīkjoslā redzams pašreizējais mērogs. Piespraustā loga izmēru var mainīt, un logu var maksimizēt. Pārslēdzot failus, tā izmērs un novietojums saglabājas. Atkārtoti piespraužot to pašu nemainīto failu, priekšplānā parādās esošais logs.
 
@@ -352,6 +359,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\test.ps1
 Pārbaudes aptver ielādi fonā un atcelšanu, skata saglabāšanu pēc atjaunošanas, dzēsta faila atgriešanos, video krāsas, Office navigāciju un kešatmiņu, GIF atskaņošanu, iestatījumu mērogošanu un saglabāšanu, mapju indeksu, PDF navigāciju, mediju pauzi un saīsnes. Testiem ir katram procesam atsevišķi lietotnes signāli, tāpēc aizvēršanas tests nevar aizvērt palaisto portatīvo lietotni. Parauga faili un ekrānattēli nonāk Git ignorētajā `.verification` mapē. `-BuildOnly` tikai kompilē pārbaudes, tās nepalaižot.
 
 Testu skripts brīdina, ja portatīvās lietotnes un pirmkoda versijas atšķiras. Ar `.\build.ps1` atjaunini izpildfailu, kuru izmanto uzstādīšanas skripts. Lai pēc testu kompilēšanas palaistu tikai stabilitātes pārbaudes, izmanto `.\.verification\Regression.exe .\.verification\stability stability`.
+
+Lai atsevišķi pārbaudītu failu pāršķiršanu, Markdown izkārtojumu un atskaņošanas turpināšanu, palaid `.\.verification\Regression.exe .\.verification\version17 version17`.
 
 ### Repozitorija struktūra
 

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
@@ -12,6 +13,7 @@ namespace DesktopHover
         internal bool IsMarkdown { get { return MarkdownSource != null; } }
         internal int MarkdownWidth;
         internal float MarkdownScale;
+        internal int[][] MarkdownExtents;
         private static readonly Regex listMarker = new Regex(@"^(\s*)([-+*]|\d{1,9}[.)])\s+", RegexOptions.CultureInvariant);
 
         private void FormatMarkdown()
@@ -60,38 +62,84 @@ namespace DesktopHover
         private const TextFormatFlags MarkdownFlags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix |
             TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter | TextFormatFlags.PreserveGraphicsClipping;
 
+        [DllImport("gdi32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+        private static extern bool GetTextExtentExPointW(IntPtr dc, string text, int length, int maximum,
+            out int fit, [Out] int[] extents, out Size size);
+        [DllImport("gdi32.dll")] private static extern IntPtr SelectObject(IntPtr dc, IntPtr obj);
+        [DllImport("gdi32.dll")] private static extern bool DeleteObject(IntPtr obj);
+
+        // One GDI call per paragraph supplies cumulative widths. Keep them until
+        // the font scale changes so resizing needs only a linear pass over text.
+        private int[][] MeasureMarkdown(TextPreviewLine[] source)
+        {
+            var widths = new int[source.Length][];
+            var fonts = new IntPtr[7];
+            using (var graphics = CreateGraphics())
+            {
+                IntPtr dc = graphics.GetHdc();
+                try
+                {
+                    for (int i = 0; i < source.Length; i++)
+                    {
+                        var block = source[i];
+                        if (block.CodeBlock || block.Text.Length == 0) continue;
+                        int h = block.Heading;
+                        if (fonts[h] == IntPtr.Zero)
+                            using (var font = MarkdownFont(h)) fonts[h] = font.ToHfont();
+                        IntPtr previous = SelectObject(dc, fonts[h]);
+                        try
+                        {
+                            int length = block.Text.Length, fit;
+                            Size size;
+                            var dx = new int[length];
+                            if (GetTextExtentExPointW(dc, block.Text, length, Int32.MaxValue, out fit, dx, out size) &&
+                                fit == length) widths[i] = dx;
+                        }
+                        finally { SelectObject(dc, previous); }
+                    }
+                }
+                finally
+                {
+                    graphics.ReleaseHdc(dc);
+                    foreach (IntPtr font in fonts) if (font != IntPtr.Zero) DeleteObject(font);
+                }
+            }
+            return widths;
+        }
+
         private bool LayoutMarkdown(int width)
         {
             if (textPreview.MarkdownWidth == width && textPreview.MarkdownScale == scale) return false;
+            var anchor = textOffset > 0 && textOffset < textPreview.Lines.Length ? textPreview.Lines[textOffset] : null;
+            if (textPreview.MarkdownExtents == null || textPreview.MarkdownScale != scale)
+                textPreview.MarkdownExtents = MeasureMarkdown(textPreview.MarkdownSource);
             textPreview.MarkdownWidth = width; textPreview.MarkdownScale = scale;
             var rows = new List<TextPreviewLine>();
-            using (var g = CreateGraphics())
             foreach (var block in textPreview.MarkdownSource)
             {
                 int available = Math.Max(Px(50), width - Px(block.ListItem ? 56 : 32));
-                if (block.Text.Length == 0 || block.CodeBlock) { rows.Add(block); continue; }
-                using (Font font = MarkdownFont(block.Heading))
+                int[] dx = textPreview.MarkdownExtents[block.MarkdownBlock];
+                if (dx == null || dx[dx.Length - 1] <= available) { rows.Add(block); continue; }
+                string text = block.Text;
+                for (int start = 0; start < text.Length; )
                 {
-                    string rest = block.Text;
-                    while (TextRenderer.MeasureText(g, rest, font, Size.Empty, MarkdownFlags).Width > available && rest.Length > 1)
+                    int limit = available + (start == 0 ? 0 : dx[start - 1]);
+                    int end = start + 1;
+                    while (end < text.Length && dx[end] <= limit) end++;
+                    if (end < text.Length)
                     {
-                        int lo = 1, hi = rest.Length;
-                        while (lo + 1 < hi)
-                        {
-                            int mid = (lo + hi) / 2;
-                            if (TextRenderer.MeasureText(g,rest.Substring(0,mid),font,Size.Empty,MarkdownFlags).Width <= available) lo = mid;
-                            else hi = mid;
-                        }
-                        int space = rest.LastIndexOf(' ', lo);
-                        int cut = space > 0 ? space : lo;
-                        rows.Add(new TextPreviewLine { Text = rest.Substring(0,cut), Heading = block.Heading, ListItem = block.ListItem,
-                            MarkdownBlock = block.MarkdownBlock, MarkdownOffset = block.Text.Length - rest.Length });
-                        rest = rest.Substring(cut).TrimStart();
+                        int space = text.LastIndexOf(' ', end, end - start);
+                        if (space > start) end = space;
+                        else if (Char.IsSurrogatePair(text, end - 1)) end += end > start + 1 ? -1 : 1;
                     }
-                    if (rest.Length > 0) rows.Add(new TextPreviewLine { Text = rest, Heading = block.Heading, ListItem = block.ListItem,
-                        MarkdownBlock = block.MarkdownBlock, MarkdownOffset = block.Text.Length - rest.Length });
+                    rows.Add(new TextPreviewLine { Text = text.Substring(start, end - start), Heading = block.Heading,
+                        ListItem = block.ListItem, MarkdownBlock = block.MarkdownBlock, MarkdownOffset = start });
+                    start = end;
+                    while (start < text.Length && Char.IsWhiteSpace(text[start])) start++;
                 }
             }
+            if (anchor != null) textOffset = Math.Max(0, rows.FindLastIndex(line => line.MarkdownBlock == anchor.MarkdownBlock &&
+                line.MarkdownOffset <= anchor.MarkdownOffset));
             textPreview.Lines = rows.ToArray(); return true;
         }
         private void PaintMarkdown(Graphics g)

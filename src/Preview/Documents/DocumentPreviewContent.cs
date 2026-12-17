@@ -17,6 +17,7 @@ namespace DesktopHover
         internal string NoteKey;
         internal string MediaPath;
         internal byte[][] Slides;
+        internal bool ProvisionalSlides;
         internal int SlideCount;
         internal int PageCount;
         internal string DetailKey;

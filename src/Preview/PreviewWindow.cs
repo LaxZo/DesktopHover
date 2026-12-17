@@ -73,6 +73,7 @@ namespace DesktopHover
         private DocumentProgress documentProgress;
         private bool documentLoading;
         private int documentSlideTotal;
+        private bool cachedSlideshow;
         private string documentDetail;
 
         private string currentPath, contentStamp;
@@ -96,6 +97,10 @@ namespace DesktopHover
             bool themeChanged = !String.Equals(previewSettings.Theme, settings.Theme, StringComparison.OrdinalIgnoreCase);
             if (settings.VolumePercent != previewSettings.VolumePercent)
                 volumePercent = Math.Max(0, Math.Min(100, settings.VolumePercent));
+            bool refreshFolder = folderOrigin != null && (settings.PreviewImages != previewSettings.PreviewImages ||
+                settings.PreviewDocuments != previewSettings.PreviewDocuments || settings.PreviewText != previewSettings.PreviewText ||
+                settings.PreviewAudio != previewSettings.PreviewAudio || settings.PreviewVideo != previewSettings.PreviewVideo ||
+                settings.DisabledExtensions != previewSettings.DisabledExtensions);
             previewSettings = settings.Clone();
             autoPlayMedia = settings.AutoPlayMedia;
             UiMotion.Enabled = settings.AnimationsEnabled;
@@ -129,6 +134,7 @@ namespace DesktopHover
                 LayoutDocument();
             }
             if (interactive) LayoutInteractive();
+            if (refreshFolder) ReadFolder();
             if (resumeLoop && media != null && media.IsOpen && media.HasVideo) TogglePlayback();
             UpdateToolbar();
         }
@@ -452,8 +458,19 @@ namespace DesktopHover
             }
             if (result.Slides != null)
             {
+                bool upgrade = cachedSlideshow && complete;
+                cachedSlideshow = result.ProvisionalSlides;
                 documentSlides = result.Slides; result.Slides = null;
                 documentSlideTotal = complete ? documentSlides.Length : Math.Max(result.SlideCount, documentSlides.Length);
+                if (pinPlayback != null && pinPlayback.Slide >= 0 &&
+                    (complete || pinPlayback.Slide < documentSlides.Length))
+                {
+                    playbackPaused = pinPlayback.Paused;
+                    int target = Math.Min(pinPlayback.Slide, documentSlides.Length - 1);
+                    pinPlayback = null;
+                    if (target != documentSlideIndex || upgrade) ShowDocumentSlide(target);
+                }
+                else if (upgrade) ShowDocumentSlide(Math.Min(documentSlideIndex, documentSlides.Length - 1));
             }
             if (complete && hadSlides && result.Slides == null) documentSlideTotal = documentSlides.Length;
             if (reloadView != null && documentSlides != null && documentSlides.Length > 0 &&
@@ -461,7 +478,7 @@ namespace DesktopHover
                 ShowDocumentSlide(Math.Min(reloadView.Slide, documentSlides.Length - 1));
             ApplyOfficeResult(result);
             LayoutDocument(); ShowPreview(); Invalidate();
-            if (documentSlides != null && documentSlides.Length > 1 && !slideshowTimer.Enabled && !playbackPaused)
+            if (documentSlides != null && documentSlides.Length > 1 && !slideshowTimer.Enabled && !playbackPaused && pinPlayback == null)
             {
                 slideshowTimer.Interval = slideIntervalSeconds * 1000;
                 slideshowTimer.Start();
@@ -475,7 +492,7 @@ namespace DesktopHover
                 slideshowTimer.Stop();
                 return;
             }
-            if (documentLoading && documentSlideIndex + 1 >= documentSlides.Length) return;
+            if (documentLoading && !cachedSlideshow && documentSlideIndex + 1 >= documentSlides.Length) return;
             int next = (documentSlideIndex + 1) % documentSlides.Length;
             ShowDocumentSlide(next);
         }
@@ -734,7 +751,6 @@ namespace DesktopHover
         private bool ShowMedia(string path, MediaKind kind, DrawingPoint cursor, Rectangle itemBounds)
         {
             if (IsDisposed) return false;
-            ClearPreview(false);
             try
             {
                 // Playback is local only, including when called independently of the shell resolver.
@@ -743,6 +759,7 @@ namespace DesktopHover
                     new DriveInfo(Path.GetPathRoot(path)).DriveType == DriveType.Network) return false;
                 var file = new FileInfo(path);
                 if (!file.Exists || file.Length == 0 || ((int)file.Attributes & (0x1000 | 0x40000 | 0x400000)) != 0) return false;
+                ClearPreview(false);
                 CurrentPath = path;
                 fileName = file.Name;
                 sourceBytes = file.Length;
@@ -813,6 +830,13 @@ namespace DesktopHover
                 try
                 {
                     playbackPaused = reloadView == null ? !autoPlayMedia : reloadView.Paused;
+                    if (pinPlayback != null && pinPlayback.Slide < 0 && reloadView == null)
+                    {
+                        playbackPaused = pinPlayback.Paused;
+                        session.Seek(pinPlayback.Position);
+                        pinPlayback = null;
+                        if (media != session) return;
+                    }
                     mediaState = playbackPaused ? "media_paused" : "media_playing";
                     LayoutMedia();
                     if (!playbackPaused) session.Play();
@@ -942,6 +966,8 @@ namespace DesktopHover
 
         private void ClearPreview(bool hide)
         {
+            if (hide) ClearFolder();
+            pinPlayback = null;
             CancelImageDetail();
             ClearOfficeView();
             if (!refreshing) csvSeparator = null;
@@ -982,6 +1008,7 @@ namespace DesktopHover
             if (animationTimer != null) animationTimer.Stop();
             if (slideshowTimer != null) slideshowTimer.Stop();
             documentSlides = null;
+            cachedSlideshow = false;
             documentSlideIndex = 0;
             Bitmap previous = preview;
             preview = null;

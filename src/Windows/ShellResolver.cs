@@ -14,6 +14,7 @@ namespace DesktopHover
         public Rectangle Bounds;
         public IntPtr Root;
         public IntPtr Surface;
+        public IntPtr Tab;
     }
 
     internal static class Native
@@ -59,19 +60,34 @@ namespace DesktopHover
         [PreserveSig] int QueryService(ref Guid service, ref Guid iid, [MarshalAs(UnmanagedType.Interface)] out object result);
     }
 
-    // Only IOleWindow's first method is needed; the queried object is IShellBrowser.
+    // Unused vtable slots are only placeholders up to QueryActiveShellView.
     [ComImport, Guid("000214E2-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     internal interface IShellBrowserWindow
     {
         [PreserveSig] int GetWindow(out IntPtr window);
+        void ContextSensitiveHelp();
+        void InsertMenusSB();
+        void SetMenuSB();
+        void RemoveMenusSB();
+        void SetStatusTextSB();
+        void EnableModelessSB();
+        void TranslateAcceleratorSB();
+        void BrowseObject();
+        void GetViewStateStream();
+        void GetControlWindow();
+        void SendControlMsg();
+        [PreserveSig] int QueryActiveShellView([MarshalAs(UnmanagedType.IUnknown)] out object view);
     }
 
-    internal sealed class ShellResolver : IDisposable
+    internal sealed partial class ShellResolver : IDisposable
     {
         private object shell;
         [DllImport("shell32.dll")] private static extern void SHGetSettings(out uint settings, uint mask);
         private readonly FolderLookupCache folderCache = new FolderLookupCache();
+        private readonly FolderLookupCache desktopCache = new FolderLookupCache();
         internal string Diagnostic="";
+        internal bool Trace = true;
+        internal Func<bool> Cancelled;
         internal static bool Supported(string path)
         {
             return MediaFiles.Kind(path)!=MediaKind.None;
@@ -82,7 +98,7 @@ namespace DesktopHover
             var p=new Native.POINT {X=point.X,Y=point.Y};
             IntPtr sourceSurface=Native.WindowFromPoint(p);
             IntPtr root=Native.GetAncestor(sourceSurface,2);
-            Diagnostic="root="+root+" "+Native.Class(root)+"\r\n";
+            if (Trace) Diagnostic="root="+root+" "+Native.Class(root)+"\r\n";
             if(!Native.IsShellRoot(root)) return null;
             AutomationElement item=AutomationElement.FromPoint(new System.Windows.Point(point.X,point.Y));
             bool inView=false;
@@ -92,7 +108,7 @@ namespace DesktopHover
             {
                 var info=item.Current;
                 if(info.ClassName=="ShellTabWindowClass") hoveredTab=new IntPtr(info.NativeWindowHandle);
-                Diagnostic+="element "+info.Name+" "+info.ClassName+" "+info.ControlType.ProgrammaticName+"\r\n";
+                if (Trace) Diagnostic+="element "+info.Name+" "+info.ClassName+" "+info.ControlType.ProgrammaticName+"\r\n";
                 if(candidate==null && (info.ControlType==ControlType.ListItem || info.ControlType==ControlType.DataItem)) candidate=item;
                 if(info.ClassName=="SHELLDLL_DefView" || info.ClassName=="DirectUIHWND" || info.ClassName=="SysListView32" ||
                    info.ClassName=="UIItemsView" || info.ClassName=="DUIListView") inView=true;
@@ -107,52 +123,67 @@ namespace DesktopHover
             if(string.IsNullOrWhiteSpace(name)) return null;
             string rootClass=Native.Class(root);
             string path=(rootClass=="Progman" || rootClass=="WorkerW") ? ResolveDesktop(name) : ResolveExplorer(root,name,hoveredTab);
-            Diagnostic+="path="+path+"\r\n";
+            if (Trace) Diagnostic+="path="+path+"\r\n";
             if(path==null) return null;
-            return new HoverItem {Path=path,Root=root,Surface=sourceSurface,Bounds=Rectangle.FromLTRB((int)r.Left,(int)r.Top,(int)r.Right,(int)r.Bottom)};
+            return new HoverItem {Path=path,Root=root,Tab=hoveredTab,Surface=sourceSurface,Bounds=Rectangle.FromLTRB((int)r.Left,(int)r.Top,(int)r.Right,(int)r.Bottom)};
         }
         private string ResolveDesktop(string name)
         {
             object folder=null;
-            try { folder=((dynamic)Shell).NameSpace(0); return FindUnique(folder,name); }
+            try { folder=((dynamic)Shell).NameSpace(0); return FindInFolder(folder,name,true); }
             finally { Release(folder); }
         }
         private string ResolveExplorer(IntPtr root,string name,IntPtr hoveredTab)
         {
+            return WithExplorer(root, hoveredTab, delegate(object window, IShellBrowserWindow browser)
+            {
+                object document = null, folder = null;
+                try
+                {
+                    document=((dynamic)window).Document;
+                    folder=((dynamic)document).Folder;
+                    return FindUnique(folder,name);
+                }
+                finally { Release(folder); Release(document); }
+            });
+        }
+        private T WithExplorer<T>(IntPtr root, IntPtr hoveredTab, Func<object,IShellBrowserWindow,T> read) where T : class
+        {
             object windows=null;
             IntPtr activeTab=hoveredTab!=IntPtr.Zero ? hoveredTab : Native.FindWindowEx(root,IntPtr.Zero,"ShellTabWindowClass",null);
-            Diagnostic+="activeTab="+activeTab+"\r\n";
+            if (Trace) Diagnostic+="activeTab="+activeTab+"\r\n";
             try
             {
                 windows=((dynamic)Shell).Windows();
                 int count=((dynamic)windows).Count;
                 for(int i=0;i<count;i++)
                 {
-                    object window=null, browser=null, document=null, folder=null;
+                    object window=null, browser=null;
                     try
                     {
                         window=((dynamic)windows).Item(i);
                         if(window==null) continue;
                         Guid id=new Guid("000214E2-0000-0000-C000-000000000046");
                         var service=window as IShellServiceProvider;
-                        if(service==null || service.QueryService(ref id,ref id,out browser)<0) { Diagnostic+="no browser service\r\n"; continue; }
+                        if(service==null || service.QueryService(ref id,ref id,out browser)<0) { if (Trace) Diagnostic+="no browser service\r\n"; continue; }
                         IntPtr hwnd;
                         if(((IShellBrowserWindow)browser).GetWindow(out hwnd)<0) continue;
-                        Diagnostic+="browser hwnd="+hwnd+"\r\n";
+                        if (Trace) Diagnostic+="browser hwnd="+hwnd+"\r\n";
                         // Windows 11 exposes one browser per tab. Match the visible tab, not the first folder with this HWND.
                         if(activeTab!=IntPtr.Zero ? hwnd!=activeTab : hwnd!=root) continue;
-                        document=((dynamic)window).Document;
-                        folder=((dynamic)document).Folder;
-                        return FindUnique(folder,name);
+                        return read(window, (IShellBrowserWindow)browser);
                     }
-                    catch(COMException e) { Diagnostic+=e.Message+"\r\n"; }
-                    finally { Release(folder); Release(document); Release(browser); Release(window); }
+                    catch(COMException e) { if (Trace) Diagnostic+=e.Message+"\r\n"; }
+                    finally { Release(browser); Release(window); }
                 }
             }
             finally { Release(windows); }
             return null;
         }
         private string FindUnique(object folder, string name)
+        { return FindInFolder(folder, name, false); }
+
+        private string FindInFolder(object folder, string name, bool desktop)
         {
             if (folder == null) return null;
             object self = null;
@@ -163,9 +194,25 @@ namespace DesktopHover
             const uint showExtensions = 2; // SSF_SHOWEXTENSIONS and SHELLFLAGSTATE.fShowExtensions
             uint flags;
             SHGetSettings(out flags, showExtensions);
-            string resolved = folderCache.Resolve(directory, name, delegate
+            string resolved = (desktop ? desktopCache : folderCache).Resolve(directory, name, delegate
             {
                 var index = new FolderNameIndex();
+                if (!desktop && !String.IsNullOrEmpty(directory) && Directory.Exists(directory) &&
+                    !File.Exists(Path.Combine(directory, "desktop.ini")))
+                {
+                    try
+                    {
+                        foreach (string path in Directory.EnumerateFileSystemEntries(directory))
+                        {
+                            if (Cancelled != null && Cancelled()) throw new OperationCanceledException();
+                            index.AddLocal(path);
+                        }
+                        if (index.Contains(name)) return index;
+                    }
+                    catch (IOException) { }
+                    catch (UnauthorizedAccessException) { }
+                    index = new FolderNameIndex();
+                }
                 object items = null;
                 try
                 {
@@ -173,12 +220,12 @@ namespace DesktopHover
                     int count = ((dynamic)items).Count;
                     for (int i = 0; i < count; i++)
                     {
+                        if ((i & 15) == 0 && Cancelled != null && Cancelled()) throw new OperationCanceledException();
                         object item = null;
                         try
                         {
                             item = ((dynamic)items).Item(i);
                             string display = ((dynamic)item).Name, path = ((dynamic)item).Path;
-                            // Explorer exposes compressed files as browsable shell folders.
                             bool valid = (bool)((dynamic)item).IsFileSystem && Supported(path) &&
                                 (ArchiveListing.Supports(path) || !(bool)((dynamic)item).IsFolder);
                             index.AddItem(display, path, valid);
@@ -188,23 +235,41 @@ namespace DesktopHover
                 }
                 finally { Release(items); }
                 return index;
-            }, (flags & showExtensions) != 0);
-            if (resolved == null || resolved.StartsWith(@"\\", StringComparison.Ordinal)) return null;
+            }, (flags & showExtensions) != 0, delegate(string candidate)
+            {
+                object match = null;
+                try
+                {
+                    if (Cancelled != null && Cancelled()) throw new OperationCanceledException();
+                    match = ((dynamic)folder).ParseName(Path.GetFileName(candidate));
+                    return match == null ? null : (string)((dynamic)match).Name;
+                }
+                finally { Release(match); }
+            });
+            return Supported(resolved) && IsLocalFile(resolved) ? resolved : null;
+        }
+        internal static bool IsLocalFile(string resolved, bool skipHidden = false)
+        {
+            if (String.IsNullOrEmpty(resolved) || resolved.StartsWith(@"\\", StringComparison.Ordinal)) return false;
             try
             {
-                if (new DriveInfo(Path.GetPathRoot(resolved)).DriveType == DriveType.Network) return null;
+                if (new DriveInfo(Path.GetPathRoot(resolved)).DriveType == DriveType.Network) return false;
                 // Check only the matched path. A real directory named e.g. photos.zip
                 // and online-only files must never be opened by a hover.
                 const FileAttributes excluded = FileAttributes.Directory | FileAttributes.Offline |
                     (FileAttributes)(0x40000 | 0x400000);
-                return (File.GetAttributes(resolved) & excluded) == 0 ? resolved : null;
+                var file = new FileInfo(resolved);
+                var attributes = file.Attributes;
+                if ((attributes & excluded) != 0 || (skipHidden && (attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0)) return false;
+                var kind = MediaFiles.Kind(resolved);
+                return (kind != MediaKind.Audio && kind != MediaKind.Video) || file.Length > 0;
             }
-            catch (IOException) { return null; }
-            catch (UnauthorizedAccessException) { return null; }
-            catch (ArgumentException) { return null; }
-            catch (NotSupportedException) { return null; }
+            catch (IOException) { return false; }
+            catch (UnauthorizedAccessException) { return false; }
+            catch (ArgumentException) { return false; }
+            catch (NotSupportedException) { return false; }
         }
         private static void Release(object o) { if(o!=null && Marshal.IsComObject(o)) Marshal.ReleaseComObject(o); }
-        public void Dispose() { folderCache.Dispose(); Release(shell); shell=null; }
+        public void Dispose() { desktopCache.Dispose(); folderCache.Dispose(); Release(shell); shell=null; }
     }
 }

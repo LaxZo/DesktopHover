@@ -100,6 +100,7 @@ namespace DesktopHover
         private void RefreshPinned()
         {
             if (!interactive || CurrentPath == null || IsDisposed) return;
+            ReadFolder();
             refreshRequested = true;
             requestedStamp++;
             CheckFileChanges();

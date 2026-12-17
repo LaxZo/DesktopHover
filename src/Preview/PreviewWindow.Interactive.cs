@@ -71,6 +71,7 @@ namespace DesktopHover
                 AutoSize = false, BackColor = Brand.Background, ForeColor = Brand.Text, Font = toolbarFont,
                 Renderer = new PinnedToolbarRenderer(), ShowItemToolTips = true, CanOverflow = true };
             SystemCursors.UseHand(toolbar);
+            InitializeFileButtons();
             previousButton = AddAction("‹", "previous", () => Navigate(-1));
             pageLabel = new ToolStripLabel { AutoSize = false, TextAlign = ContentAlignment.MiddleCenter,
                 LinkBehavior = LinkBehavior.NeverUnderline };
@@ -106,7 +107,7 @@ namespace DesktopHover
             InitializeMediaControls();
             InitializePinnedChrome();
             refreshTimer = new Timer { Interval = 100 };
-            refreshTimer.Tick += delegate { CheckFileChanges(); };
+            refreshTimer.Tick += delegate { CompleteFolderLoad(); CheckFileChanges(); };
             refreshTimer.Start();
         }
 
@@ -214,6 +215,7 @@ namespace DesktopHover
                     item.ToolTipText = L10n.Text(language, (string)item.Tag);
                     item.AccessibleName = item.ToolTipText;
                 }
+            UpdateFileButtons();
             bool slides = documentSlides != null && documentSlides.Length > 0;
             findButton.Visible = textPreview != null;
             findButton.ToolTipText = findButton.AccessibleName = L10n.Text(language, "find_preview") + " (Ctrl+F)";
@@ -221,7 +223,7 @@ namespace DesktopHover
             int count = AvailablePages;
             int index = CurrentPageIndex;
             bool pages = count > 1;
-            bool canNavigate = pages && !documentLoading && imageTask == null;
+            bool canNavigate = pages && CanNavigatePages;
             previousButton.Visible = nextButton.Visible = pages;
             pageLabel.Visible = pages && !pageInput.Available;
             pageLabel.IsLink = canNavigate;
@@ -264,6 +266,7 @@ namespace DesktopHover
         }
 
         private int AvailablePages { get { return documentSlides == null ? pageCount : documentSlides.Length; } }
+        private bool CanNavigatePages { get { return (!documentLoading || cachedSlideshow) && imageTask == null; } }
         private int CurrentPageIndex { get { return documentSlides == null ? pageIndex : documentSlideIndex; } }
 
         private sealed class PageNumberBox : TextBox
@@ -281,7 +284,7 @@ namespace DesktopHover
 
         private void BeginPageJump()
         {
-            if (AvailablePages < 2 || documentLoading || imageTask != null) return;
+            if (AvailablePages < 2 || !CanNavigatePages) return;
             pageInput.AccessibleName = pageNumber.AccessibleName = L10n.Text(language, "jump_page");
             pageInput.ToolTipText = pageInput.AccessibleName + " (1–" + AvailablePages + ")";
             pageNumber.Text = (CurrentPageIndex + 1).ToString();
@@ -320,7 +323,7 @@ namespace DesktopHover
 
         private void NavigateToPage(int target)
         {
-            if (target < 0 || target >= AvailablePages || documentLoading || imageTask != null) return;
+            if (target < 0 || target >= AvailablePages || !CanNavigatePages) return;
             if (documentSlides != null)
             {
                 playbackPaused = true; slideshowTimer.Stop();
@@ -463,6 +466,11 @@ namespace DesktopHover
         {
             if (interactive)
             {
+                if (keyData == (Keys.Alt | Keys.Left) || keyData == (Keys.Alt | Keys.Right))
+                {
+                    BrowseFile(keyData == (Keys.Alt | Keys.Left) ? -1 : 1);
+                    return true;
+                }
                 if (pageInput.Available) return HandlePageKey(keyData) || base.ProcessCmdKey(ref msg, keyData);
                 if (keyData == (Keys.Control | Keys.G) && AvailablePages > 1) { BeginPageJump(); return true; }
                 if (keyData == (Keys.Control | Keys.F) && textPreview != null) { OpenFind(); return true; }
@@ -569,7 +577,13 @@ namespace DesktopHover
                 using (var brush = new SolidBrush(color))
                 {
                     string key = button.Tag as string;
-                    if (key == "previous" || key == "next")
+                    if (key == "previous_file" || key == "next_file")
+                    {
+                        int direction = key == "next_file" ? 1 : -1;
+                        g.DrawLine(pen, -7, 0, 7, 0);
+                        g.DrawLines(pen, new[] { new PointF(direction, -6), new PointF(7 * direction, 0), new PointF(direction, 6) });
+                    }
+                    else if (key == "previous" || key == "next")
                     {
                         int direction = key == "next" ? 1 : -1;
                         g.DrawLines(pen, new[] { new PointF(-3 * direction, -6), new PointF(3 * direction, 0), new PointF(-3 * direction, 6) });

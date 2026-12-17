@@ -71,6 +71,10 @@ namespace DesktopHover
                 {
                     Stability(); Console.WriteLine("PASS: " + assertions + " assertions"); return 0;
                 }
+                if (args.Length > 1 && args[1] == "version17")
+                {
+                    Version17(); Console.WriteLine("PASS: " + assertions + " assertions"); return 0;
+                }
                 if (args.Length > 1 && args[1] == "review-fixes")
                 {
                     ReviewFixes(); Console.WriteLine("PASS: " + assertions + " assertions"); return 0;
@@ -158,6 +162,7 @@ namespace DesktopHover
                 ReviewFixes();
                 PreviewFixes152();
                 Stability();
+                Version17();
                 Images();
                 PreviewZOrder();
                 VideoZOrder();
@@ -327,6 +332,7 @@ namespace DesktopHover
         }
         private static void NativeSlides(string path)
         {
+            PreviewWindow.PlaybackBookmark bookmark;
             using (var window = new PreviewWindow())
             {
                 window.Configure(new AppSettings { AnimationsEnabled = false, MaxWidth = 920, MaxHeight = 690, SlideIntervalSeconds = 1 });
@@ -347,19 +353,27 @@ namespace DesktopHover
                 Until(() => !Field<bool>(window, "documentLoading"), 3000);
                 Check(Field<byte[][]>(window, "documentSlides").Length == 63, "repeat hover reuses complete cache");
                 Console.WriteLine("TIMING cached presentation " + elapsed.ElapsedMilliseconds + " ms");
+                Call(window, "ShowDocumentSlide", 4);
+                bookmark = window.CapturePlayback();
             }
             using (var pinned = new PreviewWindow(true))
             {
                 pinned.Configure(new AppSettings { AnimationsEnabled = false, MaxWidth = 920, MaxHeight = 690, SlideIntervalSeconds = 1 });
-                // Pinning requests 1600x1200. The smaller hover export cannot satisfy
-                // that request, so time the new export separately from a cache hit.
+                // The smaller hover export should stay interactive during the larger export.
                 var elapsed = Stopwatch.StartNew();
-                pinned.ShowFile(path, new Point(200, 200), Rectangle.Empty);
+                pinned.PinFile(new HoverItem { Path = Path.GetFullPath(path) }, bookmark);
                 Until(() => Field<byte[][]>(pinned, "documentSlides") != null || !Field<bool>(pinned, "documentLoading"), 65000);
                 Check(Field<byte[][]>(pinned, "documentSlides") != null, "pinned native rendering supplies its first slide");
                 long firstSlide = elapsed.ElapsedMilliseconds;
+                Check(Field<int>(pinned, "documentSlideIndex") == 4 && Field<bool>(pinned, "cachedSlideshow"),
+                    "pin resumes the hover slide while the larger export runs");
+                int warmWidth = Field<Image>(pinned, "preview").Width;
+                PreviewKey(pinned, Keys.Right);
+                Check(Field<int>(pinned, "documentSlideIndex") == 5, "cached slides support navigation immediately");
                 Until(() => !Field<bool>(pinned, "documentLoading"), 65000);
                 Check(Field<byte[][]>(pinned, "documentSlides").Length == 63, "pinned native rendering completes all 63 slides");
+                Check(Field<Image>(pinned, "preview").Width > warmWidth && Field<int>(pinned, "documentSlideIndex") == 5 &&
+                    Field<bool>(pinned, "playbackPaused"), "larger slides replace cached images without losing position or pause");
                 Console.WriteLine("TIMING first pinned slide " + firstSlide + " ms; full export " + elapsed.ElapsedMilliseconds + " ms");
                 pinned.ClearPreview();
                 pinned.ShowFile(path, new Point(200, 200), Rectangle.Empty);
