@@ -43,12 +43,8 @@ namespace DesktopHover
             catch (ArgumentException) { return false; }
         }
 
-        internal static TextPreviewContent Load(string path, System.Threading.CancellationToken cancellation = default(System.Threading.CancellationToken),
-            char? csvSeparator = null)
+        private static FileInfo LocalFile(string path)
         {
-            cancellation.ThrowIfCancellationRequested();
-            if (!IsSupported(path) && !ArchiveListing.Supports(path)) throw new InvalidDataException("Unsupported text file.");
-            path = Path.GetFullPath(path);
             // Hovering must never fetch network content or hydrate an online-only cloud file.
             if (path.StartsWith(@"\\", StringComparison.Ordinal) ||
                 new DriveInfo(Path.GetPathRoot(path)).DriveType == DriveType.Network)
@@ -56,6 +52,34 @@ namespace DesktopHover
             var file = new FileInfo(path);
             if (!file.Exists || ((int)file.Attributes & (0x10 | 0x1000 | 0x40000 | 0x400000)) != 0)
                 throw new IOException("The file is not available locally.");
+            return file;
+        }
+
+        internal static bool IsLockError(Exception error)
+        {
+            // HRESULT_FROM_WIN32(ERROR_SHARING_VIOLATION / ERROR_LOCK_VIOLATION).
+            return error is IOException && (error.HResult == unchecked((int)0x80070020) ||
+                error.HResult == unchecked((int)0x80070021));
+        }
+
+        internal static bool IsStillLocked(string path)
+        {
+            try
+            {
+                using (var stream = LocalFile(path).Open(FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                    stream.ReadByte();
+                return false;
+            }
+            catch (IOException error) { return IsLockError(error); }
+        }
+
+        internal static TextPreviewContent Load(string path, System.Threading.CancellationToken cancellation = default(System.Threading.CancellationToken),
+            char? csvSeparator = null)
+        {
+            cancellation.ThrowIfCancellationRequested();
+            if (!IsSupported(path) && !ArchiveListing.Supports(path)) throw new InvalidDataException("Unsupported text file.");
+            path = Path.GetFullPath(path);
+            var file = LocalFile(path);
             if (ArchiveListing.Supports(path)) return ArchiveListing.Load(file, cancellation);
 
             byte[] bytes = new byte[MaximumBytes];

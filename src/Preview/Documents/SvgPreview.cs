@@ -122,15 +122,27 @@ namespace DesktopHover
         private static readonly string[] properties = { "fill","stroke","color","fill-rule","stroke-width","stroke-linecap",
             "stroke-linejoin","opacity","fill-opacity","stroke-opacity","display","visibility","stop-color","stop-opacity","font-family","font-size" };
         private static double Opacity(string text) { return Math.Max(0, Math.Min(1, Length(text, 1))); }
+        private static byte ColorChannel(string text)
+        {
+            bool percent = text.EndsWith("%", StringComparison.Ordinal);
+            if (percent) text = text.Substring(0, text.Length - 1);
+            double value;
+            if (!Double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value) ||
+                Double.IsNaN(value) || Double.IsInfinity(value)) throw new FormatException();
+            if (percent) value = value * 255 / 100;
+            return (byte)Math.Round(Math.Max(0, Math.Min(255, value)), MidpointRounding.AwayFromZero);
+        }
         private static Color ColorValue(string text)
         {
             text = text.Trim();
             try
             {
-                if (text.StartsWith("rgb(", StringComparison.OrdinalIgnoreCase))
+                if (text.StartsWith("rgb(", StringComparison.OrdinalIgnoreCase) && text.EndsWith(")", StringComparison.Ordinal))
                 {
-                    double[] v = Values(text, 3);
-                    if (v.Length == 3) return Color.FromRgb((byte)Math.Max(0,Math.Min(255,v[0])), (byte)Math.Max(0,Math.Min(255,v[1])), (byte)Math.Max(0,Math.Min(255,v[2])));
+                    string[] channels = text.Substring(4, text.Length - 5).Split(
+                        new[] { ',', ' ', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+                    if (channels.Length == 3)
+                        return Color.FromRgb(ColorChannel(channels[0]), ColorChannel(channels[1]), ColorChannel(channels[2]));
                 }
                 // Limit the converter to named colors or hex. WPF also accepts color-profile URIs.
                 if (Regex.IsMatch(text, "^#[0-9a-fA-F]{4}$"))

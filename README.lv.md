@@ -45,7 +45,7 @@ Nepieciešama **64 bitu Windows** sistēma, .NET Framework 4.x ar Windows Forms 
 
 Ja vēlies lietotni izmantot bez instalēšanas, glabā `DesktopHover.exe`, [LICENSE](LICENSE) un [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) vienā mapē. Visi trīs faili ir [repozitorija ZIP arhīvā](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip). Priekšskatījumi darbojas Windows darbvirsmā un failu pārlūkā File Explorer.
 
-[Laidiena v1.6](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) izpildfaila rekvizītos norādīta versija **1.5.2**. Nozīmītē lapas augšā redzama GitHub laidiena versija.
+**v1.6.1** novērš kļūdu, aizverot iestatījumus, saglabā aktīvo meklēšanas rezultātu pēc priekšskatījuma pārlādes un labāk atpazīst CSV failus ar semikoliem un decimālkomatiem. Lejupielādes poga ved uz jaunāko publicēto laidienu. Vecākā [v1.6 laidiena](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) izpildfaila rekvizītos norādīta versija **1.5.2**.
 
 ### Uzstādīšana pašreizējam lietotājam
 
@@ -150,6 +150,8 @@ Piespraustais priekšskatījums atjaunojas, kad mainās faila saturs. Nospied <k
 Atver **Iestatījumi → Papildu iestatījumi**, lai izvēlētos atļautos failu formātus. **Atzīmēts ķeksītis atļauj priekšskatījumu, neatzīmēts to izslēdz.** Piemēram, `.jpg` neietekmē `.jpeg`. Pie katras sadaļas ir slēdzis, kas ir sinhronizēts ar galvenā loga kategorijas slēdzi. Izslēgta sadaļa aptur visus tās priekšskatījumus un saglabā individuālās izvēles. Formātus var meklēt, izvēles saglabājas uzreiz, bet **Atļaut visus formātus** noņem individuālos izņēmumus.
 
 Piespraustais logs pamana izmaiņas failā un tam atbilstošajos Adobe priekšskatījuma failos. Nospied **F5**, lai pārlādētu failu no diska. Ciktāl to ļauj atjaunotais saturs, saglabājas tālummaiņa, attēla novietojums, ritināšanas pozīcija, izvēlētā Excel darblapa, PDF vai TIFF lapa, PowerPoint slaids, CSV atdalītājs un medija atskaņošanas pozīcija. Ja lapa ir izņemta, skatītājs izvēlas pieejamu lapu. Ja fails pazūd, logs paliek atvērts un ielādē failu, kad tas atkal ir pieejams.
+
+Ja cita lietotne saglabāšanas laikā bloķē teksta failu, CSV, TSV vai arhīvu, piespraustais logs automātiski pārlādē failu, tiklīdz to atkal var nolasīt. Meklēšana atgriežas iepriekšējā vietā vai pie tuvākās atlikušās atbilstības. Ja CSV dati sadalīti nepareizās kolonnās, piespraustā loga rīkjoslā izvēlies **Atdalītājs → Semikols** vai citu atbilstošo atdalītāju.
 
 Piespraustajā audio un video priekšskatījumā var pārtīt ierakstu, regulēt skaļumu un izslēgt skaņu. Caurspīdīgajā tēmā video virsma paliek necaurspīdīga, lai saglabātu sākotnējās krāsas.
 
@@ -349,6 +351,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\test.ps1
 
 Pārbaudes aptver ielādi fonā un atcelšanu, skata saglabāšanu pēc atjaunošanas, dzēsta faila atgriešanos, video krāsas, Office navigāciju un kešatmiņu, GIF atskaņošanu, iestatījumu mērogošanu un saglabāšanu, mapju indeksu, PDF navigāciju, mediju pauzi un saīsnes. Testiem ir katram procesam atsevišķi lietotnes signāli, tāpēc aizvēršanas tests nevar aizvērt palaisto portatīvo lietotni. Parauga faili un ekrānattēli nonāk Git ignorētajā `.verification` mapē. `-BuildOnly` tikai kompilē pārbaudes, tās nepalaižot.
 
+Testu skripts brīdina, ja portatīvās lietotnes un pirmkoda versijas atšķiras. Ar `.\build.ps1` atjaunini izpildfailu, kuru izmanto uzstādīšanas skripts. Lai pēc testu kompilēšanas palaistu tikai stabilitātes pārbaudes, izmanto `.\.verification\Regression.exe .\.verification\stability stability`.
+
 ### Repozitorija struktūra
 
 ```text
@@ -361,6 +365,7 @@ DesktopHover/
 │   └── Windows/             # Explorer integrācija un dokumentu palīgprocesi
 ├── assets/                  # Lietotnes ikona un README logotips
 ├── scripts/                 # Būvēšanas un uzstādīšanas skripti
+├── tests/                   # Regresijas testi un parauga failu ģeneratori
 ├── docs/assets/             # Ekrānattēli un to izcelsmes apraksts
 ├── DesktopHover.exe         # Portatīvā lietotne
 ├── build.ps1                # Palaiž scripts/build.ps1

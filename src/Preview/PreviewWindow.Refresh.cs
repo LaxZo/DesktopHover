@@ -31,8 +31,36 @@ namespace DesktopHover
                 Office = officeView.Copy(), Position = PlaybackPosition };
         }
 
-        // Only one metadata read can be in flight per window. Results from an old
-        // path never affect the current preview, even if a slow drive returns late.
+        // Establish the baseline before decoding, rather than at the first UI
+        // timer tick. Otherwise a quick save can be mistaken for the displayed file.
+        private Task<T> StartFileLoad<T>(string path, Func<T> load)
+        {
+            if (!interactive || contentStamp != null) return Task.Run(load);
+            if (stampTask == null || stampRevision != pathRevision) BeginStampCheck(path);
+            return stampTask.ContinueWith(_ => load(), TaskScheduler.Default);
+        }
+
+        private void BeginStampCheck(string path)
+        {
+            stampRevision = pathRevision;
+            stampRequest = requestedStamp;
+            nextStampCheck = DateTime.UtcNow.AddMilliseconds(750);
+            bool probeLock = waitingForTextUnlock && !refreshRequested && !repinRequested;
+            stampTask = Task.Run(delegate
+            {
+                try
+                {
+                    string stamp = PreviewFileStamp.Read(path);
+                    if (probeLock && !PreviewFileStamp.IsUnavailable(stamp) && TextPreviewContent.IsStillLocked(path))
+                        return null;
+                    return stamp;
+                }
+                catch { return "unavailable|"; }
+            });
+        }
+
+        // Results from an old path never affect the current preview, even if a
+        // slow drive returns late.
         private void CheckFileChanges()
         {
             if (IsDisposed) return;
@@ -42,6 +70,10 @@ namespace DesktopHover
                 string stamp = null;
                 try { stamp = stampTask.GetAwaiter().GetResult(); } catch { }
                 stampTask = null;
+                // A repin can arrive before the first timer tick. Keep the
+                // original baseline, but only the new request may finish the repin.
+                if (stampRevision == pathRevision && contentStamp == null && !waitingForTextUnlock)
+                    contentStamp = stamp;
                 if (stampRevision == pathRevision && stampRequest == requestedStamp && CurrentPath != null && stamp != null)
                 {
                     bool manual = refreshRequested;
@@ -50,26 +82,17 @@ namespace DesktopHover
                     bool unavailable = PreviewFileStamp.IsUnavailable(stamp);
                     bool missing = unavailable && mediaState != "file_unavailable" && stamp == observedChange;
                     repinRequested = false;
-                    if (manual || missing || (!IsPreviewLoading && changed))
+                    if (manual || missing || (!IsPreviewLoading && (changed || (waitingForTextUnlock && !unavailable))))
                     {
-                        if (unavailable) ShowUnavailableFile(CurrentPath, stamp, CaptureView());
-                        else ReloadPinned(stamp);
+                        ReloadPinned(stamp);
+                        return;
                     }
-                    if (contentStamp == null) contentStamp = stamp;
                     observedChange = stamp;
                 }
             }
             if (!interactive || CurrentPath == null || !Visible || stampTask != null ||
                 (!refreshRequested && !repinRequested && DateTime.UtcNow < nextStampCheck)) return;
-            string path = CurrentPath;
-            stampRevision = pathRevision;
-            stampRequest = requestedStamp;
-            nextStampCheck = DateTime.UtcNow.AddMilliseconds(750);
-            stampTask = Task.Factory.StartNew(delegate
-            {
-                try { return PreviewFileStamp.Read(path); }
-                catch { return "unavailable|"; }
-            });
+            BeginStampCheck(CurrentPath);
         }
 
         private void CheckRepinnedFile() { repinRequested = true; requestedStamp++; CheckFileChanges(); }
@@ -91,7 +114,7 @@ namespace DesktopHover
             refreshing = true; reloadView = view;
             try
             {
-                if (!ShowFile(path, cursor, item))
+                if (PreviewFileStamp.IsUnavailable(stamp) || !ShowFile(path, cursor, item))
                     ShowUnavailableFile(path, stamp, view);
             }
             finally { refreshing = false; }

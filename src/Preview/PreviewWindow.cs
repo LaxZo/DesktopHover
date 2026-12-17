@@ -181,8 +181,16 @@ namespace DesktopHover
 
         private void UpdateLanguage()
         {
-            AccessibleName=L10n.Text(language,"preview_title");
-            Text=AccessibleName+" — Desktop Hover";
+            string title = mediaKind == MediaKind.Document ? "document_preview" :
+                mediaKind == MediaKind.Audio ? "audio_preview" : mediaKind == MediaKind.Video ? "video_preview" : "preview_title";
+            AccessibleName = L10n.Text(language, title);
+            Text = AccessibleName + " — Desktop Hover";
+            if (!interactive || CurrentPath == null) return;
+            if (textPreview != null) UpdateTextDescription(textPreview.Truncated);
+            else if (mediaState == "file_unavailable") description = PreviewStatusText();
+            else if (mediaKind == MediaKind.Document) UpdateDocumentDescription();
+            else if (mediaKind == MediaKind.Audio || mediaKind == MediaKind.Video) UpdateMediaDescription();
+            else UpdateImageDescription();
         }
 
         protected override bool ShowWithoutActivation
@@ -237,8 +245,7 @@ namespace DesktopHover
             var token = imageCancellation.Token;
             string source = CurrentPath;
             var size = interactive ? new DrawingSize(1600, 1200) : new DrawingSize(maximumPreviewWidth, maximumPreviewHeight);
-            imageTask = Task.Factory.StartNew(() => ImagePreviewLoader.Load(source, size, token, refresh, page),
-                System.Threading.CancellationToken.None, TaskCreationOptions.None, TaskScheduler.Default);
+            imageTask = StartFileLoad(source, () => ImagePreviewLoader.Load(source, size, token, refresh, page));
             mediaTimer.Interval = 40; mediaTimer.Start();
             LayoutImage(); Invalidate();
         }
@@ -295,10 +302,15 @@ namespace DesktopHover
                 : text;
         }
 
-        private void LayoutImage()
+        private void UpdateImageDescription()
         {
             description = preview == null ? PreviewStatusText() :
                 String.Format(L10n.Culture(language), "{0} × {1} px  ·  {2}", sourceWidth, sourceHeight, FormatBytes(sourceBytes));
+        }
+
+        private void LayoutImage()
+        {
+            UpdateImageDescription();
             if (interactive) { LayoutInteractive(); return; }
             Rectangle area = Screen.FromPoint(mediaCursor).WorkingArea;
             int padding = Px(3), footer = Px(12), footerHeight = Px(48);
@@ -380,14 +392,13 @@ namespace DesktopHover
             documentProgress = new DocumentProgress();
             DocumentProgress progress = documentProgress;
             documentLoading = true;
-            documentTask = Task.Factory.StartNew(delegate
+            documentTask = StartFileLoad(path, delegate
             {
                 var result = allowVideo ? DocumentPreviewContent.Load(path, bounds, token, progress.Publish, palette, view)
                     : DocumentPreviewContent.LoadStill(path, bounds, token, palette, view);
                 if (result != null) { try { result.FileBytes = new FileInfo(path).Length; } catch { } }
                 return result;
-            },
-                System.Threading.CancellationToken.None, TaskCreationOptions.None, TaskScheduler.Default);
+            });
             mediaTimer.Interval = 40; mediaTimer.Start();
         }
 
@@ -594,26 +605,32 @@ namespace DesktopHover
                 textCancellation = new System.Threading.CancellationTokenSource();
                 var token = textCancellation.Token; string source = CurrentPath;
                 char? separator = csvSeparator;
-                textTask = Task.Factory.StartNew(() => TextPreviewContent.Load(source, token, separator));
+                textTask = StartFileLoad(source, () => TextPreviewContent.Load(source, token, separator));
                 mediaTimer.Interval = 40; mediaTimer.Start();
                 return true;
             }
             catch { ClearPreview(); return false; }
         }
 
-        private void LayoutText()
+        private void UpdateTextDescription(bool truncated)
         {
-            sourceBytes = textPreview.FileBytes;
             bool table = textPreview.TableRows != null;
             string type = table || textPreview.IsCode || textPreview.IsMarkdown ? textPreview.LanguageName : L10n.Text(language, "text_preview");
             string detail = textPreview.ArchiveFileCount < 0 ? textPreview.EncodingName :
                 String.Format(L10n.Culture(language), L10n.Text(language, "file_count"), textPreview.ArchiveFileCount);
             AccessibleName = table ? type + " · " + L10n.Text(language, "text_preview") : L10n.Text(language, textPreview.IsCode ? "code_preview" : "text_preview");
             Text = AccessibleName + " — Desktop Hover";
+            description = type + " · " + detail + " · " + FormatBytes(sourceBytes);
+            if (truncated) description = L10n.Text(language, "text_truncated") + " · " + description;
+        }
+
+        private void LayoutText()
+        {
+            sourceBytes = textPreview.FileBytes;
+            bool table = textPreview.TableRows != null;
             if (interactive)
             {
-                description = type + " · " + detail + " · " + FormatBytes(sourceBytes);
-                if (textPreview.Truncated) description = L10n.Text(language, "text_truncated") + " · " + description;
+                UpdateTextDescription(textPreview.Truncated);
                 LayoutInteractive(); ShowPreview(); Invalidate(); return;
             }
 
@@ -645,8 +662,7 @@ namespace DesktopHover
                     if (graphics.MeasureString(textPreview.Lines[i].Text, codeFont, DrawingPoint.Empty, format).Width > textWidth)
                         truncated = true;
             }
-            description = type + " · " + detail + " · " + FormatBytes(sourceBytes);
-            if (truncated) description = L10n.Text(language, "text_truncated") + " · " + description;
+            UpdateTextDescription(truncated);
             PositionContent(mediaCursor, mediaItemBounds, workingArea);
             ShowPreview();
             Invalidate();
@@ -730,6 +746,7 @@ namespace DesktopHover
                 CurrentPath = path;
                 fileName = file.Name;
                 sourceBytes = file.Length;
+                if (interactive) contentStamp = PreviewFileStamp.FromFile(file);
                 mediaKind = kind;
                 mediaState = "media_loading";
                 mediaCursor = cursor;
@@ -737,8 +754,6 @@ namespace DesktopHover
                 scale = GetScale(interactive && interactiveSized ? (WindowState == FormWindowState.Minimized ? RestoreBounds.Location : Location) : cursor);
                 SetFonts();
                 UpdateLanguage();
-                AccessibleName = L10n.Text(language, kind == MediaKind.Video ? "video_preview" : "audio_preview");
-                Text = AccessibleName + " — Desktop Hover";
                 StartMediaSession(path, false);
                 return true;
             }
@@ -945,7 +960,11 @@ namespace DesktopHover
             mediaState = null;
             documentMediaNoteKey = null;
             textPreview = null;
-            if (findOpen && !refreshing) ResetFind();
+            if (findOpen)
+            {
+                if (refreshing) SuspendFind();
+                else ResetFind();
+            }
             pageIndex = pageCount = textOffset = tableColumn = wheelRemainder = 0; playbackPaused = false; fitMode = true; zoom = 1; pan = DrawingPoint.Empty;
             if (interactive && !String.IsNullOrEmpty(contentTip.GetToolTip(this))) contentTip.SetToolTip(this, null);
             if (interactive) StopPanning();

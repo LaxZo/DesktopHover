@@ -68,54 +68,52 @@ namespace DesktopHover
 
         private static char DetectCsvSeparator(string text)
         {
-            // Count separators outside quotes in the first nonempty records. The
-            // header breaks ties for semicolon exports containing decimal commas.
+            // Compare record widths outside quotes. For ambiguous headerless data,
+            // a complete decimal field can be adjacent to a label such as "Rīga".
             int commaRows = 0, semiRows = 0, commas = 0, semis = 0, records = 0;
-            char first = ','; bool quoted = false;
-            int start = 0, decimalRows = 0;
+            int firstCommas = 0, firstSemis = 0, fieldStart = 0, decimals = 0, decimalRows = 0;
+            bool quoted = false, stableCommas = true, stableSemis = true;
             for (int i = 0; i <= text.Length && records < 12; i++)
             {
                 char c = i == text.Length ? '\n' : text[i];
                 if (c == '"') { quoted = !quoted; continue; }
                 if (quoted) continue;
-                if (c == ',') commas++;
-                else if (c == ';') semis++;
-                else if (c == '\r' || c == '\n')
+                if (c == ',') { commas++; continue; }
+                if (c != ';' && c != '\r' && c != '\n') continue;
+                if (commas > decimals && IsDecimalField(text, fieldStart, i)) decimals++;
+                fieldStart = i + 1;
+                if (c == ';') { semis++; continue; }
+                if (commas == 0 && semis == 0) continue;
+                if (records++ == 0)
                 {
-                    if (commas == 0 && semis == 0) { start = i + 1; continue; }
-                    if (commas > 0 && semis > 0 && HasDecimalFields(text, start, i)) decimalRows++;
-                    if (records++ == 0) first = semis > commas ? ';' : ',';
-                    if (commas > 0) commaRows++;
-                    if (semis > 0) semiRows++;
-                    commas = semis = 0; start = i + 1;
+                    firstCommas = commas;
+                    firstSemis = semis;
                 }
+                stableCommas &= commas == firstCommas;
+                stableSemis &= semis == firstSemis;
+                if (commas > 0 && semis > 0 && commas == decimals) decimalRows++;
+                if (commas > 0) commaRows++;
+                if (semis > 0) semiRows++;
+                commas = semis = decimals = 0;
             }
-            if (records > 0 && decimalRows == records) return ';';
-            return commaRows == semiRows ? first : semiRows > commaRows ? ';' : ',';
+            if (commaRows != semiRows) return semiRows > commaRows ? ';' : ',';
+            if (stableSemis != stableCommas) return stableSemis ? ';' : ',';
+            if (records > 0 && stableSemis && decimalRows == records) return ';';
+            return firstSemis > firstCommas ? ';' : ',';
         }
 
-        // A comma within a decimal field is evidence only if the complete record
-        // can be read as semicolon-separated numbers. Quoted text does not vote.
-        private static bool HasDecimalFields(string text, int start, int end)
+        private static bool IsDecimalField(string text, int start, int end)
         {
-            while (start < end)
-            {
-                while (start < end && Char.IsWhiteSpace(text[start])) start++;
-                if (start < end && (text[start] == '+' || text[start] == '-')) start++;
-                int digits = start;
-                while (start < end && Char.IsDigit(text[start])) start++;
-                if (start == digits) return false;
-                if (start < end && text[start] == ',')
-                {
-                    digits = ++start;
-                    while (start < end && Char.IsDigit(text[start])) start++;
-                    if (start == digits) return false;
-                }
-                while (start < end && Char.IsWhiteSpace(text[start])) start++;
-                if (start == end) return true;
-                if (text[start++] != ';') return false;
-            }
-            return false;
+            while (start < end && Char.IsWhiteSpace(text[start])) start++;
+            if (start < end && (text[start] == '+' || text[start] == '-')) start++;
+            int digits = start;
+            while (start < end && Char.IsDigit(text[start])) start++;
+            if (start == digits || start == end || text[start] != ',') return false;
+            digits = ++start;
+            while (start < end && Char.IsDigit(text[start])) start++;
+            if (start == digits) return false;
+            while (start < end && Char.IsWhiteSpace(text[start])) start++;
+            return start == end;
         }
     }
 }

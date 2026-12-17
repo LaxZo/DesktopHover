@@ -21,6 +21,7 @@ namespace DesktopHover
         private ToolStripButton findButton;
         private bool findOpen;
         private int matchIndex = -1;
+        private FindMatch? savedMatch;
 
         private void InitializeFindBar()
         {
@@ -61,18 +62,33 @@ namespace DesktopHover
             findClose.AccessibleName = findClose.ToolTipText = L10n.Text(language,"close_advanced");
             findBar.SetBounds(1,top,Math.Max(1,ClientSize.Width-2),Px(34));
             findBar.Padding = new Padding(Px(8),0,Px(8),0);
-            int fieldWidth = Math.Min(Px(260),Math.Max(Px(115),ClientSize.Width-findLabel.GetPreferredSize(Size.Empty).Width-Px(170)));
-            findHost.Size = new Size(fieldWidth, Px(32));
+            SizeFindField();
             return findBar.Height;
+        }
+        private void SizeFindField()
+        {
+            int space = findBar.ClientSize.Width - findBar.Padding.Horizontal - Px(6)
+                - findCount.GetPreferredSize(Size.Empty).Width - findCount.Margin.Horizontal
+                - findPrevious.Width - findPrevious.Margin.Horizontal
+                - findNext.Width - findNext.Margin.Horizontal - findClose.Width - findClose.Margin.Horizontal;
+            int labelWidth = findLabel.GetPreferredSize(Size.Empty).Width + findLabel.Margin.Horizontal;
+            findLabel.Available = space - labelWidth >= Px(115);
+            if (findLabel.Available) space -= labelWidth;
+            findHost.Size = new Size(Math.Max(1, Math.Min(Px(260), space)), Px(32));
         }
         private void OpenFind()
         {
-            findOpen = true; LayoutInteractive(); RebuildMatches();
+            if (!findOpen) { findOpen = true; LayoutInteractive(); RebuildMatches(); }
             findText.Focus(); findText.SelectAll();
+        }
+        private void SuspendFind()
+        {
+            if (matchIndex >= 0) savedMatch = matches[matchIndex];
+            matches.Clear(); matchIndex = -1;
         }
         private void ResetFind()
         {
-            findOpen = false; matchIndex = -1; matches.Clear();
+            findOpen = false; savedMatch = null; matchIndex = -1; matches.Clear();
             if (findBar != null && !findBar.IsDisposed) { findBar.Visible = false; findText.Clear(); }
         }
         private void CloseFind() { ResetFind(); Focus(); LayoutInteractive(); }
@@ -103,7 +119,25 @@ namespace DesktopHover
                     else FindIn(lines[row].Text,term,row,0);
                 }
             }
-            StepMatch(1);
+            if (savedMatch.HasValue && matches.Count > 0)
+            {
+                // Use logical rows, including unwrapped Markdown blocks. Prefer
+                // the same cell and offset even when earlier hits disappeared.
+                var previous = savedMatch.Value;
+                int bestRow = Int32.MaxValue, bestColumn = Int32.MaxValue, bestOffset = Int32.MaxValue;
+                for (int i = 0; i < matches.Count; i++)
+                {
+                    int row = Math.Abs(matches[i].Row - previous.Row);
+                    int column = Math.Abs(matches[i].Column - previous.Column);
+                    int offset = Math.Abs(matches[i].Offset - previous.Offset);
+                    if (row > bestRow || (row == bestRow && column > bestColumn) ||
+                        (row == bestRow && column == bestColumn && offset >= bestOffset)) continue;
+                    bestRow = row; bestColumn = column; bestOffset = offset; matchIndex = i;
+                    if (row == 0 && column == 0 && offset == 0) break;
+                }
+            }
+            savedMatch = null;
+            StepMatch(matchIndex < 0 ? 1 : 0);
         }
         private void FindIn(string value,string term,int row,int col)
         {
@@ -116,6 +150,7 @@ namespace DesktopHover
         }
         private void StepMatch(int step)
         {
+            if (!findOpen || textPreview == null) return;
             if (matches.Count > 0)
             {
                 matchIndex = (matchIndex + step + matches.Count) % matches.Count;
@@ -133,6 +168,7 @@ namespace DesktopHover
                 { tableColumn = hit.Column; LayoutTable(); UpdateToolbar(); }
             }
             findCount.Text = findText.TextLength == 0 ? "" : (matchIndex + 1) + " / " + matches.Count;
+            SizeFindField();
             findPrevious.Enabled = findNext.Enabled = matches.Count > 0;
             Invalidate(imageArea);
         }

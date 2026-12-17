@@ -20,7 +20,7 @@ namespace DesktopHover
         private float canvasWidth = 1000, columnWidth = 460, footerY = 716;
         private FormWindowState restoredState = FormWindowState.Normal;
         private readonly Timer saveTimer = new Timer { Interval = 300 };
-        private bool pendingSave;
+        private bool pendingSave, releasingSettings;
         private readonly Action<AppSettings> changed;
         private readonly Action<bool> pauseChanged;
         private readonly HoverButton[] presets = new HoverButton[4];
@@ -487,12 +487,23 @@ namespace DesktopHover
             windowToolTip.SetToolTip(button, active ? label : label + "\r\n" + button.AccessibleDescription);
         }
 
-        // Also permits the owner to restore values if persistence was unsuccessful.
+        // A tray edit can arrive while a slider save is pending. Keep local edits
+        // only for fields the incoming settings did not change.
         public void UpdateSettings(AppSettings value)
         {
-            saveTimer.Stop(); pendingSave = false;
-            settings = value.Clone();
-            lastApplied = settings.Clone();
+            var next = value.Clone();
+            if (pendingSave)
+            {
+                if (value.MaxWidth == lastApplied.MaxWidth && value.MaxHeight == lastApplied.MaxHeight)
+                { next.MaxWidth = settings.MaxWidth; next.MaxHeight = settings.MaxHeight; }
+                if (value.VolumePercent == lastApplied.VolumePercent) next.VolumePercent = settings.VolumePercent;
+                if (value.SlideIntervalSeconds == lastApplied.SlideIntervalSeconds) next.SlideIntervalSeconds = settings.SlideIntervalSeconds;
+                pendingSave = next.MaxWidth != value.MaxWidth || next.MaxHeight != value.MaxHeight ||
+                    next.VolumePercent != value.VolumePercent || next.SlideIntervalSeconds != value.SlideIntervalSeconds;
+                if (!pendingSave) saveTimer.Stop();
+            }
+            settings = next;
+            lastApplied = value.Clone();
             SyncControls();
         }
 
@@ -526,7 +537,7 @@ namespace DesktopHover
             }
             languageMenu.BackColor = Brand.Surface;
             languageMenu.ForeColor = Brand.Text;
-            autosavedLabel.Text = T("autosaved");
+            autosavedLabel.Text = T(pendingSave ? "saving" : "autosaved");
             autosavedLabel.ForeColor = Brand.Muted;
             windowToolTip.SetToolTip(autosavedLabel, autosavedLabel.Text);
             githubProject.AccessibleName = T("project_link");
@@ -739,6 +750,8 @@ namespace DesktopHover
         protected override void OnSizeChanged(EventArgs e)
         {
             base.OnSizeChanged(e);
+            // Destroying the native window can send WM_SIZE after the tooltip is gone.
+            if (releasingSettings || Disposing || IsDisposed) return;
             if (WindowState != FormWindowState.Minimized) restoredState = WindowState;
             PositionChrome();
             ArrangeSettings();
@@ -842,6 +855,7 @@ namespace DesktopHover
         {
             if (disposing)
             {
+                releasingSettings = true;
                 FlushSettings(); saveTimer.Dispose();
                 if (shortcutMenu != null) shortcutMenu.Dispose();
                 if (advancedWindow != null) advancedWindow.Dispose();

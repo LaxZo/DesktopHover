@@ -21,6 +21,15 @@ $argsForCompiler = @(
 ) + $sourceFiles + @(Get-ChildItem -LiteralPath (Join-Path $workspace 'tests') -Filter 'Regression*.cs' -File | Sort-Object FullName | ForEach-Object FullName)
 & "$framework\csc.exe" @argsForCompiler
 if ($LASTEXITCODE -ne 0) { throw 'Regression harness compilation failed.' }
+# The installer copies the tracked portable EXE, while the tests use a fresh build.
+$portable = Join-Path $workspace 'DesktopHover.exe'
+if (Test-Path -LiteralPath $portable -PathType Leaf) {
+    $current = [Diagnostics.FileVersionInfo]::GetVersionInfo($portable)
+    $source = [Diagnostics.FileVersionInfo]::GetVersionInfo("$workspace\.verification\Regression.exe")
+    if ($current.ProductVersion -ne $source.ProductVersion -or $current.FileVersion -ne $source.FileVersion) {
+        Write-Warning "DesktopHover.exe is version $($current.ProductVersion), source is $($source.ProductVersion). Run .\build.ps1 before installing or releasing."
+    }
+}
 if ($BuildOnly) { return }
 & "$workspace\.verification\Regression.exe" "$workspace\.verification\regression"
 if ($LASTEXITCODE -ne 0) { throw 'Regression tests failed.' }

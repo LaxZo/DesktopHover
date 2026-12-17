@@ -341,14 +341,14 @@ namespace DesktopHover
             documentCancellation = new System.Threading.CancellationTokenSource();
             var token = documentCancellation.Token;
             string path = CurrentPath; var size = new Size(1600, 1200);
-            documentTask = Task.Factory.StartNew(delegate
+            documentTask = StartFileLoad(path, delegate
             {
                 int count;
                 Bitmap image = DocumentPreviewWorker.TryLoadPdfPage(path, size, token, index, out count);
                 var result = new DocumentPreviewResult(image, image == null ? "document_pdf_unavailable" : "document_pdf") { PageCount = count };
                 try { result.FileBytes = new System.IO.FileInfo(path).Length; } catch { }
                 return result;
-            }, System.Threading.CancellationToken.None, TaskCreationOptions.None, TaskScheduler.Default);
+            });
             LayoutDocument(); UpdateToolbar();
             mediaTimer.Interval = 40; mediaTimer.Start(); Invalidate();
         }

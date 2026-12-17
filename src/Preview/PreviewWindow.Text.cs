@@ -8,6 +8,7 @@ namespace DesktopHover
     {
         private Task<TextPreviewContent> textTask;
         private CancellationTokenSource textCancellation;
+        private bool waitingForTextUnlock;
 
         private void CompleteTextLoad()
         {
@@ -22,7 +23,14 @@ namespace DesktopHover
             catch (Exception error)
             {
                 textPreview = null;
-                if (archive) AppLog.PreviewError("Reading archive directory", CurrentPath, error);
+                if (interactive && TextPreviewContent.IsLockError(error))
+                {
+                    // Closing a writer need not change the file size or timestamp.
+                    // Discard any metadata check made before we knew about the lock.
+                    waitingForTextUnlock = true;
+                    requestedStamp++;
+                }
+                else if (archive) AppLog.PreviewError("Reading archive directory", CurrentPath, error);
             }
             if (textPreview == null)
             {
@@ -34,6 +42,7 @@ namespace DesktopHover
 
         private void CancelTextLoad()
         {
+            waitingForTextUnlock = false;
             var cancellation = textCancellation; var task = textTask;
             textCancellation = null; textTask = null;
             if (cancellation == null) return;

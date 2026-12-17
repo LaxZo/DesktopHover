@@ -45,7 +45,7 @@ Requires **64-bit Windows**, .NET Framework 4.x with Windows Forms and WPF, and 
 
 For a portable copy, keep `DesktopHover.exe`, [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) together. The [repository ZIP](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip) includes all three. Desktop Hover supports the Windows desktop and File Explorer only.
 
-The [v1.6 release](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) contains an executable marked **1.5.2** in its file properties. The release badge shows the GitHub tag.
+**v1.6.1** fixes settings window errors, keeps the active search result when you refresh a pinned preview, and improves detection of semicolon-separated CSV files with decimal commas. The download button points to the latest published release. The older [v1.6 download](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) displays **1.5.2** in its file properties.
 
 ### Optional per-user installation
 
@@ -150,6 +150,8 @@ A pinned preview refreshes when the file changes. Press <kbd>F5</kbd> to reload 
 Open **Settings → Advanced settings** to choose allowed file extensions. **Checked means previews are allowed; unchecked means disabled.** For example, `.jpg` does not affect `.jpeg`. Each section has a switch synchronized with its category switch in the main settings. Turning a section off pauses all its previews and preserves individual format choices. Search narrows the list, changes save immediately, and **Allow all formats** clears individual exclusions.
 
 Pinned previews detect changes to the file and to matching Adobe preview exports. Press **F5** to reload from disk. Where the updated file allows it, the viewer restores zoom, pan, scroll position, the selected Excel worksheet, PDF or TIFF page, PowerPoint slide, CSV delimiter and media playback position. If a page was removed, the viewer selects an available page. If the file disappears, the window stays open and reloads it when it returns.
+
+If another app temporarily locks a text file, CSV, TSV or archive while saving, the pinned preview retries automatically once the file is readable. Search returns to the same position or the nearest remaining match. If a CSV file still splits into the wrong columns, choose **Delimiter → Semicolon** or another separator in the pinned toolbar.
 
 Pinned audio and video previews have a seek bar, volume control and mute button. In the translucent theme, the video surface stays opaque to preserve its colors.
 
@@ -349,6 +351,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\test.ps1
 
 The suite checks background loading and cancellation, refresh state, missing-file recovery, video colors, Office navigation and caching, GIF playback, settings scaling and saving, folder indexing, PDF navigation, media pause and shortcuts. Test builds use process-specific application signals, so the shutdown test cannot close the running portable app. Fixtures and screenshots go to the ignored `.verification` folder. `-BuildOnly` compiles the test harness without running it.
 
+The test script warns when the portable executable and the source have different versions. Run `.\build.ps1` to update the copy used by the installer. To run just the stability checks after compiling the tests, use `.\.verification\Regression.exe .\.verification\stability stability`.
+
 ### Repository layout
 
 ```text
@@ -361,6 +365,7 @@ DesktopHover/
 │   └── Windows/             # Explorer integration and document workers
 ├── assets/                  # Application icon and README logo
 ├── scripts/                 # Build and installation implementations
+├── tests/                   # Regression tests and sample file generators
 ├── docs/assets/             # Screenshots and their provenance
 ├── DesktopHover.exe         # Portable application
 ├── build.ps1                # Shortcut to scripts/build.ps1

@@ -67,6 +67,10 @@ namespace DesktopHover
                 {
                     PreviewFixes152(); Console.WriteLine("PASS: " + assertions + " assertions"); return 0;
                 }
+                if (args.Length > 1 && args[1] == "stability")
+                {
+                    Stability(); Console.WriteLine("PASS: " + assertions + " assertions"); return 0;
+                }
                 if (args.Length > 1 && args[1] == "review-fixes")
                 {
                     ReviewFixes(); Console.WriteLine("PASS: " + assertions + " assertions"); return 0;
@@ -153,6 +157,7 @@ namespace DesktopHover
                 TableWindowAndHotkeys();
                 ReviewFixes();
                 PreviewFixes152();
+                Stability();
                 Images();
                 PreviewZOrder();
                 VideoZOrder();
@@ -346,8 +351,20 @@ namespace DesktopHover
             using (var pinned = new PreviewWindow(true))
             {
                 pinned.Configure(new AppSettings { AnimationsEnabled = false, MaxWidth = 920, MaxHeight = 690, SlideIntervalSeconds = 1 });
+                // Pinning requests 1600x1200. The smaller hover export cannot satisfy
+                // that request, so time the new export separately from a cache hit.
+                var elapsed = Stopwatch.StartNew();
+                pinned.ShowFile(path, new Point(200, 200), Rectangle.Empty);
+                Until(() => Field<byte[][]>(pinned, "documentSlides") != null || !Field<bool>(pinned, "documentLoading"), 65000);
+                Check(Field<byte[][]>(pinned, "documentSlides") != null, "pinned native rendering supplies its first slide");
+                long firstSlide = elapsed.ElapsedMilliseconds;
+                Until(() => !Field<bool>(pinned, "documentLoading"), 65000);
+                Check(Field<byte[][]>(pinned, "documentSlides").Length == 63, "pinned native rendering completes all 63 slides");
+                Console.WriteLine("TIMING first pinned slide " + firstSlide + " ms; full export " + elapsed.ElapsedMilliseconds + " ms");
+                pinned.ClearPreview();
                 pinned.ShowFile(path, new Point(200, 200), Rectangle.Empty);
                 Until(() => !Field<bool>(pinned, "documentLoading"), 3000);
+                Check(Field<byte[][]>(pinned, "documentSlides").Length == 63, "repeat pin reuses the larger export");
                 Field<ToolStripButton>(pinned, "playbackButton").PerformClick();
                 Check(!Field<System.Windows.Forms.Timer>(pinned, "slideshowTimer").Enabled, "pinned slideshow can pause");
                 Field<ToolStripButton>(pinned, "nextButton").PerformClick();
@@ -965,7 +982,10 @@ namespace DesktopHover
             using (var background = new Form { FormBorderStyle = FormBorderStyle.None, StartPosition = FormStartPosition.Manual,
                 Bounds = new Rectangle(60, 40, 1200, 900), BackColor = Color.Lime, TopMost = true, ShowInTaskbar = false })
             {
-                background.Show();
+                background.Show(); background.Refresh();
+                // Wait for the desktop compositor to present the test background
+                // before placing the translucent windows on top of it.
+                Until(() => ScreenPixel(new Point(100, 80)).ToArgb() == Color.Lime.ToArgb(), 2500);
                 using (var window = new SettingsWindow(settings, false, delegate { }, null))
                 {
                     window.Owner = background; window.TopMost = true;
@@ -1462,6 +1482,18 @@ namespace DesktopHover
         private static Color[] SampleMediaBackdrop(Form background, PreviewWindow window, Color color, Point[] samples)
         {
             background.BackColor = color; background.Refresh(); Pump(350);
+            // DWM may keep the previous backdrop for a few frames after Refresh.
+            // Keep the original per-region color checks once the header has updated.
+            if (WindowBackdrop.IsActive(window))
+            {
+                var elapsed = Stopwatch.StartNew();
+                while (elapsed.ElapsedMilliseconds < 2000)
+                {
+                    Color header = ScreenPixel(samples[0]);
+                    if (color.R > color.B ? header.R > header.B : header.B > header.R) break;
+                    Pump(50);
+                }
+            }
             var point = new Native.POINT { X = samples[0].X, Y = samples[0].Y };
             if (Native.GetAncestor(Native.WindowFromPoint(point), 2) != window.Handle)
                 throw new InvalidOperationException("Another window covers the preview. The screen color check requires a visible preview.");

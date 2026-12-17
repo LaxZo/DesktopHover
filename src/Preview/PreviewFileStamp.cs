@@ -8,9 +8,13 @@ namespace DesktopHover
     {
         internal static bool IsUnavailable(string stamp)
         { return stamp != null && (stamp.StartsWith("missing|") || stamp.StartsWith("unavailable|")); }
+        internal static string FromFile(FileInfo file)
+        { return file.Length + ":" + file.LastWriteTimeUtc.Ticks + "|"; }
         internal static string Read(string path)
         {
             if (String.IsNullOrEmpty(path)) return null;
+            if (path.StartsWith(@"\\", StringComparison.Ordinal) ||
+                new DriveInfo(Path.GetPathRoot(path)).DriveType == DriveType.Network) return "unavailable|";
             var stamp = new StringBuilder();
             Append(stamp, path);
             if (AdobeProjectFiles.IsSupported(path))
@@ -27,10 +31,9 @@ namespace DesktopHover
             try
             {
                 var file = new FileInfo(path);
-                stamp.Append(file.Exists ? file.Length + ":" + file.LastWriteTimeUtc.Ticks : "missing");
+                stamp.Append(file.Exists ? FromFile(file) : "missing|");
             }
-            catch { stamp.Append("unavailable"); }
-            stamp.Append('|');
+            catch { stamp.Append("unavailable|"); }
         }
     }
 }
