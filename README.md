@@ -1,45 +1,88 @@
 <p align="center">
-  <img src="assets/icon-preview.png" width="88" alt="Desktop Hover icon">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase/title-dark.png">
+    <img src="docs/assets/showcase/title-light.png" width="430" alt="Desktop Hover">
+  </picture>
 </p>
-
-<h1 align="center">Desktop Hover</h1>
-
-<p align="center"><strong>A closer look. Just a hover away.</strong></p>
-<p align="center">Preview images, documents and design projects, play media, and read code without opening another app.</p>
 
 <p align="center">
-  <strong>Windows x64</strong> &nbsp;·&nbsp; Desktop &amp; File Explorer &nbsp;·&nbsp; Dark, light &amp; translucent themes &nbsp;·&nbsp; 18 languages
+  <a href="https://github.com/LaxZo/DesktopHover/releases/latest"><img height="18" src="https://img.shields.io/github/v/release/LaxZo/DesktopHover" alt="Latest GitHub release"></a>
+  <a href="https://github.com/LaxZo/DesktopHover/releases"><img height="18" src="https://img.shields.io/github/downloads/LaxZo/DesktopHover/total?color=32cd32" alt="Total GitHub release downloads"></a>
+  <a href="#themes-and-languages"><img height="18" src="https://img.shields.io/badge/languages-18-eaaa09" alt="18 interface languages"></a>
+  <a href="https://github.com/LaxZo/DesktopHover/graphs/contributors"><img height="18" src="https://img.shields.io/github/contributors-anon/LaxZo/DesktopHover?color=daa520" alt="GitHub contributors"></a>
 </p>
+
+<p align="center"><strong>English</strong> &nbsp;|&nbsp; <a href="README.lv.md">Latviski</a></p>
+
+<p align="center">
+  <strong>Preview a file without opening it.</strong><br>
+  Hover over a local file on your Windows desktop or in File Explorer. Move away to close the preview.
+</p>
+
+<p align="center">
+  <a href="https://github.com/LaxZo/DesktopHover/releases/latest/download/DesktopHover.exe"><img src="docs/assets/showcase/download-en.png" width="202" alt="Download Desktop Hover for Windows x64 (.exe)"></a>
+</p>
+
+![The pointer rests on Fjord.png on the desktop. A preview beside it shows a lakeside cabin, the filename, pixel dimensions and file size.](docs/assets/showcase/hover.webp)
 
 <p align="center">
   <a href="#get-started">Get started</a> &nbsp;·&nbsp;
   <a href="#screenshots">Screenshots</a> &nbsp;·&nbsp;
-  <a href="#supported-files">Supported files</a> &nbsp;·&nbsp;
-  <a href="README.lv.md">Latviski</a>
+  <a href="#supported-files">Formats</a> &nbsp;·&nbsp;
+  <a href="#troubleshooting">Help</a>
 </p>
 
----
+## Get started
 
-Desktop Hover is a Windows tray app that previews a local file when you rest the pointer over it on the desktop or in File Explorer. See an image, listen to an audio clip, watch a video, or inspect a source file. Move away and the preview closes; media playback stops with it. Press **Ctrl+Alt+P** to keep the last preview open in an interactive window. Its hover-preview interaction is similar to QTTabBar's preview feature and the Hover Zoom+ browser extension.
+1. Download [DesktopHover.exe](https://github.com/LaxZo/DesktopHover/releases/latest/download/DesktopHover.exe) and run it. The icon appears in the Windows system tray, sometimes under **Show hidden icons**.
+2. Hover over a photo, PDF or song. To keep the last preview open while you move the pointer, press <kbd>Ctrl+Alt+P</kbd>.
+3. Click the tray icon to change settings. Right-click it for quick controls, or press <kbd>Ctrl+Alt+H</kbd> to pause or resume previews.
 
-<p align="center">
-  <img src="docs/assets/image-preview.png" width="720" alt="Desktop Hover showing a sample landscape image with its filename, dimensions and file size">
-</p>
+Requires **64-bit Windows**, .NET Framework 4.x with Windows Forms and WPF, and compatible Windows codecs for media. Files must be available locally. Network drives and online-only files are skipped.
 
-## What you can do
+<details>
+<summary>Portable files, optional installation and updates</summary>
 
-| Feature | What it does |
-| --- | --- |
-| **See images at a glance** | A compact preview with the filename, dimensions and file size. Original proportions are preserved. |
-| **Listen and watch** | Audio and video play on hover, with a shared volume setting and an option to disable autoplay. |
-| **Keep a preview open** | Pin a file to browse PDF or TIFF pages, choose a PowerPoint slide, scroll text or pause playback. |
-| **Read text and code** | Line numbers, a monospace font and syntax colors for common languages, scripts and configuration files. |
-| **Look inside documents and projects** | PDF first pages, Word excerpts, Excel worksheets, PowerPoint slides, Photoshop composites and PDF-compatible Illustrator artwork. Other Adobe projects use embedded previews, matching image/video preview files or Windows thumbnails. |
-| **Make it your own** | Dark, light or translucent appearance, 18 interface languages, adjustable preview size, hover delay and optional startup with Windows. |
+For a portable copy, keep `DesktopHover.exe`, [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) together. The [repository ZIP](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip) includes all three. Desktop Hover supports the Windows desktop and File Explorer only.
+
+The [v1.6 release](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) contains an executable marked **1.5.2** in its file properties. The release badge shows the GitHub tag.
+
+### Optional per-user installation
+
+Download or clone the whole repository, open PowerShell in its folder, then run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Install.ps1 -OpenSettings
+```
+
+The script copies the app and documentation to `%LOCALAPPDATA%\DesktopHover` and opens Settings. **A first installation enables startup with Windows.** You can turn it off in Settings. Running the script again updates the installed copy while keeping your preferences.
+
+Updates request a normal exit and wait for settings saves and preview/Explorer helpers to finish before replacing the executable. If an older running version cannot accept this request, quit it from the tray menu first. A timeout leaves the installed executable intact.
+
+</details>
 
 ## Screenshots
 
-### Documents and design projects
+### Find a line of code
+
+Where does `gallery.js` use `Fjord.png`? Hover over the script, pin the preview with <kbd>Ctrl+Alt+P</kbd>, then press <kbd>Ctrl+F</kbd> and type `Fjord`. Press <kbd>F3</kbd> to jump to the next match in the loaded text.
+
+![A pinned JavaScript preview highlights Fjord on line 2. Ctrl+Alt+P pins the preview and Ctrl+F opens search.](docs/assets/showcase/find-en.webp)
+
+### Listen to a clip
+
+Hover over an audio or video file to start playback. Move away to stop it. Pin the preview to seek, adjust the volume or mute the sound. <kbd>Space</kbd> pauses and resumes playback. <kbd>Esc</kbd> closes the player.
+
+![The pinned audio player shows the timeline, volume slider and mute button. Space plays or pauses and Esc closes the window.](docs/assets/showcase/play-en.webp)
+
+### Look inside documents and design files
+
+Hover over a PDF to see the first page. Pin it and use <kbd>←</kbd> and <kbd>→</kbd> to turn pages, or press <kbd>Ctrl+G</kbd> to jump to a page. In a pinned Excel preview, you can switch worksheets and scroll through saved values.
+
+![A pinned preview of North.pdf on page 2 of 4. Use the arrow keys to turn pages or Ctrl+G to enter a page number.](docs/assets/showcase/pages-en.webp)
+
+<details>
+<summary>Word, Excel, PowerPoint and Photoshop examples</summary>
 
 These hover previews show sample files. Word displays a document excerpt and Excel shows the first visible worksheet, both in the selected theme. PowerPoint uses slide images to preserve the original design. The footer identifies the preview type.
 
@@ -56,75 +99,53 @@ These hover previews show sample files. Word displays a document excerpt and Exc
   </tr>
 </table>
 
+</details>
+
+### Themes and languages
+
+Click the tray icon to open **Settings**. If previews appear while you’re moving between files, increase **Hover delay**. Use **Advanced settings** to choose individual extensions, or switch off an entire category.
+
+![Dark settings show a 0.45-second hover delay and 65% volume. Light settings show switches for images, documents, code, audio and video.](docs/assets/showcase/settings-en.webp)
+
+Choose **Dark**, **Light** or **Translucent**, use the Windows accent color and pick from **18 languages**. New installations follow your Windows display language.
+
+<details>
+<summary>Full-size screenshots in English</summary>
+
+<p align="center">
+  <img src="docs/assets/settings-dark.png" width="900" alt="Dark settings window showing the app version, editable shortcuts, Windows file tooltips and the Open error log button">
+</p>
+
+<p align="center">
+  <img src="docs/assets/settings-light.png" width="900" alt="The same settings window with pale surfaces and rose accents">
+</p>
+
 ### Code, without launching an editor
 
 The preview highlights keywords, strings, comments, numbers and other tokens. Its colors follow your chosen theme.
 
 ![C++ code preview in the dark theme](docs/assets/code-dark.png)
 
-<details>
-<summary>View the same code in the light theme</summary>
-
 ![C++ code preview in the light theme](docs/assets/code-light.png)
-
-</details>
-
-### One settings window. Three themes.
-
-Choose Dark, Light or Translucent from the theme button beside the language selector, or from the tray menu. The translucent theme uses native Windows Acrylic blur with a dark tint; text, controls and preview images remain opaque. Unsupported systems use a solid background. Settings open in a resizable application window with a 1000 × 780 content area at 100% scaling, bounded by your screen. Use the title bar to maximize or minimize it. Wide windows show two columns; narrow windows switch to a scrolling single column. Reopening an existing window preserves its size and maximized state. Switches apply immediately; slider changes are saved after a 300 ms pause or when you close Settings.
-
-Settings open with a short fade and rise, buttons and switches respond smoothly, and the compact tray menu rises from the corner nearest its icon. Language menus fade in, and preview cards have a brief entrance motion. Turn **Animations** off in Settings or the tray menu to disable these effects immediately; this preference is saved. GIFs, videos and automatic slide changes keep playing normally.
-
-The dark theme pairs black and burgundy surfaces with rose accents. Buttons change their text and icon colors on hover and use your Windows cursor scheme.
-
-<p align="center">
-  <img src="docs/assets/settings-dark.png" width="900" alt="Dark settings window showing the app version, editable shortcuts, Windows file tooltips and the Open error log button">
-</p>
-
-<details>
-<summary>View Settings in the light theme</summary>
-
-<p align="center">
-  <img src="docs/assets/settings-light.png" width="900" alt="The same settings window with pale surfaces and rose accents">
-</p>
-
-</details>
-
-<details>
-<summary><strong>See the audio preview and tray menu</strong></summary>
 
 | Audio preview | Quick settings |
 | :---: | :---: |
 | ![Audio preview with playback information](docs/assets/audio-preview.png) | ![Tray menu with preview, size, delay, volume and theme options](docs/assets/tray-menu.png) |
 
+<p align="center">
+  <img src="docs/assets/image-preview.png" width="720" alt="Desktop Hover showing a sample landscape image with its filename, dimensions and file size">
+</p>
+
+[About the screenshots and illustrations](docs/assets/README.md)
+
 </details>
 
-*Screenshots are rendered from the application with sample files. The landscape illustration is a documentation sample.*
-
-## Get started
-
-### Run it without installing
-
-1. Open [DesktopHover.exe](DesktopHover.exe) in this repository and use **Download raw file**, or download and extract the repository ZIP.
-2. Put `DesktopHover.exe`, [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) in a folder you want to keep and run the executable.
-3. Find its icon in the Windows system tray. It may be inside the **Show hidden icons** menu.
-4. Hover over a supported local file on the desktop or in File Explorer.
-
-**Requirements:** 64-bit Windows, the desktop .NET Framework 4.x runtime with Windows Forms/WPF, and Windows codecs for the media you want to preview. The build script uses the system Framework64 installation. macOS, Linux and third-party file managers are not supported.
-
-### Optional per-user installation
-
-Download or clone the whole repository, open PowerShell in its folder, then run:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\Install.ps1 -OpenSettings
-```
-
-The script copies the app and documentation to `%LOCALAPPDATA%\DesktopHover` and opens Settings. **A first installation enables startup with Windows.** You can turn it off in Settings. Running the script again updates the installed copy while keeping your preferences.
-
-Updates request a normal exit and wait for settings saves and preview/Explorer helpers to finish before replacing the executable. If an older running version cannot accept this request, quit it from the tray menu first. A timeout leaves the installed executable intact.
-
 ## Everyday controls
+
+A pinned preview refreshes when the file changes. Press <kbd>F5</kbd> to reload it manually. You can change both global shortcuts in Settings.
+
+<details>
+<summary>Tray menu, file filters and pinned previews</summary>
 
 Open **Settings → Advanced settings** to choose allowed file extensions. **Checked means previews are allowed; unchecked means disabled.** For example, `.jpg` does not affect `.jpeg`. Each section has a switch synchronized with its category switch in the main settings. Turning a section off pauses all its previews and preserves individual format choices. Search narrows the list, changes save immediately, and **Allow all formats** clears individual exclusions.
 
@@ -154,6 +175,11 @@ Turn **Windows file tooltips** off in Settings to suppress Windows file descript
 
 In Settings, select either shortcut, choose its modifier keys and key, then select **Save shortcut**. If the combination is already in use, the previous binding stays active.
 
+</details>
+
+<details>
+<summary>Keyboard shortcuts, scrolling and zoom</summary>
+
 ### Pinned preview controls
 
 | Task | Control |
@@ -166,6 +192,11 @@ In Settings, select either shortcut, choose its modifier keys and key, then sele
 | Close | **Esc** dismisses the page-number field or search first. Otherwise it closes the pinned window. |
 
 Wheel zoom is centered on the pointer, and the toolbar shows the current scale. You can resize or maximize the pinned window. Switching files keeps its size and position. Pinning the same unchanged file again brings the existing view forward.
+
+</details>
+
+<details>
+<summary>Settings, themes and all 18 interface languages</summary>
 
 ### Available settings
 
@@ -188,7 +219,30 @@ Wheel zoom is centered on the pointer, and the toolbar shows the current scale. 
 
 Preferences are stored in `%LOCALAPPDATA%\DesktopHover\settings.ini`. Startup is stored separately in the current user's Windows Run registry key.
 
+### One settings window. Three themes.
+
+Choose Dark, Light or Translucent from the theme button beside the language selector, or from the tray menu. The translucent theme uses native Windows Acrylic blur with a dark tint; text, controls and preview images remain opaque. Unsupported systems use a solid background. Settings open in a resizable application window with a 1000 × 780 content area at 100% scaling, bounded by your screen. Use the title bar to maximize or minimize it. Wide windows show two columns; narrow windows switch to a scrolling single column. Reopening an existing window preserves its size and maximized state. Switches apply immediately; slider changes are saved after a 300 ms pause or when you close Settings.
+
+Settings open with a short fade and rise, buttons and switches respond smoothly, and the compact tray menu rises from the corner nearest its icon. Language menus fade in, and preview cards have a brief entrance motion. Turn **Animations** off in Settings or the tray menu to disable these effects immediately; this preference is saved. GIFs, videos and automatic slide changes keep playing normally.
+
+The dark theme pairs black and burgundy surfaces with rose accents. Buttons change their text and icon colors on hover and use your Windows cursor scheme.
+
+</details>
+
 ## Supported files
+
+| Type | Examples |
+| --- | --- |
+| Images and graphics | JPEG, PNG, GIF, TIFF, WebP, HEIC, AVIF, SVG |
+| Audio and video | MP3, WAV, FLAC, MP4, MOV, MKV, WebM |
+| Documents and design | PDF, Word, Excel, PowerPoint, Photoshop, PDF-compatible Illustrator files |
+| Text, code and data | Markdown, C++, JavaScript, Python, JSON, CSV, TSV |
+| Archives, signed containers and fonts | ZIP, EDOC, ASiC-E, TTF, OTF |
+
+Some formats need a Windows codec, a saved thumbnail or a separate preview file. Office previews can show simplified content. Formulas and macros never run.
+
+<details>
+<summary>Full format list, dependencies and rendering details</summary>
 
 | Kind | Recognized formats and examples |
 | --- | --- |
@@ -225,6 +279,11 @@ Images and GIFs decode in the background. The session cache holds up to eight st
 
 PDF rendering runs in a separate helper with a time limit. Leaving the file cancels the hover preview and stops its helper, keeping the app responsive when a PDF cannot be rendered. Pin a PDF to browse its pages.
 
+</details>
+
+<details>
+<summary>How to supply a preview for an Adobe project</summary>
+
 ### Adobe image and video previews
 
 Illustrator artwork saved with **Create PDF Compatible File** can be rendered directly. Other Adobe readers look for explicitly named PNG/JPEG previews and XMP thumbnails, including ZIP metadata and bounded gzip-compressed Premiere project metadata. The largest usable saved image is selected. EPS files with a DOS binary header can use their embedded TIFF preview.
@@ -232,6 +291,11 @@ Illustrator artwork saved with **Create PDF Compatible File** can be rendered di
 For a project without a usable embedded preview, export an image or video into the same folder with `.preview` in its name. For example, `Campaign.aep` can use `Campaign.preview.mp4` or `Campaign.preview.png`. `Campaign.aep.preview.mp4` also works and takes priority over the shorter name. These deliberately named preview files take priority over embedded previews; source footage linked inside the project is not played as a substitute for the finished composition.
 
 Preview files support MP4/MOV/WebM/M4V/AVI/WMV video and PNG/JPG/JPEG/WebP/BMP images. Video follows the normal volume setting and stops when the pointer leaves the project. The footer keeps the project's filename and marks the content as a **Preview file**. Export the preview again after changing the project. Images are limited to 64 MiB and 40 million pixels; videos to 512 MiB. A larger project can still use a preview file because its project contents are not parsed.
+
+</details>
+
+<details>
+<summary>File size limits and unsupported content</summary>
 
 ### Current limits
 
@@ -249,7 +313,14 @@ Preview files support MP4/MOV/WebM/M4V/AVI/WMV video and PNG/JPG/JPEG/WebP/BMP i
 - Images over **100 MiB** or **100 million pixels** are skipped. GIFs also have a limit of **2,000 frames** and **100 million pixels summed across frame rectangles**. Missing or very short GIF delays (0–10 ms) use 100 ms.
 - Hover previews do not take keyboard focus. Pinned previews provide navigation and playback controls; neither mode edits the source file.
 
+</details>
+
 ## Build from source
+
+Build on Windows 10 or 11 with .NET Framework 4.8. Run [`.\build.ps1`](build.ps1) from the repository root, then [`.\scripts\test.ps1`](scripts/test.ps1) to run the regression checks.
+
+<details>
+<summary>Build instructions, tests and repository layout</summary>
 
 The app uses C#, Windows Forms for its interface, WPF for media playback and image decoding, and Windows Shell/UI Automation to identify hovered files. It has no NuGet package restore step or `.sln`/`.csproj` build entry point.
 
@@ -300,8 +371,10 @@ DesktopHover/
 
 Start with `src/App/Program.cs` for the application lifecycle or `src/Preview/PreviewWindow.cs` for previews. The build includes C# files under `src` and embeds `assets/DesktopHover.ico`. The root scripts preserve the commands shown above; generated verification files and local Graphify data are ignored by Git.
 
+</details>
+
 <details>
-<summary><strong>Source map and useful launch options</strong></summary>
+<summary>Source map and useful launch options</summary>
 
 | File | Responsibility |
 | --- | --- |
@@ -335,6 +408,11 @@ The startup options register or remove the path of the executable you run. Use t
 
 ## Troubleshooting
 
+If a preview doesn’t appear, check that the tray icon is present, previews are enabled and the file is available offline. For details, select **Open error log** in Settings.
+
+<details>
+<summary>Common problems, diagnostics and removal</summary>
+
 The application version appears in the Settings header, tray tooltip and EXE properties. Error details are saved locally to `%LOCALAPPDATA%\DesktopHover\logs\desktop-hover.log`, with two rotated copies and a 1 MiB limit per file. Include the version and relevant log entry when reporting a failure; entries can contain file paths from exceptions. Choose **Open error log** in Settings to read it.
 
 | Problem | What to check |
@@ -351,6 +429,8 @@ The application version appears in the Settings header, tray tooltip and EXE pro
 | The app still runs after clicking **×** | This closes Settings and keeps previews running. Right-click the tray icon and choose **Quit app** to quit completely. |
 
 To remove an installed copy, switch off **Start with Windows**, quit the app, and delete `%LOCALAPPDATA%\DesktopHover`. Deleting that folder also removes its saved preferences.
+
+</details>
 
 ## Feedback and contributions
 

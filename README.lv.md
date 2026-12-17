@@ -1,45 +1,88 @@
 <p align="center">
-  <img src="assets/icon-preview.png" width="88" alt="Desktop Hover ikona">
-</p>
-
-<h1 align="center">Desktop Hover</h1>
-
-<p align="center"><strong>Apskati tuvāk. Vienkārši uzved peli.</strong></p>
-<p align="center">Apskati attēlus, dokumentus un dizaina projektus, atskaņo medijus un lasi kodu, neatverot citu programmu.</p>
-
-<p align="center">
-  <strong>Windows x64</strong> &nbsp;·&nbsp; Darbvirsma un File Explorer &nbsp;·&nbsp; Tumšā, gaišā un caurspīdīgā tēma &nbsp;·&nbsp; 18 valodas
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase/title-dark.png">
+    <img src="docs/assets/showcase/title-light.png" width="430" alt="Desktop Hover">
+  </picture>
 </p>
 
 <p align="center">
-  <a href="#darba-sākšana">Darba sākšana</a> &nbsp;·&nbsp;
+  <a href="https://github.com/LaxZo/DesktopHover/releases/latest"><img height="18" src="https://img.shields.io/github/v/release/LaxZo/DesktopHover" alt="Jaunākais GitHub laidiens"></a>
+  <a href="https://github.com/LaxZo/DesktopHover/releases"><img height="18" src="https://img.shields.io/github/downloads/LaxZo/DesktopHover/total?color=32cd32" alt="Visu GitHub laidienu failu lejupielāžu skaits"></a>
+  <a href="#tēmas-un-valodas"><img height="18" src="https://img.shields.io/badge/languages-18-eaaa09" alt="18 saskarnes valodas"></a>
+  <a href="https://github.com/LaxZo/DesktopHover/graphs/contributors"><img height="18" src="https://img.shields.io/github/contributors-anon/LaxZo/DesktopHover?color=daa520" alt="GitHub projekta līdzautori"></a>
+</p>
+
+<p align="center"><a href="README.md">English</a> &nbsp;|&nbsp; <strong>Latviski</strong></p>
+
+<p align="center">
+  <strong>Apskati failu, to neatverot.</strong><br>
+  Uzved peles kursoru uz faila Windows darbvirsmā vai failu pārlūkā. Aizvirzot kursoru, priekšskatījums aizveras.
+</p>
+
+<p align="center">
+  <a href="https://github.com/LaxZo/DesktopHover/releases/latest/download/DesktopHover.exe"><img src="docs/assets/showcase/download-lv.png" width="202" alt="Lejupielādēt Desktop Hover operētājsistēmai Windows x64 (.exe)"></a>
+</p>
+
+![Kursors atrodas uz faila Fjord.png darbvirsmā. Blakus redzama mājiņa pie ezera, faila nosaukums, attēla izmēri pikseļos un faila lielums.](docs/assets/showcase/hover.webp)
+
+<p align="center">
+  <a href="#darba-sākšana">Sākt</a> &nbsp;·&nbsp;
   <a href="#ekrānattēli">Ekrānattēli</a> &nbsp;·&nbsp;
-  <a href="#atbalstītie-faili">Atbalstītie faili</a> &nbsp;·&nbsp;
-  <a href="README.md">English</a>
+  <a href="#atbalstītie-faili">Formāti</a> &nbsp;·&nbsp;
+  <a href="#ja-kaut-kas-nedarbojas">Palīdzība</a>
 </p>
 
----
+## Darba sākšana
 
-Desktop Hover ir Windows lietotne, kas darbojas sistēmas teknē un rāda lokāla faila priekšskatījumu, kad uz tā uzved peli darbvirsmā vai File Explorer. Apskati attēlu, noklausies audio, noskaties video vai ieskaties koda failā. Aizvirzot peli, priekšskatījums aizveras un atskaņošana apstājas. Ar **Ctrl+Alt+P** pēdējo priekšskatījumu var paturēt atvērtu interaktīvā logā. Priekšskatījuma parādīšana, uzvedot peli, līdzinās QTTabBar priekšskatījuma funkcijai un pārlūka paplašinājumam Hover Zoom+.
+1. Lejupielādē un palaid [DesktopHover.exe](https://github.com/LaxZo/DesktopHover/releases/latest/download/DesktopHover.exe). Lietotnes ikona parādīsies Windows sistēmas teknē. Tā var būt paslēpto ikonu izvēlnē.
+2. Uzved kursoru uz attēla, PDF dokumenta vai dziesmas. Lai priekšskatījums paliktu atvērts arī pēc kursora aizvirzīšanas, nospied <kbd>Ctrl+Alt+P</kbd>.
+3. Noklikšķini uz teknes ikonas, lai atvērtu iestatījumus. Ar labo peles pogu atver ātro izvēlni. Ar <kbd>Ctrl+Alt+H</kbd> apturi vai atjauno priekšskatījumu rādīšanu.
 
-<p align="center">
-  <img src="docs/assets/image-preview.png" width="720" alt="Attēla priekšskatījums ar faila nosaukumu, izmēriem un faila lielumu">
-</p>
+Nepieciešama **64 bitu Windows** sistēma, .NET Framework 4.x ar Windows Forms un WPF, kā arī atbilstoši Windows kodeki audio un video failiem. Lietotne rāda tikai datorā pieejamos failus. Tā izlaiž tīkla diskus un failus, kas pieejami tikai tiešsaistē.
 
-## Iespējas
+<details>
+<summary>Palaišana bez instalēšanas, uzstādīšana un atjauninājumi</summary>
 
-| Iespēja | Kā tā darbojas |
-| --- | --- |
-| **Ātri apskatīt attēlus** | Kompakts priekšskatījums ar faila nosaukumu, izmēriem un lielumu. Attēla proporcijas saglabājas. |
-| **Klausīties un skatīties** | Audio un video sāk atskaņoties pēc peles uzvešanas. Abiem ir kopīgs skaļuma iestatījums un iespēja izslēgt automātisko atskaņošanu. |
-| **Paturēt priekšskatījumu atvērtu** | Piespraud failu, lai pāršķirtu PDF vai TIFF lapas, izvēlētos PowerPoint slaidu, ritinātu tekstu vai apturētu atskaņošanu. |
-| **Lasīt tekstu un kodu** | Rindu numuri, vienāda platuma fonts un sintakses krāsas izplatītām programmēšanas valodām, skriptiem un konfigurācijas failiem. |
-| **Ieskatīties dokumentos un projektos** | PDF pirmās lapas, Word fragmenti, Excel lapas, PowerPoint slaidi, Photoshop apvienotie attēli un ar PDF saderīgs Illustrator saturs. Citiem Adobe projektiem izmanto iegultos priekšskatījumus, atbilstošus attēla/video priekšskatījuma failus vai Windows sīktēlus. |
-| **Pielāgot sev** | Tumšā, gaišā vai caurspīdīgā tēma, 18 saskarnes valodas, maināms priekšskatījuma lielums, parādīšanās aizture un palaišana kopā ar Windows. |
+Ja vēlies lietotni izmantot bez instalēšanas, glabā `DesktopHover.exe`, [LICENSE](LICENSE) un [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) vienā mapē. Visi trīs faili ir [repozitorija ZIP arhīvā](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip). Priekšskatījumi darbojas Windows darbvirsmā un failu pārlūkā File Explorer.
+
+[Laidiena v1.6](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) izpildfaila rekvizītos norādīta versija **1.5.2**. Nozīmītē lapas augšā redzama GitHub laidiena versija.
+
+### Uzstādīšana pašreizējam lietotājam
+
+Lejupielādē vai klonē visu repozitoriju, tā mapē atver PowerShell un izpildi:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Install.ps1 -OpenSettings
+```
+
+Skripts iekopē lietotni un dokumentāciju mapē `%LOCALAPPDATA%\DesktopHover` un atver iestatījumus. **Pirmajā uzstādīšanas reizē tiek ieslēgta palaišana kopā ar Windows.** To var izslēgt iestatījumos. Atkārtota skripta palaišana atjaunina uzstādīto kopiju, saglabājot izvēlētos iestatījumus.
+
+Atjauninot skripts pieprasa parastu aizvēršanos un sagaida iestatījumu saglabāšanu un priekšskatījumu/Explorer palīgprocesu pabeigšanu. Ja vecā palaistā versija šo pieprasījumu neatbalsta, vispirms aizver to teknes izvēlnē. Ja gaidīšanas laiks beidzas, uzstādītais izpildfails netiek aizstāts.
+
+</details>
 
 ## Ekrānattēli
 
-### Dokumenti un dizaina projekti
+### Atrodi vajadzīgo koda rindu
+
+Kurā koda rindā minēts `Fjord.png`? Uzved kursoru uz `gallery.js`, piespraud priekšskatījumu ar <kbd>Ctrl+Alt+P</kbd>, tad nospied <kbd>Ctrl+F</kbd> un ieraksti `Fjord`. Ar <kbd>F3</kbd> vari pāriet uz nākamo atrasto vietu ielādētajā tekstā.
+
+![Piespraustajā JavaScript priekšskatījumā otrajā rindā izcelts vārds Fjord. Ctrl+Alt+P piesprauž logu, un Ctrl+F atver meklēšanu.](docs/assets/showcase/find-lv.webp)
+
+### Noklausies ieraksta fragmentu
+
+Uzved kursoru uz audio vai video faila, lai sāktu atskaņošanu. Aizvirzot kursoru, atskaņošana apstājas. Piespraustajā logā vari pārtīt ierakstu, mainīt skaļumu vai izslēgt skaņu. Ar <kbd>atstarpes taustiņu</kbd> apturi un atsāc atskaņošanu, ar <kbd>Esc</kbd> aizver logu.
+
+![Piespraustajā audio priekšskatījumā redzama laika josla, skaļuma slīdnis un skaņas izslēgšanas poga. Atstarpes taustiņš aptur un atsāk atskaņošanu, Esc aizver logu.](docs/assets/showcase/play-lv.webp)
+
+### Ieskaties dokumentos un dizaina projektos
+
+Uzved kursoru uz PDF dokumenta, lai redzētu pirmo lapu. Piespraud logu un šķir lapas ar <kbd>←</kbd> un <kbd>→</kbd> vai nospied <kbd>Ctrl+G</kbd>, lai ievadītu lapas numuru. Piespraustā Excel priekšskatījumā vari pārslēgt darblapas un ritināt tabulu.
+
+![Piespraustajā North.pdf priekšskatījumā redzama otrā no četrām lapām. Ar bulttaustiņiem šķir lapas, ar Ctrl+G ievadi lapas numuru.](docs/assets/showcase/pages-lv.webp)
+
+<details>
+<summary>Word, Excel, PowerPoint un Photoshop piemēri</summary>
 
 Ekrānattēlos redzami parauga faili pēc peles uzvešanas. Word rāda dokumenta fragmentu, bet Excel — pirmo redzamo darblapu. Abi izmanto izvēlēto tēmu. PowerPoint rāda slaidu attēlus, kas saglabā prezentācijas noformējumu. Apakšējā joslā redzams priekšskatījuma veids.
 
@@ -56,75 +99,53 @@ Ekrānattēlos redzami parauga faili pēc peles uzvešanas. Word rāda dokumenta
   </tr>
 </table>
 
+</details>
+
+### Tēmas un valodas
+
+Noklikšķini uz teknes ikonas, lai atvērtu **Iestatījumus**. Ja priekšskatījumi parādās, kamēr virzi kursoru pāri citiem failiem, palielini **parādīšanās aizturi**. Sadaļā **Papildu iestatījumi** izvēlies atsevišķus failu formātus vai izslēdz visu kategoriju.
+
+![Tumšajā tēmā izvēlēta 0,45 sekunžu aizture un 65 % skaļums. Gaišajā tēmā redzami attēlu, dokumentu, koda, audio un video slēdži.](docs/assets/showcase/settings-lv.webp)
+
+Izvēlies **tumšo**, **gaišo** vai **caurspīdīgo** tēmu, Windows akcenta krāsu un kādu no **18 saskarnes valodām**. Pirmajā palaišanas reizē lietotne izmanto Windows saskarnes valodu.
+
+<details>
+<summary>Pilna izmēra ekrānattēli angļu valodā</summary>
+
+<p align="center">
+  <img src="docs/assets/settings-dark.png" width="900" alt="Tumšās tēmas iestatījumi ar lietotnes versiju, maināmām saīsnēm, Windows failu aprakstu slēdzi un pogu Atvērt kļūdu žurnālu">
+</p>
+
+<p align="center">
+  <img src="docs/assets/settings-light.png" width="900" alt="Tas pats iestatījumu logs ar gaišām virsmām un rozā akcentiem">
+</p>
+
 ### Kods, neatverot redaktoru
 
 Atslēgvārdi, virknes, komentāri, skaitļi un citi elementi ir iekrāsoti. Koda krāsas pielāgojas izvēlētajai tēmai.
 
 ![C++ koda priekšskatījums tumšajā tēmā](docs/assets/code-dark.png)
 
-<details>
-<summary>Tas pats kods gaišajā tēmā</summary>
-
 ![C++ koda priekšskatījums gaišajā tēmā](docs/assets/code-light.png)
-
-</details>
-
-### Viens iestatījumu logs. Trīs tēmas.
-
-Ar tēmas pogu blakus valodas izvēlei vai teknes izvēlnē izvēlies Tumšo, Gaišo vai Caurspīdīgo tēmu. Caurspīdīgā tēma izmanto Windows Acrylic izpludinājumu ar tumšu tonējumu; teksts, vadības elementi un priekšskatījuma attēli saglabājas necaurspīdīgi. Ja efekts nav atbalstīts, izmanto vienkrāsainu fonu. Iestatījumi atveras maināma izmēra lietotnes logā ar 1000 × 780 satura laukumu pie 100% mēroga, nepārsniedzot ekrāna robežas. Virsrakstjoslā logu var maksimizēt vai samazināt. Platā logā iestatījumi ir divās kolonnās, šaurā — vienā ritināmā kolonnā. Atkārtoti atverot esošo logu, saglabājas tā izmērs un maksimizētais stāvoklis. Slēdži stājas spēkā uzreiz, bet slīdņu izmaiņas saglabājas pēc 300 ms pauzes vai aizverot iestatījumus.
-
-Iestatījumu logs atveras ar īsu uzpeldēšanu, pogas un slēdži reaģē plūstoši, bet kompaktā teknes izvēlne uzpeld no ikonai tuvākā stūra. Valodu izvēlnes pakāpeniski parādās, un arī priekšskatījumiem ir īsa parādīšanās kustība. Izslēdz **Animācijas** iestatījumos vai teknes izvēlnē, lai šos efektus noņemtu uzreiz; izvēle saglabājas. GIF, video un automātiskā slaidu maiņa turpina darboties kā iepriekš.
-
-Tumšajā tēmā melnās un bordo virsmas papildina rozā akcenti. Uzvedot peli, mainās pogu teksta un ikonu krāsa, un tiek izmantota tava Windows kursora shēma.
-
-<p align="center">
-  <img src="docs/assets/settings-dark.png" width="900" alt="Tumšās tēmas iestatījumi ar lietotnes versiju, maināmām saīsnēm, Windows failu aprakstu slēdzi un pogu Atvērt kļūdu žurnālu">
-</p>
-
-<details>
-<summary>Iestatījumi gaišajā tēmā</summary>
-
-<p align="center">
-  <img src="docs/assets/settings-light.png" width="900" alt="Tas pats iestatījumu logs ar gaišām virsmām un rozā akcentiem">
-</p>
-
-</details>
-
-<details>
-<summary><strong>Audio priekšskatījums un ātrā izvēlne</strong></summary>
 
 | Audio | Ātrie iestatījumi |
 | :---: | :---: |
 | ![Audio priekšskatījums ar atskaņošanas informāciju](docs/assets/audio-preview.png) | ![Sistēmas teknes ikonas labā klikšķa izvēlne](docs/assets/tray-menu.png) |
 
+<p align="center">
+  <img src="docs/assets/image-preview.png" width="720" alt="Attēla priekšskatījums ar faila nosaukumu, izmēriem un faila lielumu">
+</p>
+
+[Par ekrānattēliem un ilustrācijām](docs/assets/README.md)
+
 </details>
 
-*Ekrānattēli iegūti no pašas lietotnes ar demonstrācijas failiem. Ainava ir dokumentācijai veidota ilustrācija. Attēlos saskarne ir angliski; lietotnē var izvēlēties latviešu valodu.*
-
-## Darba sākšana
-
-### Palaišana bez uzstādīšanas
-
-1. Atver repozitorija failu [DesktopHover.exe](DesktopHover.exe) un izvēlies **Download raw file**, vai lejupielādē un atpako visu repozitoriju ZIP formātā.
-2. Saglabā `DesktopHover.exe`, [LICENSE](LICENSE) un [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) mapē, kuru plāno paturēt, un palaid izpildfailu.
-3. Atrodi lietotnes ikonu Windows sistēmas teknē. Tā var būt paslēpto ikonu izvēlnē.
-4. Uzved peli uz atbalstīta lokāla faila darbvirsmā vai File Explorer.
-
-**Nepieciešams:** 64 bitu Windows, darbvirsmas .NET Framework 4.x vide ar Windows Forms/WPF un attiecīgo mediju Windows kodeki. Būvēšanas skripts izmanto sistēmas Framework64 instalāciju. macOS, Linux un citi failu pārvaldnieki netiek atbalstīti.
-
-### Uzstādīšana pašreizējam lietotājam
-
-Lejupielādē vai klonē visu repozitoriju, tā mapē atver PowerShell un izpildi:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\Install.ps1 -OpenSettings
-```
-
-Skripts iekopē lietotni un dokumentāciju mapē `%LOCALAPPDATA%\DesktopHover` un atver iestatījumus. **Pirmajā uzstādīšanas reizē tiek ieslēgta palaišana kopā ar Windows.** To var izslēgt iestatījumos. Atkārtota skripta palaišana atjaunina uzstādīto kopiju, saglabājot izvēlētos iestatījumus.
-
-Atjauninot skripts pieprasa parastu aizvēršanos un sagaida iestatījumu saglabāšanu un priekšskatījumu/Explorer palīgprocesu pabeigšanu. Ja vecā palaistā versija šo pieprasījumu neatbalsta, vispirms aizver to teknes izvēlnē. Ja gaidīšanas laiks beidzas, uzstādītais izpildfails netiek aizstāts.
-
 ## Ikdienas vadība
+
+Piespraustais priekšskatījums atjaunojas, kad mainās faila saturs. Nospied <kbd>F5</kbd>, lai pārlādētu failu manuāli. Abas globālās saīsnes vari mainīt iestatījumos.
+
+<details>
+<summary>Teknes izvēlne, failu atlase un piespraustie priekšskatījumi</summary>
 
 Atver **Iestatījumi → Papildu iestatījumi**, lai izvēlētos atļautos failu formātus. **Atzīmēts ķeksītis atļauj priekšskatījumu, neatzīmēts to izslēdz.** Piemēram, `.jpg` neietekmē `.jpeg`. Pie katras sadaļas ir slēdzis, kas ir sinhronizēts ar galvenā loga kategorijas slēdzi. Izslēgta sadaļa aptur visus tās priekšskatījumus un saglabā individuālās izvēles. Formātus var meklēt, izvēles saglabājas uzreiz, bet **Atļaut visus formātus** noņem individuālos izņēmumus.
 
@@ -154,6 +175,11 @@ Izslēdz **Windows failu apraksti** iestatījumos, lai paslēptu Windows failu i
 
 Iestatījumos nospied uz attiecīgās saīsnes, izvēlies taustiņu kombināciju un nospied **Saglabāt saīsni**. Ja kombinācija jau ir aizņemta, iepriekšējā saīsne paliek spēkā.
 
+</details>
+
+<details>
+<summary>Taustiņu saīsnes, ritināšana un tālummaiņa</summary>
+
 ### Piespraustā priekšskatījuma vadība
 
 | Darbība | Vadība |
@@ -166,6 +192,11 @@ Iestatījumos nospied uz attiecīgās saīsnes, izvēlies taustiņu kombināciju
 | Aizvērt | **Esc** vispirms aizver atvērto lapas numura lauku vai meklēšanu. Citādi tas aizver piesprausto logu. |
 
 Ar peles ritenīti attēlu pietuvina kursora vietā, un rīkjoslā redzams pašreizējais mērogs. Piespraustā loga izmēru var mainīt, un logu var maksimizēt. Pārslēdzot failus, tā izmērs un novietojums saglabājas. Atkārtoti piespraužot to pašu nemainīto failu, priekšplānā parādās esošais logs.
+
+</details>
+
+<details>
+<summary>Iestatījumi, tēmas un visas 18 saskarnes valodas</summary>
 
 ### Iestatījumi
 
@@ -188,7 +219,30 @@ Ar peles ritenīti attēlu pietuvina kursora vietā, un rīkjoslā redzams pašr
 
 Iestatījumi glabājas `%LOCALAPPDATA%\DesktopHover\settings.ini`. Automātiskās palaišanas izvēle glabājas atsevišķi pašreizējā lietotāja Windows reģistra `Run` atslēgā.
 
+### Viens iestatījumu logs. Trīs tēmas.
+
+Ar tēmas pogu blakus valodas izvēlei vai teknes izvēlnē izvēlies Tumšo, Gaišo vai Caurspīdīgo tēmu. Caurspīdīgā tēma izmanto Windows Acrylic izpludinājumu ar tumšu tonējumu; teksts, vadības elementi un priekšskatījuma attēli saglabājas necaurspīdīgi. Ja efekts nav atbalstīts, izmanto vienkrāsainu fonu. Iestatījumi atveras maināma izmēra lietotnes logā ar 1000 × 780 satura laukumu pie 100% mēroga, nepārsniedzot ekrāna robežas. Virsrakstjoslā logu var maksimizēt vai samazināt. Platā logā iestatījumi ir divās kolonnās, šaurā — vienā ritināmā kolonnā. Atkārtoti atverot esošo logu, saglabājas tā izmērs un maksimizētais stāvoklis. Slēdži stājas spēkā uzreiz, bet slīdņu izmaiņas saglabājas pēc 300 ms pauzes vai aizverot iestatījumus.
+
+Iestatījumu logs atveras ar īsu uzpeldēšanu, pogas un slēdži reaģē plūstoši, bet kompaktā teknes izvēlne uzpeld no ikonai tuvākā stūra. Valodu izvēlnes pakāpeniski parādās, un arī priekšskatījumiem ir īsa parādīšanās kustība. Izslēdz **Animācijas** iestatījumos vai teknes izvēlnē, lai šos efektus noņemtu uzreiz; izvēle saglabājas. GIF, video un automātiskā slaidu maiņa turpina darboties kā iepriekš.
+
+Tumšajā tēmā melnās un bordo virsmas papildina rozā akcenti. Uzvedot peli, mainās pogu teksta un ikonu krāsa, un tiek izmantota tava Windows kursora shēma.
+
+</details>
+
 ## Atbalstītie faili
+
+| Veids | Piemēri |
+| --- | --- |
+| Attēli un grafika | JPEG, PNG, GIF, TIFF, WebP, HEIC, AVIF, SVG |
+| Audio un video | MP3, WAV, FLAC, MP4, MOV, MKV, WebM |
+| Dokumenti un dizains | PDF, Word, Excel, PowerPoint, Photoshop, ar PDF saderīgi Illustrator faili |
+| Teksts, kods un dati | Markdown, C++, JavaScript, Python, JSON, CSV, TSV |
+| Arhīvi, parakstīti dokumenti un fonti | ZIP, EDOC, ASiC-E, TTF, OTF |
+
+Dažiem formātiem vajadzīgs Windows kodeks, saglabāts sīktēls vai atsevišķs priekšskatījuma fails. Office dokumentu saturs var būt vienkāršots. Lietotne nepārrēķina formulas un neizpilda makrosus.
+
+<details>
+<summary>Pilns formātu saraksts, nepieciešamās programmas un attēlošanas īpatnības</summary>
 
 | Veids | Atpazītie formāti un piemēri |
 | --- | --- |
@@ -225,6 +279,11 @@ Attēli un GIF ielādējas fonā. Sesijas kešatmiņā glabājas līdz astoņiem
 
 PDF atveidošana notiek atsevišķā palīgprocesā ar laika ierobežojumu. Aizvirzot peli no faila, parastā priekšskatījuma ielāde tiek atcelta un palīgprocess apturēts, lai neatverams PDF nebloķētu lietotni. Piespraud PDF, lai pāršķirtu tā lapas.
 
+</details>
+
+<details>
+<summary>Kā sagatavot Adobe projekta priekšskatījumu</summary>
+
 ### Adobe attēlu un video priekšskatījumi
 
 Illustrator darbu var atveidot tieši, ja tas saglabāts ar **Create PDF Compatible File**. Citiem Adobe failiem lasītāji meklē skaidri nosauktus PNG/JPEG priekšskatījumus un XMP sīktēlus, arī ZIP metadatos un ar gzip saspiestos Premiere projekta metadatos ar ierobežotu apjomu. Tiek izvēlēts lielākais izmantojamais saglabātais attēls. EPS faili ar DOS bināro galveni var izmantot iegulto TIFF priekšskatījumu.
@@ -232,6 +291,11 @@ Illustrator darbu var atveidot tieši, ja tas saglabāts ar **Create PDF Compati
 Ja projektā nav derīga iegultā priekšskatījuma, eksportē attēlu vai video tajā pašā mapē un nosaukumā pievieno `.preview`. Piemēram, `Reklama.aep` var izmantot `Reklama.preview.mp4` vai `Reklama.preview.png`. Der arī `Reklama.aep.preview.mp4`; šim pilnajam nosaukumam ir priekšroka. Šādi nosauktiem priekšskatījuma failiem ir priekšroka pār iegulto attēlu; projekta avota video netiek atskaņots gatavās kompozīcijas vietā.
 
 Priekšskatījuma faili atbalsta MP4/MOV/WebM/M4V/AVI/WMV video un PNG/JPG/JPEG/WebP/BMP attēlus. Video ievēro izvēlēto skaļumu un apstājas, aizvirzot peli no projekta. Apakšējā joslā saglabājas projekta nosaukums un norāde **Priekšskatījuma fails**. Pēc projekta izmaiņām priekšskatījums jāeksportē no jauna. Attēlu robeža ir 64 MiB un 40 miljoni pikseļu, video — 512 MiB. Lielāks projekts joprojām var izmantot šādu priekšskatījumu, jo projekta saturs netiek parsēts.
+
+</details>
+
+<details>
+<summary>Failu lieluma ierobežojumi un neatbalstītais saturs</summary>
 
 ### Pašreizējās robežas
 
@@ -249,7 +313,14 @@ Priekšskatījuma faili atbalsta MP4/MOV/WebM/M4V/AVI/WMV video un PNG/JPG/JPEG/
 - Attēli virs **100 MiB** vai **100 miljoniem pikseļu** tiek izlaisti. GIF papildus ir **2000 kadru** un **100 miljonu pikseļu summas visu kadru taisnstūros** robeža. Ja GIF kadra aizture nav norādīta vai ir ļoti īsa (0–10 ms), izmanto 100 ms.
 - Priekšskatījums pēc peles uzvešanas nepārņem tastatūras fokusu. Piespraustajā logā ir navigācijas un atskaņošanas pogas; neviens režīms nerediģē avota failu.
 
+</details>
+
 ## Būvēšana no pirmkoda
+
+Izmanto Windows 10 vai 11 ar .NET Framework 4.8. Repozitorija saknes mapē palaid [`.\build.ps1`](build.ps1), pēc tam [`.\scripts\test.ps1`](scripts/test.ps1), lai veiktu regresijas pārbaudes.
+
+<details>
+<summary>Būvēšana, pārbaudes un repozitorija struktūra</summary>
 
 Lietotne izmanto C#, Windows Forms saskarnei, WPF mediju atskaņošanai un attēlu atvēršanai, kā arī Windows Shell/UI Automation faila noteikšanai zem peles kursora. Nav NuGet pakotņu atjaunošanas soļa vai `.sln`/`.csproj` būvēšanas projekta.
 
@@ -300,8 +371,10 @@ DesktopHover/
 
 Programmas dzīves ciklam sāc ar `src/App/Program.cs`, priekšskatījumiem — ar `src/Preview/PreviewWindow.cs`. Būve iekļauj C# failus no `src` un iegulst `assets/DesktopHover.ico`. Saknes skripti saglabā iepriekš aprakstītās komandas; pagaidu pārbaudes faili un lokālie Graphify dati Git repozitorijā netiek iekļauti.
 
+</details>
+
 <details>
-<summary><strong>Koda uzbūve un palaišanas parametri</strong></summary>
+<summary>Koda uzbūve un palaišanas parametri</summary>
 
 | Fails | Atbildība |
 | --- | --- |
@@ -335,6 +408,11 @@ Automātiskās palaišanas parametri reģistrē vai noņem izpildītās kopijas 
 
 ## Ja kaut kas nedarbojas
 
+Ja priekšskatījums neparādās, pārbaudi, vai teknē ir lietotnes ikona, priekšskatījumi ir ieslēgti un fails ir pieejams bezsaistē. Plašāku informāciju atradīsi iestatījumos, izvēloties **Atvērt kļūdu žurnālu**.
+
+<details>
+<summary>Biežākās problēmas, diagnostika un lietotnes noņemšana</summary>
+
 Programmas versija ir redzama iestatījumu galvenē, teknes ikonas aprakstā un EXE faila rekvizītos. Kļūdu informācija tiek saglabāta lokāli failā `%LOCALAPPDATA%\DesktopHover\logs\desktop-hover.log`, ar divām iepriekšējām kopijām un 1 MiB robežu katram failam. Ziņojot par kļūmi, norādi versiju un attiecīgo žurnāla ierakstu; kļūdu tekstā var būt failu ceļi. Lai to izlasītu, iestatījumos izvēlies **Atvērt kļūdu žurnālu**.
 
 | Problēma | Ko pārbaudīt |
@@ -351,6 +429,8 @@ Programmas versija ir redzama iestatījumu galvenē, teknes ikonas aprakstā un 
 | Pēc **×** nospiešanas lietotne joprojām darbojas | Šī poga aizver iestatījumus un atstāj priekšskatījumus ieslēgtus. Lai izietu pilnībā, ar labo klikšķi uz teknes ikonas izvēlies **Aizvērt lietotni**. |
 
 Lai noņemtu uzstādīto kopiju, izslēdz **Palaist kopā ar Windows**, aizver lietotni un izdzēs `%LOCALAPPDATA%\DesktopHover`. Šīs mapes dzēšana noņem arī saglabātos iestatījumus.
+
+</details>
 
 ## Atsauksmes un ieguldījums
 

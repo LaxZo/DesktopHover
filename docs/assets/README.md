@@ -1,4 +1,22 @@
-# Screenshot assets
+# README artwork and screenshots
+
+## Illustrated walkthrough
+
+The [English](../../README.md) and [Latvian](../../README.lv.md) walkthroughs use the files in [showcase](showcase). The application windows and settings controls come from the Windows Forms UI rendered from the v1.6 source with `DrawToBitmap`. The desktop icons, pointer, shadows and shortcut labels are illustrations. The ribbon wallpaper and the sample landscape in `Fjord.png` were created with OpenAI image generation. No personal desktop or files appear in the illustrations.
+
+| Asset | What it shows |
+| --- | --- |
+| `title-light.png`, `title-dark.png` | The [application icon](../../assets/icon-preview.png) and name on light and dark GitHub backgrounds. |
+| `download-*.png` | Localized button for the Windows x64 release asset. |
+| `hover.webp` | The same landscape in a desktop thumbnail and a hover preview, with the original file information. |
+| `find-*.webp` | A pinned JavaScript preview with a search for `Fjord` in `gallery.js`. |
+| `play-*.webp` | Playback controls for the silent 30-second WAV sample in a pinned window. |
+| `pages-*.webp` | Page 2 of a four-page sample PDF rendered by the Windows PDF reader. |
+| `settings-*.webp` | Close-ups of the delay and volume controls in the dark theme and file categories in the light theme. |
+
+The `-en` and `-lv` variants pair localized controls with matching captions. The shortcut labels use the default bindings. The commands below regenerate the standalone screenshots only. Keep the walkthrough images separate when refreshing the gallery.
+
+## Standalone screenshots
 
 The hover-preview interaction shown in these screenshots is similar to QTTabBar's preview feature and the Hover Zoom+ browser extension: content appears when you rest the pointer over a file.
 
@@ -16,9 +34,9 @@ The two Settings screenshots were captured on **2026-11-13** with Desktop Hover 
 | `audio-preview.png` | A silent 30-second WAV sample opened by the real audio player. |
 | `tray-menu.png` | The compact quick-settings menu, including keyboard shortcuts. |
 
-These images contain demonstration data, not personal files or desktop captures. The UI is rendered with `DrawToBitmap` after real file loading completes; it is not a mockup. Word and Excel excerpts follow the application theme; pictures and PowerPoint slides retain their source colors. The logo and artwork are drawn from code, and the Office fixtures are generated with python-docx, openpyxl and python-pptx. No video screenshot is included.
+These screenshots use demonstration data. The renderer calls `DrawToBitmap` after the application loads each file. Word and Excel excerpts follow the application theme. Pictures and PowerPoint slides retain their source colors. The generator draws the logo and sample artwork in code and creates the Office fixtures with python-docx, openpyxl and python-pptx.
 
-## Regenerate
+## Regenerate the standalone screenshots
 
 On Windows, with .NET Framework 4.8, Microsoft PowerPoint for native slide rendering, and Python containing `python-docx`, `openpyxl` and `python-pptx`:
 
