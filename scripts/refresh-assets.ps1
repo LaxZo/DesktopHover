@@ -1,4 +1,4 @@
-param([string]$PythonPath = 'python', [switch]$TrayOnly, [switch]$OfficeOnly, [switch]$SettingsOnly)
+param([string]$PythonPath = 'python', [switch]$TrayOnly, [switch]$OfficeOnly, [switch]$SettingsOnly, [string]$SettingsDisplay)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $outputDirectory = Join-Path $projectRoot '.verification\readme-assets'
@@ -22,7 +22,7 @@ $compilerArgs = @(
 & "$framework\csc.exe" @compilerArgs
 if ($LASTEXITCODE -ne 0) { throw 'Asset renderer compilation failed.' }
 if ($SettingsOnly) {
-    & $renderer $projectRoot settings
+    & $renderer $projectRoot settings $SettingsDisplay
     if ($LASTEXITCODE -ne 0) { throw 'Settings screenshot rendering failed.' }
     return
 }
@@ -45,4 +45,4 @@ if ($LASTEXITCODE -ne 0) { throw 'Office fixture generation failed. Python needs
 if ($LASTEXITCODE -ne 0) { throw 'Asset renderer compilation failed.' }
 & $renderer $projectRoot screenshots
 if ($LASTEXITCODE -ne 0) { throw 'Screenshot rendering failed.' }
-Write-Output 'Updated application icon, README logo and all 11 documentation screenshots.'
+Write-Output 'Updated application icon, README logo and documentation screenshots.'

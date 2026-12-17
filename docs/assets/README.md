@@ -18,15 +18,16 @@ The `-en` and `-lv` variants pair localized controls with matching captions. The
 
 ## Standalone screenshots
 
-The [English](reader-en.png) and [Latvian](reader-lv.png) pinned code screenshots were captured from the Windows x64 v1.8 portable build using a sample JavaScript file. Both show a selection spanning a wrapped line. The selected title copies as a single line. The older screenshot generator below does not overwrite these files.
+The [English](reader-en.png) and [Latvian](reader-lv.png) pinned code screenshots were captured from the Windows x64 v1.9 portable build using a sample JavaScript file. Both show the file actions and pushpin buttons above a selection spanning a wrapped line. The selected title copies as a single line. The screenshot generator below leaves these files intact.
 
 The hover-preview interaction shown in these screenshots is similar to QTTabBar's preview feature and the Hover Zoom+ browser extension: content appears when you rest the pointer over a file.
 
-The two Settings screenshots were captured on **2026-11-13** with Desktop Hover **1.5.2**. The other nine screenshots are from **2026-11-01**. All use the application's Windows Forms controls in English with a 720 × 540 preview limit, a 0.45-second delay and 65% playback volume. Interface animations are disabled for stable captures. The Settings window has a 1000 × 780 content area at 100% scaling.
+The Settings and Preview rules screenshots use Desktop Hover **1.9**. The other nine screenshots in the table are from **2026-11-01**. The samples use a 720 × 540 preview limit, a 0.45-second delay and 65% playback volume. Interface animations are disabled for stable captures. The Settings window has a 1000 × 780 content area at 100% scaling.
 
 | File | Content |
 | --- | --- |
-| `settings-dark.png`, `settings-light.png` | Dark and light Settings with the version in the header, editable shortcuts, the Windows file tooltips switch, Advanced settings and Open error log. |
+| `settings-dark.png`, `settings-light.png` | Dark and light Settings with the version in the header, editable shortcuts and the Preview rules button. |
+| [rules-en.png](rules-en.png), [rules-lv.png](rules-lv.png) | English and Latvian Preview rules with two fictional folder paths. The selected display name and resolution come from the capture monitor. |
 | `code-dark.png`, `code-light.png` | An original `hello.cpp` sample in the real code preview. |
 | `image-preview.png` | An original landscape illustration drawn in the new palette and opened by the image preview. |
 | `photoshop-preview.png` | An original typography and palette board saved as a valid RGB PSD with a raw merged image. |
@@ -49,7 +50,7 @@ On Windows, with .NET Framework 4.8, Microsoft PowerPoint for native slide rende
 
 The generator lives in [scripts/assets](../../scripts/assets), and temporary sample files and its executable go into the ignored `.verification/readme-assets` folder. It does not save or change the user's application preferences.
 
-Run `.\scripts\refresh-assets.ps1 -SettingsOnly` for the two Settings screenshots or `.\scripts\refresh-assets.ps1 -TrayOnly` for the tray menu. Both commands use only the Windows build tools.
+Run `.\scripts\refresh-assets.ps1 -SettingsOnly` for the four Settings and Preview rules screenshots. Add `-SettingsDisplay '\\.\DISPLAY1'` to select a specific Windows display. Run `.\scripts\refresh-assets.ps1 -TrayOnly` for the tray menu. Both commands use only the Windows build tools.
 
 To refresh only Word and Excel screenshots using existing demonstration fixtures, run `.\scripts\refresh-assets.ps1 -OfficeOnly`.
 

@@ -71,6 +71,10 @@ namespace DesktopHover
                 {
                     Stability(); Console.WriteLine("PASS: " + assertions + " assertions"); return 0;
                 }
+                if (args.Length > 1 && args[1] == "rules")
+                {
+                    PreviewRules(); Console.WriteLine("PASS: " + assertions + " assertions"); return 0;
+                }
                 if (args.Length > 1 && args[1] == "reader")
                 {
                     ReaderPreview(); Console.WriteLine("PASS: " + assertions + " assertions"); return 0;
@@ -168,6 +172,7 @@ namespace DesktopHover
                 Stability();
                 Version17();
                 ReaderPreview();
+                PreviewRules();
                 Images();
                 PreviewZOrder();
                 VideoZOrder();

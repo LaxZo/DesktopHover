@@ -45,7 +45,7 @@ Requires **64-bit Windows**, .NET Framework 4.x with Windows Forms and WPF, and 
 
 For a portable copy, keep `DesktopHover.exe`, [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) together. The [repository ZIP](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip) includes all three. Desktop Hover supports the Windows desktop and File Explorer only.
 
-**v1.8** adds text selection and copying to pinned text, code and Markdown previews. Toggle line wrapping with <kbd>Alt+Z</kbd>, or scroll sideways to read long lines of code. The footer shows how much of the file is loaded.
+**v1.9** adds **Preview rules** for sound, keyboard activation, display choice and folder exclusions. In a pinned preview, open **…** for file actions or press <kbd>Ctrl+T</kbd> to keep the window on top.
 
 The download button points to the latest published release. The older [v1.6 download](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) displays **1.5.2** in its file properties.
 
@@ -103,6 +103,12 @@ These hover previews show sample files. Word displays a document excerpt and Exc
 
 </details>
 
+### Choose when previews appear
+
+Open **Settings → Preview rules**. For example, hold <kbd>Shift</kbd> to preview a video silently, then pin it with <kbd>Ctrl+Alt+P</kbd> to hear it on your chosen display. The two example folders below stay out of previews, including their subfolders.
+
+![Preview rules with sound only when pinned, Shift to preview, a 2560 × 1080 display and two excluded folders.](docs/assets/rules-en.png)
+
 ### Themes and languages
 
 Click the tray icon to open **Settings**. If previews appear while you’re moving between files, increase **Hover delay**. Use **Advanced settings** to choose individual extensions, or switch off an entire category.
@@ -126,7 +132,7 @@ Choose **Dark**, **Light** or **Translucent**, use the Windows accent color and 
 
 Press <kbd>Alt+Z</kbd> to fit long lines in the pinned window. The selected title below spans two rows on screen. Copy it with <kbd>Ctrl+C</kbd> and it pastes as a single line.
 
-![Desktop Hover v1.8 shows the title of Fjord.png selected across two visual rows of line 2. The pink arrow shows that wrapping is on.](docs/assets/reader-en.png)
+![The title of Fjord.png is selected across two visual rows of line 2. The file actions menu and pushpin are at the top right.](docs/assets/reader-en.png)
 
 The preview highlights keywords, strings, comments, numbers and other tokens. Its colors follow your chosen theme.
 
@@ -192,6 +198,9 @@ In Settings, select either shortcut, choose its modifier keys and key, then sele
 
 | Task | Control |
 | --- | --- |
+| Keep the window on top | Press **Ctrl+T** or click the pushpin in the title bar. The choice stays active as you browse files until you toggle it off or close the window. |
+| Open, reveal or copy a file path | Click **…** or press **Shift+F10**. Open the file, select it in File Explorer or copy its full path. Text, code, Markdown and CSV files open in Notepad so scripts stay readable without running. Other formats use the Windows default app. |
+| Copy the rendered image | Choose **Copy preview image** from **…** when an image is available, including a rendered PDF page. |
 | Browse files in the same folder | Press **Alt+←** or **Alt+→**, or click the arrows beside the file counter. **2 / 7** means the second of seven available files. |
 | Browse PDF or TIFF pages and PowerPoint slides | Use **← / →**, the mouse wheel or the buttons beside the page counter. To jump directly, press **Ctrl+G** or click the page counter, enter a number and press **Enter**. Choosing a slide pauses the slideshow. |
 | Scroll text, code, Markdown or tables | **↑ / ↓** scroll one row. **Page Up / Page Down** scroll one screen. |
@@ -214,6 +223,17 @@ Wheel zoom is centered on the pointer, and the toolbar shows the current scale. 
 <summary>Settings, themes and all 18 interface languages</summary>
 
 ### Available settings
+
+Open **Preview rules** at the bottom of Settings. The defaults preserve the previous behavior.
+
+| Preview rule | Effect |
+| --- | --- |
+| Sound only when pinned | Mute audio and video on hover. Pinning uses your chosen volume. Autoplay stays a separate setting. |
+| Hold to preview | Choose **Shift**, **Ctrl** or **Alt**. Releasing the key hides the hover preview and leaves the pinned window open. The default requires no key. |
+| Pinned window display | Choose a display by Windows name and resolution. A new window opens on the pointer's display by default or if the selected display is disconnected. |
+| Excluded folders | Choose local folders to skip in hover and pinned previews, including all subfolders. **Remove from list** restores previews without changing any files. |
+
+### Other settings
 
 | Setting | Options |
 | --- | --- |
@@ -369,6 +389,8 @@ The test script warns when the portable executable and the source have different
 To check folder navigation, Markdown resizing and playback continuity separately, run `.\.verification\Regression.exe .\.verification\version17 version17`.
 
 Run `.\.verification\Regression.exe .\.verification\reader reader` to check wrapping, scrolling, selection, copying and search. These checks use a test buffer and leave your clipboard untouched.
+
+Run `.\.verification\Regression.exe .\.verification\rules rules` to check preview rules, pinned window controls and file actions. The tests capture clipboard writes and launch requests in memory.
 
 ### Repository layout
 

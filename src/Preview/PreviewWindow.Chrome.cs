@@ -8,7 +8,7 @@ namespace DesktopHover
     public sealed partial class PreviewWindow
     {
         private PinnedHeader pinnedHeader;
-        private WindowCaptionButton pinnedMinimize, pinnedMaximize, pinnedClose;
+        private WindowCaptionButton pinnedMinimize, pinnedMaximize, pinnedClose, actionsButton, onTopButton;
         private Size pinnedRoundedSize;
         private float pinnedRoundedScale;
 
@@ -28,7 +28,7 @@ namespace DesktopHover
                 WindowBackdrop.Clear(e.Graphics, pinnedHeader);
                 Brand.DrawLogo(e.Graphics, new Rectangle(Px(14), Px(10), Px(24), Px(24)));
                 UiDrawing.Text(e.Graphics, fileName ?? L10n.Text(language, "pinned_preview"), titleFont,
-                    new Rectangle(Px(50), 0, Math.Max(1, pinnedHeader.Width - Px(204)), pinnedHeader.Height), Brand.Text,
+                    new Rectangle(Px(50), 0, Math.Max(1, pinnedHeader.Width - Px(282)), pinnedHeader.Height), Brand.Text,
                     TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
             };
             pinnedHeader.MouseDown += delegate(object sender, MouseEventArgs e)
@@ -41,10 +41,14 @@ namespace DesktopHover
             pinnedMinimize = new WindowCaptionButton(0);
             pinnedMaximize = new WindowCaptionButton(1);
             pinnedClose = new WindowCaptionButton(2);
+            actionsButton = new WindowCaptionButton(3) { Name = "file-actions" };
+            onTopButton = new WindowCaptionButton(4) { Name = "always-on-top" };
+            actionsButton.Click += delegate { ShowFileActions(); };
+            onTopButton.Click += delegate { TopMost = !TopMost; UpdatePinnedChrome(); };
             pinnedMinimize.Click += delegate { WindowState = FormWindowState.Minimized; };
             pinnedMaximize.Click += delegate { TogglePinnedMaximize(); };
             pinnedClose.Click += delegate { Close(); };
-            pinnedHeader.Controls.AddRange(new Control[] { pinnedMinimize, pinnedMaximize, pinnedClose });
+            pinnedHeader.Controls.AddRange(new Control[] { actionsButton, onTopButton, pinnedMinimize, pinnedMaximize, pinnedClose });
             Controls.Add(pinnedHeader);
             UpdatePinnedChrome();
         }
@@ -64,12 +68,15 @@ namespace DesktopHover
             pinnedMinimize.AccessibleName = L10n.Text(language, "minimize_settings");
             pinnedMaximize.AccessibleName = L10n.Text(language, WindowState == FormWindowState.Maximized ? "restore_settings" : "maximize_preview");
             pinnedClose.AccessibleName = L10n.Text(language, "close_preview");
-            WindowCaptionButton[] buttons = { pinnedMinimize, pinnedMaximize, pinnedClose };
+            actionsButton.AccessibleName = L10n.Text(language, "file_actions");
+            onTopButton.Active = TopMost;
+            onTopButton.AccessibleName = L10n.Text(language, TopMost ? "stop_on_top" : "always_on_top");
+            WindowCaptionButton[] buttons = { actionsButton, onTopButton, pinnedMinimize, pinnedMaximize, pinnedClose };
             for (int i = 0; i < buttons.Length; i++)
             {
                 buttons[i].UiScale = scale;
                 buttons[i].BackColor = Brand.Background;
-                buttons[i].SetBounds(ClientSize.Width - Px(10 + (3 - i) * 42), Px(6), Px(42), Px(32));
+                buttons[i].SetBounds(ClientSize.Width - Px(10 + (buttons.Length - i) * 42), Px(6), Px(42), Px(32));
                 contentTip.SetToolTip(buttons[i], buttons[i].AccessibleName); buttons[i].Invalidate();
             }
             pinnedHeader.Invalidate();

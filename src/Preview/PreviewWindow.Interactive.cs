@@ -475,6 +475,8 @@ namespace DesktopHover
                 if (HasReader && keyData == (Keys.Alt | Keys.Z)) { ToggleWrap(); return true; }
                 if (findOpen && HandleFindKey(keyData)) return true;
                 if (findOpen && findField.ContainsFocus && keyData != Keys.F5) return base.ProcessCmdKey(ref msg, keyData);
+                if (keyData == (Keys.Shift | Keys.F10) || keyData == Keys.Apps) { ShowFileActions(); return true; }
+                if (keyData == (Keys.Control | Keys.T)) { onTopButton.PerformClick(); return true; }
                 if (sheetPicker != null && sheetPicker.DroppedDown && keyData != Keys.F5)
                     return base.ProcessCmdKey(ref msg, keyData);
                 if (keyData != Keys.F5 && keyData != Keys.Escape &&

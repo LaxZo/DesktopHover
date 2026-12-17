@@ -94,6 +94,7 @@ namespace DesktopHover
             int targetHeight = interactive ? Math.Max(480, settings.MaxHeight) : settings.MaxHeight;
             bool resize = maximumPreviewWidth != targetWidth || maximumPreviewHeight != targetHeight || upscale != settings.Upscale;
             bool resumeLoop = settings.LoopVideo && !previewSettings.LoopVideo && mediaState == "media_ended";
+            bool movePin = interactive && interactiveSized && previewSettings.PinnedDisplay != settings.PinnedDisplay;
             bool themeChanged = !String.Equals(previewSettings.Theme, settings.Theme, StringComparison.OrdinalIgnoreCase);
             if (settings.VolumePercent != previewSettings.VolumePercent)
                 volumePercent = Math.Max(0, Math.Min(100, settings.VolumePercent));
@@ -135,6 +136,7 @@ namespace DesktopHover
                 StartDocumentLoad(CurrentPath, false);
                 LayoutDocument();
             }
+            if (movePin) MovePinToDisplay();
             if (interactive) LayoutInteractive();
             if (refreshFolder) ReadFolder();
             if (resumeLoop && media != null && media.IsOpen && media.HasVideo) TogglePlayback();
@@ -346,6 +348,11 @@ namespace DesktopHover
         {
             MediaKind kind = MediaFiles.Kind(path);
             if (!previewSettings.Allows(path)) { ClearPreview(); return false; }
+            if (interactive && !interactiveSized)
+            {
+                var target = previewSettings.PreferredScreen();
+                if (target != null) cursor = target.WorkingArea.Location;
+            }
             if (interactive && !refreshing && String.Equals(CurrentPath, Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase))
             { CheckRepinnedFile(); ActivatePinned(); return true; }
             if (kind == MediaKind.Image) return ShowImage(path, cursor, itemBounds);
@@ -837,7 +844,7 @@ namespace DesktopHover
             // Let Show create the themed owner before passing its handle to WPF.
             // Creating the handle while hidden can leave the first media pin solid.
             LayoutMedia();
-            var session = new MediaPlayback(Handle, mediaMuted ? 0 : volumePercent);
+            var session = new MediaPlayback(Handle, PlaybackVolume);
             media = session;
             session.Opened += delegate
             {
@@ -1184,6 +1191,7 @@ namespace DesktopHover
             if (disposing)
             {
                 if (refreshTimer != null) refreshTimer.Dispose();
+                if (fileActions != null) fileActions.Dispose();
                 ClearPreview();
                 if (selectionTimer != null) selectionTimer.Dispose();
                 if (officeTimer != null) officeTimer.Dispose();

@@ -26,7 +26,8 @@ namespace DesktopHover
         private readonly HoverButton[] presets = new HoverButton[4];
         private readonly HoverButton[] delays = new HoverButton[5];
         private readonly HoverButton languagePicker, themeToggle, githubProject, advancedButton;
-        private readonly HoverButton logButton, toggleShortcutButton, pinShortcutButton;
+        private readonly HoverButton logButton, toggleShortcutButton, pinShortcutButton, rulesButton;
+        private PreviewRulesWindow rulesWindow;
         private ContextMenuStrip shortcutMenu;
         private bool toggleRegistered = true, pinRegistered = true;
         private AdvancedSettingsWindow advancedWindow;
@@ -303,6 +304,16 @@ namespace DesktopHover
             advancedButton = new HoverButton { Name = "advanced-settings", Compact = true };
             advancedButton.Click += delegate { ShowAdvancedSettings(); };
             Controls.Add(advancedButton);
+            rulesButton = new HoverButton { Name = "preview-rules", Compact = true };
+            rulesButton.Click += delegate
+            {
+                FlushSettings();
+                if (rulesWindow != null && !rulesWindow.IsDisposed) { rulesWindow.Activate(); return; }
+                rulesWindow = new PreviewRulesWindow(this.settings, edit => { edit(this.settings); Apply(); }, uiScale);
+                rulesWindow.FormClosed += delegate { rulesWindow = null; };
+                rulesWindow.ShowFor(this);
+            };
+            Controls.Add(rulesButton);
             logButton = new HoverButton { Name = "open-error-log", Compact = true };
             logButton.Click += delegate { OpenLog(); };
             toggleShortcutButton = new HoverButton { Name = "change-toggle-shortcut", Compact = true };
@@ -449,6 +460,7 @@ namespace DesktopHover
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             if (advancedWindow != null) advancedWindow.Close();
+            if (rulesWindow != null) rulesWindow.Close();
             FlushSettings(); base.OnFormClosing(e);
         }
 
@@ -542,6 +554,7 @@ namespace DesktopHover
             windowToolTip.SetToolTip(autosavedLabel, autosavedLabel.Text);
             githubProject.AccessibleName = T("project_link");
             advancedButton.Text = advancedButton.AccessibleName = T("advanced_settings");
+            rulesButton.Text = rulesButton.AccessibleName = T("preview_rules");
             logButton.Text = logButton.AccessibleName = T("open_log");
             UpdateShortcutButton(toggleShortcutButton, "shortcut_toggle", settings.ToggleShortcut, toggleRegistered);
             UpdateShortcutButton(pinShortcutButton, "shortcut_pin", settings.PinShortcut, pinRegistered);
@@ -622,6 +635,7 @@ namespace DesktopHover
             }
             syncing = false;
             if (advancedWindow != null && !advancedWindow.IsDisposed) advancedWindow.UpdateSettings(settings);
+            if (rulesWindow != null && !rulesWindow.IsDisposed) rulesWindow.UpdateSettings(settings);
             Invalidate(true);
         }
 
@@ -700,6 +714,13 @@ namespace DesktopHover
 
         private Rectangle ControlBounds(Control control, Rectangle original)
         {
+            if (control == rulesButton) return Rectangle.Round(new RectangleF(wideLayout ? 56 + columnWidth : 24,
+                wideLayout ? 708 : 1278, columnWidth, 32));
+            if (wideLayout && control is HoverToggle)
+            {
+                int index = Array.IndexOf(typeToggles, (HoverToggle)control);
+                if (index >= 0) return Rectangle.Round(new RectangleF(56 + columnWidth, 510 + index * 38, columnWidth, 38));
+            }
             if (control == windowsInfoTipsToggle) return Rectangle.Round(new RectangleF(wideLayout ? 56 + columnWidth : 24,
                 wideLayout ? 426 : 870, columnWidth, 40));
             if (control == advancedButton || control == logButton)
@@ -730,7 +751,7 @@ namespace DesktopHover
                 canvasWidth = Math.Max(280, (content.ClientSize.Width - SystemInformation.VerticalScrollBarWidth) / uiScale);
                 wideLayout = canvasWidth >= 860;
                 columnWidth = wideLayout ? (canvasWidth - 80) / 2 : canvasWidth - 48;
-                footerY = Math.Max(wideLayout ? 764 : 1292, content.ClientSize.Height / uiScale + 80 - 54);
+                footerY = Math.Max(wideLayout ? 764 : 1332, content.ClientSize.Height / uiScale + 80 - 54);
                 foreach (var item in designBounds)
                 {
                     Rectangle rect = ControlBounds(item.Key, item.Value);
@@ -859,6 +880,7 @@ namespace DesktopHover
                 FlushSettings(); saveTimer.Dispose();
                 if (shortcutMenu != null) shortcutMenu.Dispose();
                 if (advancedWindow != null) advancedWindow.Dispose();
+                if (rulesWindow != null) rulesWindow.Dispose();
                 if (windowMotion != null) windowMotion.Dispose();
                 languageMenu.Dispose(); themeMenu.Dispose();
                 windowToolTip.Dispose();

@@ -78,6 +78,7 @@ namespace DesktopHover
 
         internal string[] FolderFiles(HoverItem origin, AppSettings settings, CancellationToken token)
         {
+            if (!settings.Allows(origin.Path)) return new string[0];
             string directory = Path.GetDirectoryName(origin.Path);
             if (String.IsNullOrEmpty(directory) || directory.StartsWith(@"\\", StringComparison.Ordinal) ||
                 new DriveInfo(Path.GetPathRoot(directory)).DriveType == DriveType.Network) return new string[0];

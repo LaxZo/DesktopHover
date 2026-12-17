@@ -27,7 +27,7 @@ namespace DesktopHover
                 Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
                 UiMotion.Enabled = false; Brand.SetTheme("dark");
                 if (args[1] == "artwork") { IconAssets(); SampleArtwork(); }
-                else if (args[1] == "settings") SettingsScreenshots();
+                else if (args[1] == "settings") SettingsScreenshots(args.Length > 2 ? args[2] : null);
                 else if (args[1] == "tray") TrayScreenshot();
                 else if (args[1] == "office") OfficeScreenshots();
                 else Screenshots();
@@ -155,15 +155,34 @@ namespace DesktopHover
 
         private static AppSettings Settings(string theme)
         { return new AppSettings { Theme = theme, Language = "en", MaxWidth = 720, MaxHeight = 540, DelayMs = 450, VolumePercent = 65, AnimationsEnabled = false }; }
-        private static void SettingsScreenshots()
+        private static void SettingsScreenshots(string displayName = null)
         {
+            Screen screen = String.IsNullOrEmpty(displayName) ? Screen.PrimaryScreen :
+                Array.Find(Screen.AllScreens, s => String.Equals(s.DeviceName, displayName, StringComparison.OrdinalIgnoreCase));
+            if (screen == null) throw new InvalidOperationException("Display unavailable: " + displayName);
             foreach (string theme in new[] { "dark", "light" })
             {
                 using (var settings = new SettingsWindow(Settings(theme), false, null, null))
                 {
-                    settings.ShowCentered(new Point(100, 100)); settings.FitToArea(new Rectangle(0, 0, 1920, 1080), 1);
+                    settings.ShowCentered(screen.WorkingArea.Location); settings.FitToArea(screen.WorkingArea, 1);
                     settings.ClientSize = new Size(1000, 780); settings.ActiveControl = null;
                     Pump(100); Snapshot(settings, "settings-" + theme + ".png");
+                    if (theme != "dark") continue;
+                    foreach (string language in new[] { "en", "lv" })
+                    {
+                        var sample = Settings(theme);
+                        sample.Language = language;
+                        sample.QuietHover = true;
+                        sample.HoldKey = Keys.Shift;
+                        sample.PinnedDisplay = screen.DeviceName;
+                        sample.SetFolderExcluded(@"C:\Projects\Private", true);
+                        sample.SetFolderExcluded(@"C:\Recordings\Drafts", true);
+                        using (var rules = new PreviewRulesWindow(sample, edit => edit(sample), 1))
+                        {
+                            rules.ShowFor(settings); rules.ActiveControl = null;
+                            Pump(100); Snapshot(rules, "rules-" + language + ".png");
+                        }
+                    }
                 }
             }
         }

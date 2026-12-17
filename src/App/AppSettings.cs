@@ -17,6 +17,49 @@ namespace DesktopHover
         public bool Upscale=false;
         public bool AnimationsEnabled=true;
         public bool AutoPlayMedia=true;
+        internal bool QuietHover;
+        internal Keys HoldKey = Keys.None;
+        internal string PinnedDisplay = "";
+        private SortedSet<string> excludedFolders = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+        internal string[] ExcludedFolders { get { return new List<string>(excludedFolders).ToArray(); } }
+
+        internal bool SetFolderExcluded(string folder, bool exclude)
+        {
+            if (String.IsNullOrWhiteSpace(folder) || folder.Length < 3 || folder[1] != ':' ||
+                (folder[2] != '\\' && folder[2] != '/') || folder.IndexOfAny(Path.GetInvalidPathChars()) >= 0) return false;
+            try
+            {
+                string path = Path.GetFullPath(folder).TrimEnd('\\') + "\\";
+                return exclude ? excludedFolders.Add(path) : excludedFolders.Remove(path);
+            }
+            catch (ArgumentException) { return false; }
+            catch (NotSupportedException) { return false; }
+            catch (IOException) { return false; }
+        }
+
+        internal bool IsExcluded(string path)
+        {
+            if (excludedFolders.Count == 0) return false;
+            string full = Path.GetFullPath(path);
+            foreach (string folder in excludedFolders)
+                if (full.StartsWith(folder, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+
+        internal bool HoverEnabled(Func<int, short> keyState)
+        {
+            if (HoldKey == Keys.None) return true;
+            Keys key = HoldKey == Keys.Control ? Keys.ControlKey : HoldKey == Keys.Shift ? Keys.ShiftKey : Keys.Menu;
+            return (keyState((int)key) & 0x8000) != 0;
+        }
+
+        internal Screen PreferredScreen()
+        {
+            if (!String.IsNullOrEmpty(PinnedDisplay))
+                foreach (var screen in Screen.AllScreens)
+                    if (String.Equals(screen.DeviceName, PinnedDisplay, StringComparison.OrdinalIgnoreCase)) return screen;
+            return null;
+        }
         public bool LoopVideo=true;
         public bool ShowWindowsInfoTips=false;
         public bool UseWindowsAccent;
@@ -53,8 +96,10 @@ namespace DesktopHover
         internal bool Allows(string path)
         {
             if (String.IsNullOrWhiteSpace(path)) return false;
-            try { return Allows(MediaFiles.Kind(path)) && !IsExtensionDisabled(Path.GetExtension(path)); }
+            try { return !IsExcluded(path) && Allows(MediaFiles.Kind(path)) && !IsExtensionDisabled(Path.GetExtension(path)); }
             catch (ArgumentException) { return false; }
+            catch (NotSupportedException) { return false; }
+            catch (IOException) { return false; }
         }
 
         internal bool Allows(MediaKind kind)
@@ -92,6 +137,7 @@ namespace DesktopHover
         {
             var copy = (AppSettings)MemberwiseClone();
             copy.disabledExtensions = new HashSet<string>(disabledExtensions, StringComparer.OrdinalIgnoreCase);
+            copy.excludedFolders = new SortedSet<string>(excludedFolders, StringComparer.OrdinalIgnoreCase);
             return copy;
         }
         internal void Validate()
@@ -103,6 +149,9 @@ namespace DesktopHover
             SlideIntervalSeconds=Math.Max(1,Math.Min(10,SlideIntervalSeconds));
             Language=L10n.Normalize(Language);
             Theme=NormalizeTheme(Theme);
+            if (HoldKey != Keys.Shift && HoldKey != Keys.Control && HoldKey != Keys.Alt) HoldKey = Keys.None;
+            if (String.IsNullOrEmpty(PinnedDisplay) || !PinnedDisplay.StartsWith(@"\\.\DISPLAY", StringComparison.OrdinalIgnoreCase) ||
+                PinnedDisplay.IndexOfAny(new[] { '\r', '\n' }) >= 0) PinnedDisplay = "";
         }
         internal static string NormalizeTheme(string theme)
         {
@@ -131,6 +180,11 @@ namespace DesktopHover
                         if(name=="upscale" && bool.TryParse(value,out b)) settings.Upscale=b;
                         if(name=="animations_enabled" && bool.TryParse(value,out b)) settings.AnimationsEnabled=b;
                         if(name=="autoplay_media" && bool.TryParse(value,out b)) settings.AutoPlayMedia=b;
+                        if(name=="quiet_hover" && bool.TryParse(value,out b)) settings.QuietHover=b;
+                        if(name=="hold_key") settings.HoldKey = value=="shift" ? Keys.Shift :
+                            value=="ctrl" ? Keys.Control : value=="alt" ? Keys.Alt : Keys.None;
+                        if(name=="pinned_display") settings.PinnedDisplay=value;
+                        if(name=="exclude_folder") settings.SetFolderExcluded(value, true);
                         if(name=="loop_video" && bool.TryParse(value,out b)) settings.LoopVideo=b;
                         if(name=="show_windows_infotips" && bool.TryParse(value,out b)) settings.ShowWindowsInfoTips=b;
                         if(name=="preview_images" && bool.TryParse(value,out b)) settings.PreviewImages=b;
@@ -166,6 +220,11 @@ namespace DesktopHover
                     "# Desktop Hover\r\nwidth={0}\r\nheight={1}\r\ndelay_ms={2}\r\nupscale={3}\r\nlanguage={4}\r\nvolume_percent={5}\r\ntheme={6}\r\nslide_interval_seconds={7}\r\nanimations_enabled={8}\r\n",
                     MaxWidth,MaxHeight,DelayMs,Upscale.ToString().ToLowerInvariant(),Language,VolumePercent,Theme,SlideIntervalSeconds,AnimationsEnabled.ToString().ToLowerInvariant());
                 text += "autoplay_media=" + AutoPlayMedia.ToString().ToLowerInvariant() + "\r\n";
+                text += "quiet_hover=" + QuietHover.ToString().ToLowerInvariant() + "\r\n";
+                text += "hold_key=" + (HoldKey == Keys.Shift ? "shift" : HoldKey == Keys.Control ? "ctrl" :
+                    HoldKey == Keys.Alt ? "alt" : "none") + "\r\n";
+                text += "pinned_display=" + PinnedDisplay + "\r\n";
+                foreach (string folder in excludedFolders) text += "exclude_folder=" + folder + "\r\n";
                 text += "use_windows_accent=" + UseWindowsAccent.ToString().ToLowerInvariant() + "\r\n";
                 text += "loop_video=" + LoopVideo.ToString().ToLowerInvariant() + "\r\n";
                 text += "show_windows_infotips=" + ShowWindowsInfoTips.ToString().ToLowerInvariant() + "\r\n";

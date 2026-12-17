@@ -201,6 +201,8 @@ namespace DesktopHover
                 throw;
             }
             settings=updated.Clone();
+            if (lastPreview != null && !settings.Allows(lastPreview.Path))
+            { lastPreview = null; lastPlayback = null; }
             WatchWindowsAccent(settings.UseWindowsAccent);
             trayMenu.SetHotkeyState(hotkeys.ToggleRegistered, hotkeys.PinRegistered);
             if(settings.ShowWindowsInfoTips) infoTips.Clear();
@@ -273,7 +275,8 @@ namespace DesktopHover
             if(isShell) infoTips.Track(surface,root,now);
             else if(infoTips.DismissAtCursor(surface,now)) return;
             else infoTips.Clear();
-            if(!isShell || paused || trayMenu.Visible || Native.ButtonsDown() || (Native.GetAsyncKeyState(27)&0x8000)!=0)
+            if(!isShell || paused || trayMenu.Visible || (settings.HoldKey != Keys.None && !settings.HoverEnabled(Native.GetAsyncKeyState)) ||
+                Native.ButtonsDown() || (Native.GetAsyncKeyState(27)&0x8000)!=0)
             {
                 if(!hoverSuspended) Reset();
                 hoverSuspended=true; last=now; return;

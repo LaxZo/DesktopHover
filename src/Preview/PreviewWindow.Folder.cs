@@ -54,6 +54,26 @@ namespace DesktopHover
             folderOrigin = origin;
             ReadFolder();
             ActivatePinned();
+            MovePinToDisplay();
+        }
+
+        private void MovePinToDisplay()
+        {
+            var target = previewSettings.PreferredScreen();
+            if (target == null || !Visible || WindowState == FormWindowState.Minimized ||
+                Screen.FromControl(this).DeviceName == target.DeviceName) return;
+            entranceMotion.Finish();
+            bool maximized = WindowState == FormWindowState.Maximized;
+            if (maximized) WindowState = FormWindowState.Normal;
+            Rectangle work = target.WorkingArea;
+            scale = GetScale(work.Location);
+            SetFonts();
+            MinimumSize = new Size(Math.Min(Px(520), work.Width), Math.Min(Px(360), work.Height));
+            int width = Math.Min(Width, work.Width), height = Math.Min(Height, work.Height);
+            Bounds = new Rectangle(work.Left + (work.Width - width) / 2, work.Top + (work.Height - height) / 2, width, height);
+            pinnedNormalBounds = Bounds;
+            if (maximized) WindowState = FormWindowState.Maximized;
+            LayoutInteractive();
         }
 
         private void ClearFolder()

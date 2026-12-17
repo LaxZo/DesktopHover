@@ -228,6 +228,7 @@ namespace DesktopHover
     internal sealed class WindowCaptionButton : Button
     {
         private readonly int glyph;
+        internal bool Active;
         private readonly UiTween hover;
         internal float UiScale = 1;
         internal WindowCaptionButton(int glyph)
@@ -245,11 +246,24 @@ namespace DesktopHover
             Graphics g = e.Graphics; WindowBackdrop.Clear(g, this);
             g.ScaleTransform(UiScale, UiScale); g.SmoothingMode = SmoothingMode.AntiAlias;
             float width = Width / UiScale, height = Height / UiScale;
-            double amount = Focused && ShowFocusCues ? 1 : hover.Value;
+            double amount = Active || (Focused && ShowFocusCues) ? 1 : hover.Value;
             float x = width / 2, y = height / 2;
             using (var pen = new Pen(UiMotion.Blend(Brand.Text, Brand.Accent, amount), 1.6f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
             {
-                if (glyph == 2)
+                if (glyph == 4)
+                {
+                    if (!Active) { g.TranslateTransform(x, y); g.RotateTransform(35); g.TranslateTransform(-x, -y); }
+                    g.DrawLine(pen, x - 5, y - 7, x + 5, y - 7);
+                    g.DrawLines(pen, new[] { new PointF(x - 3, y - 7), new PointF(x - 3, y - 1),
+                        new PointF(x - 6, y + 2), new PointF(x + 6, y + 2), new PointF(x + 3, y - 1), new PointF(x + 3, y - 7) });
+                    g.DrawLine(pen, x, y + 2, x, y + 8);
+                }
+                else if (glyph == 3)
+                {
+                    using (var ink = new SolidBrush(pen.Color))
+                        for (int i = -1; i <= 1; i++) g.FillEllipse(ink, x + 6 * i - 1.5f, y - 1.5f, 3, 3);
+                }
+                else if (glyph == 2)
                 { g.DrawLine(pen, x - 6, y - 6, x + 6, y + 6); g.DrawLine(pen, x + 6, y - 6, x - 6, y + 6); }
                 else
                 {

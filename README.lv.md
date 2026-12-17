@@ -45,7 +45,7 @@ Nepieciešama **64 bitu Windows** sistēma, .NET Framework 4.x ar Windows Forms 
 
 Ja vēlies lietotni izmantot bez instalēšanas, glabā `DesktopHover.exe`, [LICENSE](LICENSE) un [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) vienā mapē. Visi trīs faili ir [repozitorija ZIP arhīvā](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip). Priekšskatījumi darbojas Windows darbvirsmā un failu pārlūkā File Explorer.
 
-**v1.8** ļauj piespraustajā logā atlasīt un kopēt teksta, koda un Markdown fragmentus. Nospied <kbd>Alt+Z</kbd>, lai aplauztu garās rindas. Ja aplaušana izslēgta, vari ritināt horizontāli. Apakšējā josla rāda, cik daudz faila ir ielādēts.
+**v1.9** sadaļā **Priekšskatījuma noteikumi** vari iestatīt skaņu, aktivizēšanas taustiņu, monitoru un mapju izņēmumus. Piespraustajā logā atver **…**, lai veiktu darbības ar failu, vai nospied <kbd>Ctrl+T</kbd>, lai logs paliktu virs citiem.
 
 Lejupielādes poga ved uz jaunāko publicēto laidienu. Vecākā [v1.6 laidiena](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) izpildfaila rekvizītos norādīta versija **1.5.2**.
 
@@ -103,6 +103,12 @@ Ekrānattēlos redzami parauga faili pēc peles uzvešanas. Word rāda dokumenta
 
 </details>
 
+### Izvēlies, kad rādīt priekšskatījumu
+
+Atver **Iestatījumi → Priekšskatījuma noteikumi**. Piemērā zemāk turi <kbd>Shift</kbd>, lai skatītos video bez skaņas. Piespraud logu ar <kbd>Ctrl+Alt+P</kbd>, lai turpinātu skatīties izvēlētajā monitorā ar skaņu. Abās norādītajās mapēs un to apakšmapēs priekšskatījumi ir izslēgti.
+
+![Priekšskatījuma noteikumos skaņa ieslēdzas pēc piespraušanas, izvēlēts Shift taustiņš un 2560 × 1080 monitors. Sarakstā ir divas izslēgtās mapes.](docs/assets/rules-lv.png)
+
 ### Tēmas un valodas
 
 Noklikšķini uz teknes ikonas, lai atvērtu **Iestatījumus**. Ja priekšskatījumi parādās, kamēr virzi kursoru pāri citiem failiem, palielini **parādīšanās aizturi**. Sadaļā **Papildu iestatījumi** izvēlies atsevišķus failu formātus vai izslēdz visu kategoriju.
@@ -126,7 +132,7 @@ Izvēlies **tumšo**, **gaišo** vai **caurspīdīgo** tēmu, Windows akcenta kr
 
 Nospied <kbd>Alt+Z</kbd>, lai garās rindas ietilptu piespraustajā logā. Piemērā atlasītais attēla nosaukums ekrānā aizņem divas rindas. Kopējot ar <kbd>Ctrl+C</kbd>, tas paliek vienā rindā.
 
-![Desktop Hover v1.8 logā atlasīts Fjord.png nosaukums, kas otrajā koda rindā sadalīts divās ekrāna rindās. Rozā bultiņa rāda, ka aplaušana ir ieslēgta.](docs/assets/reader-lv.png)
+![Atlasītais Fjord.png nosaukums otrajā koda rindā aizņem divas ekrāna rindas. Augšā pa labi redzama faila darbību izvēlne un piespraude.](docs/assets/reader-lv.png)
 
 Atslēgvārdi, virknes, komentāri, skaitļi un citi elementi ir iekrāsoti. Koda krāsas pielāgojas izvēlētajai tēmai.
 
@@ -192,6 +198,9 @@ Iestatījumos nospied uz attiecīgās saīsnes, izvēlies taustiņu kombināciju
 
 | Darbība | Vadība |
 | --- | --- |
+| Turēt logu virs citiem | Nospied **Ctrl+T** vai klikšķini uz piespraudes virsrakstjoslā. Izvēle saglabājas, pāršķirot failus, līdz izslēdz šo režīmu vai aizver logu. |
+| Atvērt failu, parādīt to mapē vai kopēt ceļu | Klikšķini uz **…** vai nospied **Shift+F10**. Vari atvērt failu, atlasīt to pārlūkā Explorer vai kopēt pilnu ceļu. Tekstu, kodu, Markdown un CSV failus atver Notepad, lai skriptus varētu lasīt, tos nepalaižot. Pārējos formātus atver Windows noklusējuma lietotnē. |
+| Kopēt priekšskatījuma attēlu | Izvēlnē **…** vari kopēt attēlu, arī atveidotu PDF lapu. Šī darbība ir pieejama, kad attēls ir ielādēts. |
 | Pāršķirt tās pašas mapes failus | Nospied **Alt+←** vai **Alt+→** vai klikšķini uz bultiņām blakus failu skaitītājam. **2 / 7** apzīmē otro no septiņiem pieejamajiem failiem. |
 | Pāršķirt PDF vai TIFF lapas un PowerPoint slaidus | Izmanto **← / →**, peles ritenīti vai pogas blakus lapu skaitītājam. Lai pārietu uz konkrētu lapu vai slaidu, nospied **Ctrl+G** vai noklikšķini uz lapu skaitītāja, ievadi numuru un nospied **Enter**. Izvēloties slaidu, automātiskā pārslēgšana apstājas. |
 | Ritināt tekstu, kodu, Markdown vai tabulu | **↑ / ↓** ritina par vienu rindu, **Page Up / Page Down** — par vienu ekrānu. |
@@ -214,6 +223,17 @@ Ar peles ritenīti attēlu pietuvina kursora vietā, un rīkjoslā redzams pašr
 <summary>Iestatījumi, tēmas un visas 18 saskarnes valodas</summary>
 
 ### Iestatījumi
+
+Iestatījumu loga apakšā atver **Priekšskatījuma noteikumi**. Sākotnēji priekšskatījumi darbojas tāpat kā iepriekš.
+
+| Noteikums | Darbība |
+| --- | --- |
+| Skaņa tikai pēc piespraušanas | Pēc kursora uzvešanas audio un video atskaņo bez skaņas. Piespraužot logu, atjaunojas izvēlētais skaļums. Automātisko atskaņošanu regulē atsevišķi. |
+| Turēt, lai priekšskatītu | Izvēlies **Shift**, **Ctrl** vai **Alt**. Atlaižot taustiņu, priekšskatījums pazūd, bet piespraustais logs paliek atvērts. Sākotnēji taustiņš nav jātur. |
+| Piespraustā loga monitors | Izvēlies monitoru pēc Windows piešķirtā nosaukuma un izšķirtspējas. Pēc noklusējuma vai tad, ja izvēlētais monitors ir atvienots, jauns logs atveras monitorā, kurā ir kursors. |
+| Izslēgtās mapes | Izvēlētajās lokālajās mapēs un to apakšmapēs failus nevar priekšskatīt vai piespraust. **Izņemt no saraksta** atjauno priekšskatījumus, saglabājot visus failus. |
+
+### Pārējie iestatījumi
 
 | Iestatījums | Izvēles |
 | --- | --- |
@@ -369,6 +389,8 @@ Testu skripts brīdina, ja portatīvās lietotnes un pirmkoda versijas atšķira
 Lai atsevišķi pārbaudītu failu pāršķiršanu, Markdown izkārtojumu un atskaņošanas turpināšanu, palaid `.\.verification\Regression.exe .\.verification\version17 version17`.
 
 Lai pārbaudītu rindu aplaušanu, ritināšanu, atlasi, kopēšanu un meklēšanu, palaid `.\.verification\Regression.exe .\.verification\reader reader`. Šīs pārbaudes izmanto testa buferi un saglabā Windows starpliktuves saturu.
+
+Lai pārbaudītu priekšskatījuma noteikumus, piespraustā loga vadību un darbības ar failiem, palaid `.\.verification\Regression.exe .\.verification\rules rules`. Pārbaudes saglabā kopējamos datus un palaišanas pieprasījumus testa atmiņā.
 
 ### Repozitorija struktūra
 

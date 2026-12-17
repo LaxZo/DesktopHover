@@ -38,9 +38,11 @@ namespace DesktopHover
             };
         }
 
+        private int PlaybackVolume { get { return mediaMuted || (!interactive && previewSettings.QuietHover) ? 0 : volumePercent; } }
+
         private void ApplyMediaVolume()
         {
-            if (media != null) media.SetVolume(mediaMuted ? 0 : volumePercent);
+            if (media != null) media.SetVolume(PlaybackVolume);
             UpdateMediaControls();
         }
 
