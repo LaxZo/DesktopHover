@@ -99,7 +99,7 @@ namespace DesktopHover
                     "selection across visual rows copies no artificial line break");
                 wrap.PerformClick();
                 Check(horizontal.Visible && !wrap.Checked, "wrap button restores horizontal scrolling");
-                window.ShowFile(plain, new Point(300, 300), Rectangle.Empty);
+                window.ShowFile(plain, AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => doc() != null, 5000);
                 Check(wrap.Checked && vertical.Visible && !copy.Enabled && doc().LoadedLines == 300 &&
                     doc().LoadedBytes < doc().FileBytes && Field<string>(window,"description").Contains(" / "),
@@ -121,13 +121,13 @@ namespace DesktopHover
                 Check(wrap.AccessibleName.Contains("Aplauzt") && copy.AccessibleName.Contains("Kopēt"),
                     "reader toolbar switches language with the open preview");
                 Snapshot(window, "reader-light-lv.png");
-                window.ShowFile(markdown, new Point(300, 300), Rectangle.Empty);
+                window.ShowFile(markdown, AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => doc() != null, 5000);
                 PreviewKey(window, Keys.Control | Keys.A); PreviewKey(window, Keys.Control | Keys.C);
                 Check(copied == "Gallery\r\n\r\nA **small** gallery of photographs.\r\n\tshowGallery();",
                     "Markdown copies displayed blocks and preserves code tabs");
                 File.WriteAllText(bounded, new string('a', 4090) + "needle" + "tail");
-                window.ShowFile(bounded, new Point(300, 300), Rectangle.Empty);
+                window.ShowFile(bounded, AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => doc() != null, 5000);
                 PreviewKey(window, Keys.Alt | Keys.Z);
                 PreviewKey(window, Keys.Control | Keys.F);
@@ -136,7 +136,7 @@ namespace DesktopHover
                     Field<string>(window, "description").Contains(" / "), "a match at the 4096-column cap remains reachable");
                 PreviewKey(window, Keys.Escape);
                 File.WriteAllText(markdown, "~~~");
-                window.ShowFile(markdown, new Point(300, 300), Rectangle.Empty);
+                window.ShowFile(markdown, AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => doc() != null, 5000);
                 PreviewKey(window, Keys.Control | Keys.A);
                 Check(!copy.Visible && !horizontal.Visible, "a Markdown file with no visible blocks has no stale selection");

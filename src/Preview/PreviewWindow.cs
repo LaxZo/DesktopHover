@@ -34,6 +34,7 @@ namespace DesktopHover
         private readonly Timer animationTimer;
         private readonly Timer slideshowTimer;
         private readonly WindowMotion entranceMotion;
+        private string folderSummary;
         private string fileName;
         private string description;
         private Rectangle imageArea;
@@ -96,7 +97,7 @@ namespace DesktopHover
         private int configuredVolume = 100;
         private bool ApplyFormat(AppSettings settings, string path)
         {
-            FormatOptions options = settings.OptionsFor(path);
+            FormatOptions options = settings.EffectiveOptions(path);
             int width = options.Width ?? settings.MaxWidth;
             int height = options.Width.HasValue ? width * 3 / 4 : settings.MaxHeight;
             if (interactive) { width = Math.Max(640, width); height = Math.Max(480, height); }
@@ -114,7 +115,7 @@ namespace DesktopHover
         {
             // A WPF video child needs a non-layered parent. Glass adjusts its
             // native acrylic tint instead, leaving the foreground readable.
-            int amount = previewSettings.Theme == "glass" || kind == MediaKind.Video ||
+            int amount = previewSettings.Theme == "glass" || previewSettings.Theme == "acrylic" || previewSettings.Theme == "mica" || kind == MediaKind.Video ||
                 kind == MediaKind.Audio || SystemInformation.HighContrast ? 0 : previewSettings.Transparency;
             double opacity = 1 - amount / 100.0;
             if (Opacity != opacity) Opacity = opacity;
@@ -123,7 +124,6 @@ namespace DesktopHover
 
         internal void Configure(AppSettings settings)
         {
-            CloseFilePicker();
             bool resumeLoop = settings.LoopVideo && !previewSettings.LoopVideo && mediaState == "media_ended";
             bool movePin = interactive && interactiveSized && previewSettings.PinnedDisplay != settings.PinnedDisplay;
             bool themeChanged = !String.Equals(previewSettings.Theme, settings.Theme, StringComparison.OrdinalIgnoreCase);
@@ -134,6 +134,8 @@ namespace DesktopHover
             previewSettings = settings.Clone();
             bool resize = ApplyFormat(previewSettings, CurrentPath);
             UiMotion.Enabled = settings.AnimationsEnabled;
+            WindowMotion.OpenMs = settings.OpenMs; WindowMotion.CloseMs = settings.CloseMs; WindowMotion.SwitchMs = settings.SwitchMs;
+            WindowMotion.OpenStyle = settings.OpenStyle; WindowMotion.CloseStyle = settings.CloseStyle; WindowMotion.SwitchStyle = settings.SwitchStyle;
             Brand.SetTheme(settings);
             themeChanged |= appliedWindowsAccent != Brand.WindowsAccentColor;
             appliedWindowsAccent = Brand.WindowsAccentColor;
@@ -165,7 +167,7 @@ namespace DesktopHover
             }
             if (movePin) MovePinToDisplay();
             if (interactive) LayoutInteractive();
-            if (refreshFolder) ReadFolder();
+            if (refreshFolder) ReadFolder(true);
             if (resumeLoop && media != null && media.IsOpen && media.HasVideo) TogglePlayback();
             UpdateToolbar();
         }
@@ -190,7 +192,8 @@ namespace DesktopHover
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
                 ControlStyles.OptimizedDoubleBuffer, true);
             SetFonts();
-            entranceMotion = new WindowMotion(this, false, false);
+            entranceMotion = new WindowMotion(this, false, interactive);
+            if (interactive) EnableDrop();
             animationTimer = new Timer();
             animationTimer.Tick += AdvanceAnimation;
             slideshowTimer = new Timer();
@@ -198,6 +201,7 @@ namespace DesktopHover
             mediaTimer = new Timer { Interval = 200 };
             mediaTimer.Tick += delegate
             {
+                if (IsPreviewLoading && UiMotion.Enabled && !imageArea.IsEmpty) Invalidate(imageArea);
                 if (imageTask != null) CompleteImageLoad();
                 if (textTask != null) CompleteTextLoad();
                 if (documentTask != null) CompleteDocumentLoad();
@@ -212,6 +216,7 @@ namespace DesktopHover
                 UpdateMediaDescription();
                 UpdateMediaControls();
                 if (description != previousDescription) Invalidate(descriptionArea);
+                if (audioDetails != null && !playbackPaused) Invalidate(imageArea);
             };
             InitializeInteractive();
         }
@@ -282,7 +287,9 @@ namespace DesktopHover
             var token = imageCancellation.Token;
             string source = CurrentPath;
             var size = interactive ? new DrawingSize(1600, 1200) : new DrawingSize(maximumPreviewWidth, maximumPreviewHeight);
-            imageTask = StartFileLoad(source, () => ImagePreviewLoader.Load(source, size, token, refresh, page));
+            var snapshot = previewSettings;
+            imageTask = StartFileLoad(source, () => ShellResolver.LocalDirectory(source) ?
+                FolderCard.Load(source, snapshot, token) : ImagePreviewLoader.Load(source, size, token, refresh, page));
             mediaTimer.Interval = 40; mediaTimer.Start();
             LayoutImage(); Invalidate();
         }
@@ -300,6 +307,7 @@ namespace DesktopHover
                 mediaState = result == null ? "image_unavailable" : result.ErrorKey;
                 if (result != null && result.Image != null)
                 {
+                    folderSummary = result.Description;
                     preview = result.Image; animatedGif = result.Animation;
                     result.Image = null; result.Animation = null;
                     sourceWidth = result.Width; sourceHeight = result.Height; sourceBytes = result.Bytes;
@@ -341,6 +349,7 @@ namespace DesktopHover
 
         private void UpdateImageDescription()
         {
+            if (preview != null && folderSummary != null) { description = folderSummary; return; }
             description = preview == null ? PreviewStatusText() :
                 String.Format(L10n.Culture(language), "{0} × {1} px  ·  {2}", sourceWidth, sourceHeight, FormatBytes(sourceBytes));
         }
@@ -382,6 +391,11 @@ namespace DesktopHover
             }
             if (interactive && !refreshing && String.Equals(CurrentPath, Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase))
             { CheckRepinnedFile(); ActivatePinned(); return true; }
+            if (ShellResolver.LocalDirectory(path))
+            {
+                if (!previewSettings.FolderPreview) { ClearPreview(); return false; }
+                return ShowImage(path, cursor, itemBounds);
+            }
             if (kind == MediaKind.Image) return ShowImage(path, cursor, itemBounds);
             if (kind == MediaKind.Text || ArchiveListing.Supports(path)) return ShowText(path, cursor, itemBounds);
             if (kind == MediaKind.Document) return ShowDocument(path, cursor, itemBounds);
@@ -481,6 +495,7 @@ namespace DesktopHover
         private void ApplyDocumentResult(DocumentPreviewResult result, bool complete)
         {
             mediaState = result.NoteKey;
+            sheetGrid = result.Grid;
             if (result.FileBytes > 0) sourceBytes = result.FileBytes;
             if (result.PageCount > 0) { pageCount = result.PageCount; pageIndex = Math.Min(pageIndex, pageCount - 1); }
             documentDetail = result.DetailKey;
@@ -629,6 +644,7 @@ namespace DesktopHover
             if (!interactive || !WindowBackdrop.IsActive(this))
                 SettingsWindow.FillRound(graphics, imageArea, InnerRadius(imageArea), Brand.Surface);
             var flags = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix;
+            if (audioDetails != null && audioDetails.Paint(graphics,imageArea,descriptionFont,media)) return;
             int centerX = imageArea.Left + imageArea.Width / 2;
             int top = imageArea.Top + Px(24);
             using (var pen = new System.Drawing.Pen(Brand.Accent, Px(2)))
@@ -893,6 +909,7 @@ namespace DesktopHover
                     mediaState = playbackPaused ? "media_paused" : "media_playing";
                     LayoutMedia();
                     if (!playbackPaused) session.Play();
+                    if (!session.HasVideo) LoadAudioDetails(path, session);
                     RestoreLoadedView();
                     UpdateMediaDescription();
                     Invalidate();
@@ -1021,6 +1038,8 @@ namespace DesktopHover
         {
             if (hide) ClearFolder();
             pinPlayback = null;
+            ClearExtras();
+            sheetGrid = null;
             CancelImageDetail();
             ClearOfficeView();
             if (!refreshing) csvSeparator = null;
@@ -1053,7 +1072,7 @@ namespace DesktopHover
                 Hide();
             CurrentPath = null;
             fileName = null;
-            description = null;
+            description = folderSummary = null;
             ClearImage();
             RestoreViewAfterClear();
         }
@@ -1096,6 +1115,7 @@ namespace DesktopHover
                 return;
 
             Graphics graphics = e.Graphics;
+            if (fullVideo) { graphics.Clear(System.Drawing.Color.Black); return; }
             if (mediaKind == MediaKind.Text && textPreview != null)
             {
                 PaintText(graphics);
@@ -1105,6 +1125,17 @@ namespace DesktopHover
             if ((mediaKind == MediaKind.Document || mediaKind == MediaKind.Image || mediaKind == MediaKind.Text) && preview == null)
             {
                 PaintDocumentCard(graphics);
+                if (IsPreviewLoading && imageArea.Width > Px(60))
+                {
+                    int span = imageArea.Width - Px(32);
+                    int left = imageArea.Left + Px(16);
+                    int y = imageArea.Bottom - Px(8);
+                    int progress = documentSlides != null && pageCount > 0 ? Math.Min(span, span * documentSlides.Length / pageCount) : 0;
+                    using (var track = new SolidBrush(Brand.Border)) graphics.FillRectangle(track, left, y, span, Px(3));
+                    int start = !UiMotion.Enabled || progress > 0 ? 0 : (int)((Math.Sin(Environment.TickCount / 260.0) + 1) * span * .36);
+                    using (var brush = new SolidBrush(Brand.Accent))
+                        graphics.FillRectangle(brush,left + start, y, progress > 0 ? progress : span / 4, Px(3));
+                }
                 PaintFooter(graphics);
                 return;
             }
@@ -1128,6 +1159,11 @@ namespace DesktopHover
                 finally { graphics.Restore(imageState); }
             }
             PaintFooter(graphics);
+            if (documentLoading && documentSlides != null && documentSlideTotal > documentSlides.Length)
+            {
+                int width = (int)(ClientSize.Width * ((double)documentSlides.Length / documentSlideTotal));
+                using (var brush = new SolidBrush(Brand.Accent)) graphics.FillRectangle(brush,0,ClientSize.Height-Px(4),width,Px(3));
+            }
         }
 
         private int InnerRadius(Rectangle area)
@@ -1191,6 +1227,7 @@ namespace DesktopHover
                     TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
                 return;
             }
+            if (audioDetails != null && audioDetails.Paint(graphics,imageArea,descriptionFont,media)) return;
             int centerX = imageArea.Left + imageArea.Width / 2;
             int centerY = imageArea.Top + imageArea.Height / 2 - Px(18);
             using (var pen = new System.Drawing.Pen(Brand.Accent, Px(3)))
@@ -1250,7 +1287,7 @@ namespace DesktopHover
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing)
+            if (disposing && !IsDisposed && !Disposing)
             {
                 if (refreshTimer != null) refreshTimer.Dispose();
                 if (fileActions != null) fileActions.Dispose();

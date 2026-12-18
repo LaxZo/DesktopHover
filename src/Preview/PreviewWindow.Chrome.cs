@@ -87,7 +87,7 @@ namespace DesktopHover
         private void UpdatePreviewRegion()
         {
             if (previewSettings == null || IsDisposed || WindowState == FormWindowState.Minimized) return;
-            if (!previewSettings.RoundedCorners || WindowState == FormWindowState.Maximized)
+            if (fullVideo || !previewSettings.RoundedCorners || WindowState == FormWindowState.Maximized)
             {
                 if (Region != null) { Region previous = Region; Region = null; previous.Dispose(); }
                 roundedSize = Size.Empty;

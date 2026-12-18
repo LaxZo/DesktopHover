@@ -15,7 +15,29 @@ namespace DesktopHover
         private readonly string cache;
         private readonly Func<string> fetch;
         private readonly Func<Uri, int, Action<int>, byte[]> readAsset;
-        private DateTime next;
+        private DateTime next, remind;
+        private string skipped;
+        internal void Dismiss(bool skip)
+        {
+            if (Busy || Available == null) return;
+            skipped = skip ? Available : "";
+            remind = skip ? DateTime.MinValue : DateTime.UtcNow.AddHours(4);
+            try { File.WriteAllLines(cache + ".choice", new[] { skipped, remind.Ticks.ToString() }); }
+            catch (Exception error) { AppLog.Write("Saving update preference", error); }
+            Available = Status = null;
+            next = skip ? DateTime.UtcNow.AddDays(1) : remind;
+            if (Changed != null) Changed();
+        }
+
+        private string AcceptRelease(string json, bool automatic)
+        {
+            var release = StableRelease(json);
+            string tag = release.GetNamedString("tag_name");
+            if (ParseTag(tag) > ParseTag(AppInfo.Version)) AppUpdate.ValidateAsset(release, tag);
+            SetVersion(tag);
+            if (automatic && (tag == skipped || DateTime.UtcNow < remind)) Available = Status = null;
+            return tag;
+        }
         private Task<string> request;
         private Task<AppUpdate> download;
         private volatile int progress;
@@ -38,12 +60,20 @@ namespace DesktopHover
             next = DateTime.UtcNow.AddSeconds(12);
             try
             {
-                if (!File.Exists(cache) || new FileInfo(cache).Length > 80) return;
-                string tag = File.ReadAllText(cache);
+                if (File.Exists(cache + ".choice") && new FileInfo(cache + ".choice").Length < 150)
+                {
+                    var lines = File.ReadAllLines(cache + ".choice");
+                    long ticks;
+                    if (lines.Length == 2 && Int64.TryParse(lines[1], out ticks) && ticks >= 0 && ticks <= DateTime.MaxValue.Ticks)
+                    { skipped = lines[0]; remind = new DateTime(ticks, DateTimeKind.Utc); }
+                }
+                if (!File.Exists(cache) || new FileInfo(cache).Length > 1024 * 1024) return;
+                string json = File.ReadAllText(cache);
+                if (!json.TrimStart().StartsWith("{")) return;
                 DateTime modified = File.GetLastWriteTimeUtc(cache);
                 if (modified > DateTime.UtcNow || modified.AddDays(1) <= DateTime.UtcNow) return;
-                SetVersion(tag);
-                next = modified.AddDays(1);
+                AcceptRelease(json, true);
+                next = remind > modified ? remind : modified.AddDays(1);
             }
             catch (Exception error) { AppLog.Write("Reading release cache", error); }
         }
@@ -147,6 +177,11 @@ namespace DesktopHover
             }
             catch (Exception error)
             {
+                if (error is InvalidDataException && error.Message == AppUpdate.ReleaseChanged)
+                {
+                    Available = null;
+                    next = DateTime.UtcNow;
+                }
                 Status = "update_failed";
                 AppLog.Write("Updating Desktop Hover", error);
             }
@@ -182,15 +217,13 @@ namespace DesktopHover
                 string json = completed.GetAwaiter().GetResult();
                 if (handle)
                 {
-                    var release = StableRelease(json);
-                    string tag = release.GetNamedString("tag_name");
                     string previous = Available;
-                    SetVersion(tag);
+                    string tag = AcceptRelease(json, notify);
                     next = now.AddDays(1);
                     try
                     {
                         Directory.CreateDirectory(Path.GetDirectoryName(cache));
-                        File.WriteAllText(cache, tag);
+                        File.WriteAllText(cache, json);
                     }
                     catch (Exception error) { AppLog.Write("Saving release cache", error); }
                     if (notify && Available != null && previous != Available && Notification != null)
@@ -200,6 +233,7 @@ namespace DesktopHover
             }
             catch (Exception error)
             {
+                if (handle) Available = null;
                 Status = handle ? "check_failed" : null;
                 if (handle) AppLog.Write("Checking GitHub releases", error);
             }

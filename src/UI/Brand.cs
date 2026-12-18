@@ -28,8 +28,11 @@ namespace DesktopHover
 
         internal static void SetPalette(string theme, Color accent)
         {
+            if (theme == "system")
+                theme = Convert.ToInt32(Microsoft.Win32.Registry.GetValue(
+                    @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 1)) == 1 ? "light" : "dark";
             bool light = String.Equals(theme, "light", StringComparison.OrdinalIgnoreCase);
-            bool glass = String.Equals(theme, "glass", StringComparison.OrdinalIgnoreCase);
+            bool glass = theme == "mica" || theme == "acrylic" || String.Equals(theme, "glass", StringComparison.OrdinalIgnoreCase);
             if (IsLight == light && IsGlass == glass && WindowsAccentColor == accent) return;
             IsLight = light; IsGlass = glass; WindowsAccentColor = accent;
             if (accent.IsEmpty) return;

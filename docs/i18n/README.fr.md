@@ -33,7 +33,7 @@ Survolez une archive **.7z**, **.rar** ou **.zip** pour voir les dossiers, les c
 
 ![Chemin · Taille · Fjord.7z](../assets/archives/fr.png)
 
-Le tableau affiche les 300 premières entrées sur un maximum de 4 096. Pour les formats 7z et RAR, l’application utilise le lecteur de Windows ou 7-Zip, s’il est installé. Les listes de fichiers chiffrées peuvent être illisibles.
+Le tableau affiche jusqu’à 4 096 entrées. Pour les formats 7z et RAR, l’application utilise le lecteur de Windows ou 7-Zip, s’il est installé. Les listes de fichiers chiffrées peuvent être illisibles.
 
 ## Coins arrondis
 

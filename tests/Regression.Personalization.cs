@@ -10,7 +10,7 @@ namespace DesktopHover
     {
         private static void Personalization()
         {
-            var at = new Point(300, 300);
+            var at = AtDisplay(300, 300);
             string root = Directory.CreateDirectory(Path.Combine(output, "profile-" + Guid.NewGuid().ToString("N"))).FullName;
             string storage = Path.Combine(root, "prefs.ini");
             var prefs = new AppSettings { Language = "lv", AnimationsEnabled = false, CornerRadius = 24,
@@ -157,7 +157,7 @@ namespace DesktopHover
         {
             string cache = Path.Combine(root, "release-check");
             int requests = 0, notices = 0;
-            string response = "{\"tag_name\":\"v2.10.0\",\"draft\":false,\"prerelease\":false}";
+            string response = ReleaseJson("v2.10.0", new byte[] { 1, 2 });
             var releases = new ReleaseChecker(cache, () => { requests++; return response; });
             releases.Notification += tag => notices++;
             DateTime now = DateTime.UtcNow.AddMinutes(1);

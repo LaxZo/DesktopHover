@@ -34,7 +34,11 @@ namespace DesktopHover
             body = new Font("Segoe UI", 14 * scale, GraphicsUnit.Pixel);
             heading = new Font("Segoe UI", 18 * scale, FontStyle.Bold, GraphicsUnit.Pixel);
             Font = body;
-            title = Caption(this, 24, 10, 500, 36, true);
+            title = Caption(this, 24, 10, 348, 36, true);
+            workspace = ButtonFor(this, "workspace", 386, 8, 166, delegate
+            {
+                using (var window = new WorkspaceWindow(settings, scale, apply)) window.ShowDialog(this);
+            });
             title.MouseDown += delegate(object sender, MouseEventArgs e)
             {
                 if (e.Button == MouseButtons.Left)
@@ -98,7 +102,9 @@ namespace DesktopHover
             apply(next);
         }
 
-        private HoverButton accent, reset;
+        private HoverButton accent, reset, workspace, formatSwitch, remind, skip;
+        private Panel live;
+        private bool Latvian { get { return L10n.Culture(settings.Language).TwoLetterISOLanguageName == "lv"; } }
         private HoverToggle windows, rounded;
         private Label accentTitle, transparencyLabel, radiusLabel, mediaHint;
         private HoverSlider transparency, radius;
@@ -106,6 +112,13 @@ namespace DesktopHover
 
         private void BuildAppearance(Panel page)
         {
+            live = new Panel();
+            Place(page, live, 0, 366, 570, 144);
+            live.Paint += delegate(object sender, PaintEventArgs e)
+            {
+                WorkspaceWindow.PaintSample(e.Graphics, new Rectangle(Px(95), Px(6), Px(380), Px(128)),
+                    settings.RoundedCorners ? Px(radius.Value) : 0, transparency.Value);
+            };
             accentTitle = Caption(page, 0, 4, 192, 36);
             Place(page, swatch, 196, 10, 24, 24);
             accent = ButtonFor(page, "accent", 230, 4, 170, ChooseAccent);
@@ -146,6 +159,7 @@ namespace DesktopHover
 
         private void SliderLabels()
         {
+            live.Invalidate();
             radiusLabel.Text = radius.AccessibleName = T("radius") + "   ·   " + radius.Value + " px";
             transparencyLabel.Text = transparency.AccessibleName = T("transparency") + "   ·   " + transparency.Value + "%";
         }
@@ -195,7 +209,13 @@ namespace DesktopHover
             Place(page, formats, 0, 84, 193, 270);
             UiDrawing.BindNativeTheme(formats);
             formats.DrawItem += DrawFormat;
-            chosen = Caption(page, 220, 0, 360, 32, true);
+            chosen = Caption(page, 220, 0, 140, 32, true);
+            formatSwitch = ButtonFor(page, "format-enabled", 380, 0, 200, delegate
+            {
+                string ext = formats.SelectedItem as string;
+                if (ext != null) Change(s => { bool disabled = s.IsExtensionDisabled(ext) || !s.Allows(MediaFiles.Kind(ext));
+                    s.SetExtensionDisabled(ext, !disabled); if (disabled) s.SetAllowed(MediaFiles.Kind(ext), true); });
+            });
             for (int i = 0; i < fields.Length; i++)
             {
                 labels[i] = Caption(page, 220, 36 + i * 66, 360, 24);
@@ -240,12 +260,18 @@ namespace DesktopHover
                     e.Graphics.FillEllipse(mark, rect.Right - Px(10), rect.Top + Px(12), Px(6), Px(6));
         }
 
+        private readonly int?[] customValues = new int?[3];
+
         private void FillChoices(int index, int[] choices, string suffix, int? value)
         {
-            string[] items = new string[choices.Length + 1];
+            int selected = value.HasValue ? Array.IndexOf(choices, value.Value) + 1 : 0;
+            bool custom = value.HasValue && selected == 0;
+            customValues[index] = custom ? value : null;
+            string[] items = new string[choices.Length + (custom ? 2 : 1)];
+            if (custom) { selected = items.Length - 1; items[selected] = value.Value + suffix; }
             items[0] = T("inherit");
             for (int i = 0; i < choices.Length; i++) items[i + 1] = choices[i] + suffix;
-            fields[index].SetChoices(items, value.HasValue ? Array.IndexOf(choices, value.Value) + 1 : 0);
+            fields[index].SetChoices(items, selected);
         }
 
         private void SyncFormat()
@@ -254,6 +280,10 @@ namespace DesktopHover
             var options = settings.OptionsFor(ext);
             chosen.Text = ext ?? T("no_files_found");
             chosen.ForeColor = Brand.Accent;
+            formatSwitch.Enabled = ext != null;
+            formatSwitch.Selected = ext != null && !settings.IsExtensionDisabled(ext) && settings.Allows(MediaFiles.Kind(ext));
+            formatSwitch.Text = (Latvian ? "Priekšskatījums   " : "Preview   ") +
+                (formatSwitch.Selected ? (Latvian ? "Ieslēgts" : "On") : (Latvian ? "Izslēgts" : "Off"));
             MediaKind kind = MediaFiles.Kind(ext);
             for (int i = 0; i < fields.Length; i++)
             {
@@ -272,8 +302,8 @@ namespace DesktopHover
             formats.Invalidate();
         }
 
-        private static int? Choice(WorksheetPicker field, int[] values)
-        { return field.SelectedIndex <= 0 ? (int?)null : values[field.SelectedIndex - 1]; }
+        private int? Choice(WorksheetPicker field, int[] values)
+        { return field.SelectedIndex <= 0 ? (int?)null : field.SelectedIndex > values.Length ? customValues[Array.IndexOf(fields, field)] : values[field.SelectedIndex - 1]; }
 
         private void SaveFormat()
         {
@@ -297,6 +327,8 @@ namespace DesktopHover
             updateButton.Selected = true;
             check = ButtonFor(page, "check-now", 0, 104, 285, () => releases.CheckNow());
             releasePage = ButtonFor(page, "release-page", 295, 104, 285, () => SettingsWindow.OpenReleases(settings.Language));
+            remind = ButtonFor(page, "remind", 0, 146, 285, () => releases.Dismiss(false));
+            skip = ButtonFor(page, "skip", 295, 146, 285, () => releases.Dismiss(true));
             backupTitle = Caption(page, 0, 182, WidthUnits, 32, true);
             backupHint = Caption(page, 0, 218, WidthUnits, 58);
             export = ButtonFor(page, "export-settings", 0, 290, 285, () => Transfer(false));
@@ -307,6 +339,10 @@ namespace DesktopHover
         {
             check.Enabled = releases != null && !releases.Busy;
             bool show = releases != null && releases.Available != null;
+            remind.Visible = skip.Visible = show;
+            remind.Enabled = skip.Enabled = check.Enabled;
+            remind.Text = Latvian ? "Atgādināt pēc 4 h" : "Remind me in 4 hours";
+            skip.Text = Latvian ? "Izlaist šo versiju" : "Skip this version";
             updateButton.Visible = show;
             status.Width = Px(show ? 390 : WidthUnits);
             if (show)
@@ -394,7 +430,8 @@ namespace DesktopHover
                 SyncFormat();
                 SetToggle(updates, settings.CheckUpdates, T("update_hint"));
                 check.Text = check.AccessibleName = T("check_now");
-                releasePage.Text = releasePage.AccessibleName = "GitHub Releases  ↗";
+                workspace.Text = Latvian ? "Darbvieta" : "Workspace";
+                releasePage.Text = releasePage.AccessibleName = Latvian ? "Skatīt izmaiņas  ↗" : "View changelog  ↗";
                 SyncRelease();
                 backupTitle.Text = T("settings") + "   ·   INI";
                 backupHint.Text = T("backup_hint");
@@ -423,7 +460,8 @@ namespace DesktopHover
             Location = new Point(Math.Max(work.Left, Math.Min(work.Right - Width, owner.Left + (owner.Width - Width) / 2)),
                 Math.Max(work.Top, Math.Min(work.Bottom - Height, owner.Top + (owner.Height - Height) / 2)));
             close.Left = ClientSize.Width - Px(54);
-            title.Width = close.Left - Px(32);
+            workspace.Left = close.Left - Px(178);
+            title.Width = workspace.Left - Px(32);
             int segment = (ClientSize.Width - Px(40)) / 4;
             for (int i = 0; i < tabs.Length; i++)
             {

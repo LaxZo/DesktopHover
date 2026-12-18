@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
@@ -226,8 +226,7 @@ namespace DesktopHover
                         {
                             item = ((dynamic)items).Item(i);
                             string display = ((dynamic)item).Name, path = ((dynamic)item).Path;
-                            bool valid = (bool)((dynamic)item).IsFileSystem && Supported(path) &&
-                                (ArchiveListing.Supports(path) || !(bool)((dynamic)item).IsFolder);
+                            bool valid = (bool)((dynamic)item).IsFileSystem && (Supported(path) || (bool)((dynamic)item).IsFolder);
                             index.AddItem(display, path, valid);
                         }
                         finally { Release(item); }
@@ -246,8 +245,41 @@ namespace DesktopHover
                 }
                 finally { Release(match); }
             });
-            return Supported(resolved) && IsLocalFile(resolved) ? resolved : null;
+            return Previewable(resolved) ? resolved : null;
         }
+        internal static bool Previewable(string path)
+        {
+            return (Supported(path) && IsLocalFile(path)) || LocalDirectory(path);
+        }
+
+        internal static bool LocalDirectory(string path)
+        {
+            if (String.IsNullOrEmpty(path) || path.Length < 3 || path[1] != ':' || path[2] != '\\') return false;
+            try
+            {
+                if (new DriveInfo(path.Substring(0, 3)).DriveType == DriveType.Network) return false;
+                const FileAttributes flags = FileAttributes.Directory | FileAttributes.Offline | FileAttributes.ReparsePoint |
+                    FileAttributes.Hidden | FileAttributes.System | (FileAttributes)(0x40000 | 0x400000);
+                return (File.GetAttributes(path) & flags) == FileAttributes.Directory;
+            }
+            catch (Exception) { return false; }
+        }
+
+        internal HoverItem Selected(IntPtr root)
+        {
+            var item = AutomationElement.FocusedElement;
+            if (item == null || !Native.IsShellRoot(root)) return null;
+            var info = item.Current;
+            object selected;
+            if ((info.ControlType != ControlType.ListItem && info.ControlType != ControlType.DataItem) ||
+                !item.TryGetCurrentPattern(SelectionItemPattern.Pattern, out selected) ||
+                !((SelectionItemPattern)selected).Current.IsSelected || info.IsOffscreen) return null;
+            var rect = info.BoundingRectangle;
+            if (rect.IsEmpty) return null;
+            var result = Resolve(new Point((int)(rect.Left + rect.Width / 2), (int)(rect.Top + rect.Height / 2)));
+            return result != null && result.Root == root ? result : null;
+        }
+
         internal static bool IsLocalFile(string resolved, bool skipHidden = false)
         {
             if (String.IsNullOrEmpty(resolved) || resolved.StartsWith(@"\\", StringComparison.Ordinal)) return false;

@@ -17,7 +17,7 @@ namespace DesktopHover
     {
         private static void NewFormats()
         {
-            var at = new Point(120,120);
+            var at = AtDisplay(120, 120);
             foreach (string ext in new[] { ".zip", ".edoc", ".asice" })
             {
                 string file = Path.Combine(output,"sample"+ext);
@@ -196,8 +196,9 @@ namespace DesktopHover
                     Check(found == archive, "Explorer resolves a compressed file by its actual shell display name");
                     Check((string)Call(resolver, "FindUnique", folder, Path.GetFileName(archive)) == archive,
                         "Explorer also resolves the full ZIP filename");
-                    Check(Call(resolver, "FindUnique", folder, "Real directory.zip") == null,
-                        "a filesystem directory with a ZIP suffix stays excluded");
+                    string real = (string)Call(resolver, "FindUnique", folder, "Real directory.zip");
+                    Check(ShellResolver.LocalDirectory(real) && !ShellResolver.IsLocalFile(real),
+                        "a directory with a ZIP suffix is treated as a folder, never an archive");
                     using (var preview = new PreviewWindow(false))
                     {
                         Check(preview.ShowFile(found, at, Rectangle.Empty), "resolved Explorer ZIP enters hover preview");

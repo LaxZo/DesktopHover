@@ -33,7 +33,7 @@ Klasörleri, dosya yollarını ve sıkıştırılmamış boyutları görmek içi
 
 ![Yol · Boyut · Fjord.7z](../assets/archives/tr.png)
 
-Tablo en fazla 4096 kaydın ilk 300’ünü gösterir. Uygulama 7z ve RAR için Windows’un arşiv okuyucusunu veya yüklü 7-Zip uygulamasını kullanır. Şifreli dosya listeleri görüntülenemeyebilir.
+Tablo en fazla 4096 kaydı gösterir. Uygulama 7z ve RAR için Windows’un arşiv okuyucusunu veya yüklü 7-Zip uygulamasını kullanır. Şifreli dosya listeleri görüntülenemeyebilir.
 
 ## Yuvarlatılmış köşeler
 

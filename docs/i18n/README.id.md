@@ -33,7 +33,7 @@ Arahkan penunjuk ke arsip **.7z**, **.rar**, atau **.zip** untuk melihat folder,
 
 ![Lokasi · Ukuran · Fjord.7z](../assets/archives/id.png)
 
-Tabel menampilkan 300 entri pertama dari maksimum 4.096 entri. Untuk 7z dan RAR, aplikasi menggunakan pembaca arsip Windows atau 7-Zip yang terpasang. Daftar berkas terenkripsi mungkin tidak dapat ditampilkan.
+Tabel menampilkan hingga 4.096 entri. Untuk 7z dan RAR, aplikasi menggunakan pembaca arsip Windows atau 7-Zip yang terpasang. Daftar berkas terenkripsi mungkin tidak dapat ditampilkan.
 
 ## Sudut membulat
 

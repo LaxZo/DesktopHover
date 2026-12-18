@@ -25,7 +25,7 @@ namespace DesktopHover
                 bitmap.Save(path, System.Drawing.Imaging.ImageFormat.Png);
             }
             string original = Convert.ToBase64String(File.ReadAllBytes(path));
-            var at = new Point(300, 300);
+            var at = AtDisplay(300, 300);
             var settings = new AppSettings { Language = "en", AnimationsEnabled = false };
             using (var window = new PreviewWindow(true))
             {

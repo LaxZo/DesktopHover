@@ -18,7 +18,7 @@ namespace DesktopHover
             for (int i = 0; i < screens.Length; i++)
             {
                 var screen = screens[i];
-                labels[i + 1] = screen.DeviceName.Replace(@"\\.\", "") + "   ·   " +
+                labels[i + 1] = DisplayNames.Name(screen) + "   ·   " +
                     screen.Bounds.Width + " × " + screen.Bounds.Height;
             }
             return labels;

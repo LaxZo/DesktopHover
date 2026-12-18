@@ -118,7 +118,7 @@ namespace DesktopHover
                 DropShadowEnabled = false, Renderer = new HoverMenuRenderer(checksOnRight: true)
             };
             MenuMotion.Attach(themeMenu); SystemCursors.UseHand(themeMenu);
-            foreach (string theme in new[] { "dark", "light", "glass" })
+            foreach (string theme in new[] { "dark", "light", "glass", "system", "mica", "acrylic" })
             {
                 string selectedTheme = theme;
                 var item = new ToolStripMenuItem { Name = "theme-" + theme, Tag = theme, AutoSize = false, Size = new Size(240, 34) };
@@ -645,7 +645,7 @@ namespace DesktopHover
             windowToolTip.SetToolTip(githubProject, githubProject.AccessibleName + "\r\n" + ProjectUrl);
             themeToggle.Selected = themeMenu.Visible;
             themeMenu.AccessibleName = themeToggle.AccessibleName = T("theme");
-            themeToggle.AccessibleDescription = T("theme") + ": " + T("theme_" + AppSettings.NormalizeTheme(settings.Theme));
+            themeToggle.AccessibleDescription = T("theme") + ": " + ThemeName(AppSettings.NormalizeTheme(settings.Theme));
             windowToolTip.SetToolTip(themeToggle, themeToggle.AccessibleDescription);
             themeMenu.BackColor = Brand.Surface; themeMenu.ForeColor = Brand.Text;
             foreach (ToolStripItem entry in themeMenu.Items)
@@ -653,7 +653,7 @@ namespace DesktopHover
                 var item = entry as ToolStripMenuItem;
                 if (item == null) continue;
                 bool accent = item.Name == "use-windows-accent";
-                item.Text = T(accent ? "use_windows_accent" : "theme_" + (string)item.Tag);
+                item.Text = accent ? T("use_windows_accent") : ThemeName((string)item.Tag);
                 item.Checked = accent ? settings.UseWindowsAccent : (string)item.Tag == AppSettings.NormalizeTheme(settings.Theme);
                 item.BackColor = Brand.Surface; item.ForeColor = Brand.Text;
             }
@@ -781,6 +781,14 @@ namespace DesktopHover
 
         // Keep the original single-column coordinates as the source for controls and text.
         // The same mapping makes every resized hit target match its painted section.
+        private string ThemeName(string name)
+        {
+            if (name == "system") return T("follow_windows");
+            if (name == "mica") return "Mica";
+            if (name == "acrylic") return "Acrylic";
+            return T("theme_" + name);
+        }
+
         private void SizeThemeItems()
         {
             int width = Math.Max((int)Math.Round(240 * uiScale), TextRenderer.MeasureText(T("use_windows_accent"), themeMenu.Font).Width + (int)(48 * uiScale));

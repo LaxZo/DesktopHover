@@ -90,7 +90,7 @@ namespace DesktopHover
             using (var window = new PreviewWindow(pinned))
             {
                 window.Configure(new AppSettings { Theme = "dark", AnimationsEnabled = false });
-                Check(window.ShowFile(path, new Point(100, 100), Rectangle.Empty), "CSV opens through the normal preview path");
+                Check(window.ShowFile(path, AtDisplay(100, 100), Rectangle.Empty), "CSV opens through the normal preview path");
                 Until(() => Field<TextPreviewContent>(window, "textPreview") != null, 5000);
                 foreach (string theme in new[] { "dark", "light", "glass" })
                 {
@@ -134,7 +134,7 @@ namespace DesktopHover
                 Field<AppSettings>(context, "settings").ShowWindowsInfoTips = true;
                 typeof(HoverContext).GetField("paused", Private).SetValue(context, true);
                 PreviewWindow preview = Field<PreviewWindow>(context, "preview");
-                preview.ShowFile(path, new Point(100, 100), Rectangle.Empty);
+                preview.ShowFile(path, AtDisplay(100, 100), Rectangle.Empty);
                 Call(context, "Tick", null, EventArgs.Empty);
                 int generation = Field<int>(context, "generation"), revision = Field<int>(preview, "pathRevision");
                 for (int i = 0; i < 20; i++) Call(context, "Tick", null, EventArgs.Empty);
@@ -145,7 +145,7 @@ namespace DesktopHover
             }
             using (var window = new SettingsWindow(new AppSettings { Theme = "dark", AnimationsEnabled = false }, false, null, null))
             {
-                window.Show();
+                window.StartPosition = FormStartPosition.Manual; window.Location = AtDisplay(300,100); window.Show();
                 foreach (string theme in new[] { "light", "glass", "dark" })
                 {
                     window.UpdateSettings(new AppSettings { Theme = theme, AnimationsEnabled = false });
@@ -198,7 +198,7 @@ namespace DesktopHover
             using (var window = new PreviewWindow(true))
             {
                 window.Configure(new AppSettings { Theme = "light", AnimationsEnabled = false });
-                window.ShowFile(path, new Point(100, 100), Rectangle.Empty);
+                window.ShowFile(path, AtDisplay(100, 100), Rectangle.Empty);
                 Until(() => Field<int>(window, "officeContentHeight") > 2000, 5000);
                 Field<VScrollBar>(window, "officeScroll").Value = 1500;
                 Pump(300);

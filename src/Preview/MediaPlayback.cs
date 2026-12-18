@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -92,6 +92,11 @@ namespace DesktopHover
             if (disposed) return;
             player.Volume = Math.Max(0, Math.Min(100, percent)) / 100.0;
             player.IsMuted = percent == 0;
+        }
+
+        internal void SetRate(double ratio)
+        {
+            if (!disposed && IsOpen) player.SpeedRatio = Math.Max(.25,Math.Min(2,ratio));
         }
 
         internal void Pause() { if (!disposed && IsOpen) player.Pause(); }

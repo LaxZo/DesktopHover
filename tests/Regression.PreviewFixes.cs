@@ -120,8 +120,8 @@ namespace DesktopHover
                 foreach (Control child in content.Controls)
                     if (child.Right > content.ClientSize.Width) throw new Exception("DPI overflow: " + child.Name);
                 Check(window.MinimumSize.Width > 520, "minimum size follows monitor scale and all controls fit");
-                window.FitToArea(Screen.PrimaryScreen.WorkingArea, 1);
-                window.Show(); Pump(80);
+                window.FitToArea(TestDisplay.WorkingArea, 1);
+                window.StartPosition = FormStartPosition.Manual; window.Location = AtDisplay(300,100); window.Show(); Pump(80);
                 Rectangle work = Screen.FromControl(window).WorkingArea;
                 IntPtr rect = System.Runtime.InteropServices.Marshal.AllocHGlobal(4 * sizeof(int));
                 try

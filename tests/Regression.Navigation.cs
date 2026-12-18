@@ -24,7 +24,7 @@ namespace DesktopHover
                 PagedImages(window);
                 string pdf = Path.Combine(output, "jump.pdf");
                 WritePdf(pdf);
-                window.ShowFile(pdf, new Point(120, 120), Rectangle.Empty);
+                window.ShowFile(pdf, AtDisplay(120, 120), Rectangle.Empty);
                 Until(() => !Field<bool>(window, "documentLoading") && window.HasImage, 16000);
                 JumpTo(window, 2);
                 Until(() => !Field<bool>(window, "documentLoading") && window.HasImage, 16000);
@@ -78,7 +78,7 @@ namespace DesktopHover
         {
             string csv = Path.Combine(output, "decimals.csv");
             File.WriteAllText(csv, "1,50;2,75\n3,40;4,85");
-            window.ShowFile(csv, new Point(100, 100), Rectangle.Empty);
+            window.ShowFile(csv, AtDisplay(100, 100), Rectangle.Empty);
             Until(() => Field<TextPreviewContent>(window, "textPreview") != null, 5000);
             var menu = Field<ToolStripDropDownButton>(window, "csvButton");
             Check(menu.Visible && menu.Text == "Atdalītājs" && Field<TextPreviewContent>(window, "textPreview").TableRows[0][0] == "1,50",
@@ -90,7 +90,7 @@ namespace DesktopHover
                 "manual comma delimiter survives refresh");
             string other = Path.Combine(output, "declared.csv");
             File.WriteAllText(other, "sep=;\r\na;b\nc;d");
-            window.ShowFile(other, new Point(100, 100), Rectangle.Empty);
+            window.ShowFile(other, AtDisplay(100, 100), Rectangle.Empty);
             Until(() => Field<TextPreviewContent>(window, "textPreview") != null, 5000);
             Check(((ToolStripMenuItem)menu.DropDownItems["csv_auto"]).Checked && Field<TextPreviewContent>(window, "textPreview").TableColumns == 2,
                 "opening another CSV resets its delimiter and reads the Excel declaration");
@@ -102,7 +102,7 @@ namespace DesktopHover
                 var lines = new StringBuilder();
                 for (int i = 0; i < 120; i++) lines.AppendLine("Row " + i);
                 File.WriteAllText(path, lines.ToString());
-                window.ShowFile(path, new Point(100, 100), Rectangle.Empty);
+                window.ShowFile(path, AtDisplay(100, 100), Rectangle.Empty);
                 Until(() => Field<TextPreviewContent>(window, "textPreview") != null, 5000);
                 int visible = Field<int>(window, "textVisibleLines");
                 PreviewKey(window, Keys.PageDown);
@@ -154,11 +154,11 @@ namespace DesktopHover
             WriteTiffPages(path, 3);
             using (var hover = new PreviewWindow())
             {
-                hover.ShowFile(path, new Point(100, 100), Rectangle.Empty);
+                hover.ShowFile(path, AtDisplay(100, 100), Rectangle.Empty);
                 Until(() => hover.HasImage, 5000);
                 Check(Field<Bitmap>(hover, "preview").GetPixel(0, 0).R == 255, "TIFF hover shows its first page");
             }
-            window.ShowFile(path, new Point(100, 100), Rectangle.Empty);
+            window.ShowFile(path, AtDisplay(100, 100), Rectangle.Empty);
             Until(() => window.HasImage, 5000);
             var counter = Field<ToolStripLabel>(window, "pageLabel");
             Check(counter.Text == "1 / 3", "TIFF counter shows all pages");

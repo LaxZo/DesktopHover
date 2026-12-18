@@ -47,7 +47,7 @@ namespace DesktopHover
             if (excludedFolders.Count == 0) return false;
             string full = Path.GetFullPath(path);
             foreach (string folder in excludedFolders)
-                if (full.StartsWith(folder, StringComparison.OrdinalIgnoreCase)) return true;
+                if (full.StartsWith(folder, StringComparison.OrdinalIgnoreCase) || String.Equals(full + "\\", folder, StringComparison.OrdinalIgnoreCase)) return true;
             return false;
         }
 
@@ -141,6 +141,7 @@ namespace DesktopHover
         public AppSettings Clone()
         {
             var copy = (AppSettings)MemberwiseClone();
+            copy.Rules = new List<FolderRule>(Rules);
             copy.formats = new SortedDictionary<string, FormatOptions>(formats, StringComparer.OrdinalIgnoreCase);
             copy.disabledExtensions = new HashSet<string>(disabledExtensions, StringComparer.OrdinalIgnoreCase);
             copy.excludedFolders = new SortedSet<string>(excludedFolders, StringComparer.OrdinalIgnoreCase);
@@ -167,6 +168,7 @@ namespace DesktopHover
         }
         internal static string NormalizeTheme(string theme)
         {
+            if (theme == "system" || theme == "mica" || theme == "acrylic") return theme;
             if (String.Equals(theme, "light", StringComparison.OrdinalIgnoreCase)) return "light";
             return String.Equals(theme, "glass", StringComparison.OrdinalIgnoreCase) ? "glass" : "dark";
         }
@@ -192,6 +194,7 @@ namespace DesktopHover
                 string name=line.Substring(0,split).Trim();
                 string value=line.Substring(split+1).Trim();
                 int n; bool b;
+                settings.ReadWorkspace(name, value);
                 if(name=="width" && int.TryParse(value,NumberStyles.Integer,CultureInfo.InvariantCulture,out n)) settings.MaxWidth=n;
                 if(name=="height" && int.TryParse(value,NumberStyles.Integer,CultureInfo.InvariantCulture,out n)) settings.MaxHeight=n;
                 if(name=="delay_ms" && int.TryParse(value,NumberStyles.Integer,CultureInfo.InvariantCulture,out n)) settings.DelayMs=n;
@@ -258,7 +261,7 @@ namespace DesktopHover
             text += "preview_audio=" + PreviewAudio.ToString().ToLowerInvariant() + "\r\n";
             text += "preview_video=" + PreviewVideo.ToString().ToLowerInvariant() + "\r\n";
             text += "disabled_extensions=" + DisabledExtensions + "\r\n";
-            return text;
+            return text + WorkspaceText();
         }
 
         internal void Save() { Save(DefaultPath); }

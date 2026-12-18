@@ -52,21 +52,54 @@ namespace DesktopHover
         internal void PinFile(HoverItem origin, PlaybackBookmark playback)
         {
             bool same = String.Equals(CurrentPath, origin.Path, StringComparison.OrdinalIgnoreCase);
-            if (!ShowFile(origin.Path, Cursor.Position, Rectangle.Empty)) return;
+            Point anchor = Cursor.Position;
+#if REGRESSION
+            anchor = Regression.AtDisplay(300, 300);
+#endif
+            if (!ShowFile(origin.Path, anchor, Rectangle.Empty)) return;
             if (!same && playback != null && String.Equals(CurrentPath, playback.Path, StringComparison.OrdinalIgnoreCase))
                 pinPlayback = playback;
             folderOrigin = origin;
-            ReadFolder();
+            ReadFolder(false);
             ActivatePinned();
             MovePinToDisplay();
         }
 
+        internal void RestorePlacement(Rectangle bounds)
+        {
+            entranceMotion.Finish(); Bounds = bounds; pinnedNormalBounds = bounds;
+        }
+
+        private void EnableDrop()
+        {
+            AllowDrop = true;
+            DragEnter += delegate(object sender, DragEventArgs e)
+            {
+                if (e.Data.GetDataPresent(DataFormats.FileDrop)) e.Effect = DragDropEffects.Copy;
+            };
+            DragDrop += delegate(object sender, DragEventArgs e)
+            {
+                var files = e.Data.GetData(DataFormats.FileDrop) as string[];
+                if (files != null && files.Length == 1 && previewSettings.Allows(files[0]) && ShellResolver.Previewable(files[0]))
+                    PinFile(new HoverItem { Path = files[0] }, null);
+            };
+        }
+
+        private bool waitForRestore;
+
         private void MovePinToDisplay()
         {
             var target = previewSettings.PreferredScreen();
-            if (target == null || !Visible || WindowState == FormWindowState.Minimized ||
+            waitForRestore = target != null && WindowState == FormWindowState.Minimized;
+            if (target == null || !Visible || waitForRestore ||
                 Screen.FromControl(this).DeviceName == target.DeviceName) return;
+            MoveToScreen(target);
+        }
+
+        internal void MoveToScreen(Screen target)
+        {
             entranceMotion.Finish();
+            Rectangle source = Screen.FromControl(this).WorkingArea;
             bool maximized = WindowState == FormWindowState.Maximized;
             if (maximized) WindowState = FormWindowState.Normal;
             Rectangle work = target.WorkingArea;
@@ -74,7 +107,10 @@ namespace DesktopHover
             SetFonts();
             MinimumSize = new Size(Math.Min(Px(520), work.Width), Math.Min(Px(360), work.Height));
             int width = Math.Min(Width, work.Width), height = Math.Min(Height, work.Height);
-            Bounds = new Rectangle(work.Left + (work.Width - width) / 2, work.Top + (work.Height - height) / 2, width, height);
+            double x = (Left - source.Left) / (double)Math.Max(1, source.Width - Width);
+            double y = (Top - source.Top) / (double)Math.Max(1, source.Height - Height);
+            Bounds = new Rectangle(work.Left + (int)(Math.Min(1, Math.Max(0, x)) * (work.Width - width)),
+                work.Top + (int)(Math.Min(1, Math.Max(0, y)) * (work.Height - height)), width, height);
             pinnedNormalBounds = Bounds;
             if (maximized) WindowState = FormWindowState.Maximized;
             LayoutInteractive();
@@ -82,6 +118,7 @@ namespace DesktopHover
 
         private void ClearFolder()
         {
+            CancelAdjacent();
             pendingPickerQuery = null;
             CloseFilePicker();
             if (folderCancellation != null)
@@ -94,7 +131,19 @@ namespace DesktopHover
             folderIndex = -1; pendingSteps = 0;
         }
 
-        private void ReadFolder()
+        private CancellationTokenSource preload;
+        private void PrepareAdjacent()
+        {
+            CancelAdjacent();
+            preload = new CancellationTokenSource();
+            FolderOrder.Prepare(folderFiles, folderIndex, preload.Token);
+        }
+        private void CancelAdjacent()
+        {
+            if (preload != null) { preload.Cancel(); preload.Dispose(); preload = null; }
+        }
+
+        private void ReadFolder(bool fresh)
         {
             if (folderOrigin == null || CurrentPath == null) return;
             var origin = new HoverItem { Root = folderOrigin.Root, Tab = folderOrigin.Tab, Path = CurrentPath };
@@ -111,8 +160,7 @@ namespace DesktopHover
             {
                 try
                 {
-                    using (var resolver = new ShellResolver { Trace = false })
-                        completion.SetResult(resolver.FolderFiles(origin, settings, token));
+                    completion.SetResult(FolderOrder.Load(origin, settings, token, fresh));
                 }
                 catch (OperationCanceledException) { completion.TrySetCanceled(); }
                 catch (Exception error)
@@ -135,6 +183,7 @@ namespace DesktopHover
             folderFiles = completed.Result;
             folderIndex = Array.FindIndex(folderFiles, p => String.Equals(p, CurrentPath, StringComparison.OrdinalIgnoreCase));
             UpdateFileButtons();
+            PrepareAdjacent();
             int steps = pendingSteps; pendingSteps = 0;
             if (steps != 0) BrowseFile(steps);
             if (pendingPickerQuery != null)
@@ -179,14 +228,14 @@ namespace DesktopHover
                 if (folderFiles != files || index == folderIndex || CurrentPath == null) return;
                 if (!TryBrowseFile(index))
                 {
-                    ReadFolder();
+                    ReadFolder(true);
                     if (Visible) contentTip.Show(L10n.Text(language, "file_unavailable"), this, Px(14), Px(88), 2400);
                 }
             }, delegate(string filter)
             {
                 if (folderFiles != files || CurrentPath == null) return;
                 Focus();
-                ReadFolder();
+                ReadFolder(true);
                 pendingPickerQuery = filter;
             });
             filePicker = picker;
@@ -206,7 +255,9 @@ namespace DesktopHover
             if (pageInput.Available) EndPageJump();
             Focus();
             if (!ShowFile(path, Location, Rectangle.Empty)) return false;
+            entranceMotion.SwitchAt(Location);
             folderIndex = index;
+            PrepareAdjacent();
             UpdateFileButtons();
             return true;
         }
@@ -227,7 +278,7 @@ namespace DesktopHover
                 stale = true;
                 index += direction;
             }
-            if (stale) ReadFolder();
+            if (stale) ReadFolder(true);
         }
     }
 }

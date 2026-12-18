@@ -56,7 +56,8 @@ namespace DesktopHover
                     string signature = BitConverter.ToString(start);
                     if (String.Equals(Path.GetExtension(path), ".7z", StringComparison.OrdinalIgnoreCase) &&
                         signature.StartsWith("37-7A-BC-AF-27-1C-", StringComparison.Ordinal)) return "7z";
-                    if (String.Equals(Path.GetExtension(path), ".rar", StringComparison.OrdinalIgnoreCase))
+                    if (String.Equals(Path.GetExtension(path), ".rar", StringComparison.OrdinalIgnoreCase) ||
+                        String.Equals(Path.GetExtension(path), ".cbr", StringComparison.OrdinalIgnoreCase))
                     {
                         if (signature == "52-61-72-21-1A-07-01-00") return "rar5";
                         if (signature.StartsWith("52-61-72-21-1A-07-00-", StringComparison.Ordinal)) return "rar";

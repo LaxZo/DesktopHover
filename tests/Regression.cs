@@ -26,7 +26,7 @@ namespace DesktopHover
             // .NET dialog that hides the stack and leaves unattended tests hanging.
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
             Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
+            Application.SetCompatibleTextRenderingDefault(false); SelectDisplay();
             output = Path.GetFullPath(args.Length > 0 ? args[0] : ".verification/regression");
             Directory.CreateDirectory(output);
             AppLog.TestDirectory = Path.Combine(output, "application-logs");
@@ -191,6 +191,12 @@ namespace DesktopHover
                     PowerPointPriority(args[2], args[3]);
                     Console.WriteLine("PASS: " + assertions + " assertions"); return 0;
                 }
+                Version22Data();
+                if (args.Length > 1 && args[1] == "ci")
+                { Console.WriteLine("PASS: " + assertions + " assertions"); return 0; }
+                Version22Windows();
+                if (args.Length > 1 && args[1] == "version22")
+                { Console.WriteLine("PASS: " + assertions + " assertions"); return 0; }
                 PreviewNavigation();
                 NewFormats();
                 PopupSpacing();
@@ -246,7 +252,7 @@ namespace DesktopHover
             string textPath = Path.Combine(output, "z-order.txt"); File.WriteAllText(textPath, "Preview stays above the active application.");
             var decoder = (SemaphoreSlim)typeof(ImagePreviewLoader).GetField("decoder", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
             using (var application = new Form { Text = "Preview stacking test", StartPosition = FormStartPosition.Manual,
-                Bounds = new Rectangle(100, 100, 900, 700) })
+                Bounds = new Rectangle(AtDisplay(100, 100), new Size(900, 700)) })
             using (var preview = new PreviewWindow())
             {
                 // HoverContext creates the hidden handle before loading settings.
@@ -262,7 +268,7 @@ namespace DesktopHover
                     {
                         // Native z-order can change without updating Form.TopMost.
                         MoveWindowInStack(preview.Handle, new IntPtr(-2), 0, 0, 0, 0, 0x13);
-                        preview.ShowFile(path, new Point(300, 300), Rectangle.Empty);
+                        preview.ShowFile(path, AtDisplay(300, 300), Rectangle.Empty);
                         Check((ExtendedWindowStyle(preview.Handle, -20) & 8) != 0 && AboveWindow(preview.Handle, application.Handle),
                             "loading preview is natively topmost: " + theme + ", animation=" + animated);
                         Check(ForegroundWindow() == foreground, "showing hover preview keeps keyboard focus in the active app");
@@ -278,11 +284,11 @@ namespace DesktopHover
                         "topmost preview remains click-through and non-activating");
                     preview.ClearPreview();
                     application.TopMost = true; application.Activate();
-                    preview.ShowFile(path, new Point(300, 300), Rectangle.Empty);
+                    preview.ShowFile(path, AtDisplay(300, 300), Rectangle.Empty);
                     Until(() => preview.HasImage, 5000); Pump(200);
                     Check(AboveWindow(preview.Handle, application.Handle), "new preview rises above an already topmost application");
                     application.TopMost = false; preview.ClearPreview();
-                    preview.ShowFile(textPath, new Point(300, 300), Rectangle.Empty);
+                    preview.ShowFile(textPath, AtDisplay(300, 300), Rectangle.Empty);
                     Until(() => Field<object>(preview, "textTask") == null, 5000); Pump(200);
                     Check(AboveWindow(preview.Handle, application.Handle) && (ExtendedWindowStyle(preview.Handle, -20) & 8) != 0,
                         "text preview keeps the same topmost behavior after reuse");
@@ -295,7 +301,7 @@ namespace DesktopHover
             using (var pinned = new PreviewWindow(true))
             {
                 pinned.Configure(new AppSettings { AnimationsEnabled = false });
-                pinned.ShowFile(path, new Point(300, 300), Rectangle.Empty); Until(() => pinned.HasImage, 5000);
+                pinned.ShowFile(path, AtDisplay(300, 300), Rectangle.Empty); Until(() => pinned.HasImage, 5000);
                 Check(!pinned.TopMost && (ExtendedWindowStyle(pinned.Handle, -20) & 8) == 0,
                     "pinned viewer retains normal application window stacking");
             }
@@ -319,7 +325,7 @@ namespace DesktopHover
         {
             string videoPath = Path.Combine(output, "z-order.avi"); WriteVideo(videoPath);
             string imagePath = Path.Combine(output, "after-video.png"); WriteImage(imagePath, Color.CornflowerBlue);
-            using (var application = new Form { Text = "Video stacking test", Bounds = new Rectangle(100, 100, 900, 700) })
+            using (var application = new Form { StartPosition = FormStartPosition.Manual, Text = "Video stacking test", Bounds = new Rectangle(AtDisplay(100, 100), new Size(900, 700)) })
             using (var preview = new PreviewWindow())
             {
                 application.Show(); application.Activate();
@@ -327,14 +333,14 @@ namespace DesktopHover
                 foreach (string theme in new[] { "dark", "glass" })
                 {
                     preview.Configure(new AppSettings { Theme = theme, AnimationsEnabled = true, LoopVideo = true, VolumePercent = 0 });
-                    preview.ShowFile(videoPath, new Point(300, 300), Rectangle.Empty);
+                    preview.ShowFile(videoPath, AtDisplay(300, 300), Rectangle.Empty);
                     Until(() => preview.MediaState == "media_playing", 15000); Pump(250);
                     var surface = Field<System.Windows.Interop.HwndSource>(Field<MediaPlayback>(preview, "media"), "videoSource");
                     Check(AboveWindow(preview.Handle, application.Handle), "video owner stays above other applications: " + theme);
                     Check(AboveWindow(surface.Handle, preview.Handle), "video surface stays above its owner: " + theme);
                     Check(ForegroundWindow() == foreground, "video does not take focus from the active application");
                     preview.ClearPreview();
-                    preview.ShowFile(imagePath, new Point(300, 300), Rectangle.Empty);
+                    preview.ShowFile(imagePath, AtDisplay(300, 300), Rectangle.Empty);
                     Until(() => preview.HasImage, 5000); Pump(250);
                     Check(AboveWindow(preview.Handle, application.Handle), "image remains above other applications after closing video");
                     preview.ClearPreview();
@@ -354,7 +360,7 @@ namespace DesktopHover
                 try
                 {
                     var elapsed = Stopwatch.StartNew();
-                    Check(window.ShowImage(path, new Point(200, 200), Rectangle.Empty), "image request accepted");
+                    Check(window.ShowImage(path, AtDisplay(200, 200), Rectangle.Empty), "image request accepted");
                     Check(elapsed.ElapsedMilliseconds < 1000, "UI returns while decoder is busy");
                     Pump(80); Check(window.MediaState == "preview_loading", "loading state stays responsive");
                     window.ClearPreview();
@@ -362,7 +368,7 @@ namespace DesktopHover
                 finally { gate.Release(); }
                 Pump(100);
                 Check(!window.Visible && window.CurrentPath == null, "cancelled image cannot reappear");
-                window.ShowImage(path, new Point(200, 200), Rectangle.Empty);
+                window.ShowImage(path, AtDisplay(200, 200), Rectangle.Empty);
                 Until(() => Field<Bitmap>(window, "preview") != null, 5000);
                 Check(window.DisplayedImageSize == new Size(640, 360), "background result has correct dimensions");
                 Check(Field<Bitmap>(window, "preview").GetPixel(30, 30).B > 200, "background result has expected pixels");
@@ -370,7 +376,7 @@ namespace DesktopHover
                 using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
                 WriteImage(path, Color.Tomato);
                 File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddSeconds(2));
-                window.ShowImage(path, new Point(200, 200), Rectangle.Empty);
+                window.ShowImage(path, AtDisplay(200, 200), Rectangle.Empty);
                 Until(() => Field<Bitmap>(window, "preview") != null, 5000);
                 Check(Field<Bitmap>(window, "preview").GetPixel(30, 30).R > 240, "changed file invalidates image cache");
                 window.ClearPreview();
@@ -383,7 +389,7 @@ namespace DesktopHover
             {
                 window.Configure(new AppSettings { AnimationsEnabled = false, MaxWidth = 920, MaxHeight = 690, SlideIntervalSeconds = 1 });
                 var elapsed = Stopwatch.StartNew();
-                Check(window.ShowFile(path, new Point(200, 200), Rectangle.Empty), "native presentation accepted");
+                Check(window.ShowFile(path, AtDisplay(200, 200), Rectangle.Empty), "native presentation accepted");
                 Until(() => Field<byte[][]>(window, "documentSlides") != null || !Field<bool>(window, "documentLoading"), 65000);
                 long firstSlide = elapsed.ElapsedMilliseconds;
                 Check(Field<byte[][]>(window, "documentSlides") != null, "first native slide is available");
@@ -395,7 +401,7 @@ namespace DesktopHover
                 int before = Field<int>(window, "documentSlideIndex");
                 Until(() => Field<int>(window, "documentSlideIndex") != before, 2000);
                 window.ClearPreview(); elapsed.Restart();
-                window.ShowFile(path, new Point(200, 200), Rectangle.Empty);
+                window.ShowFile(path, AtDisplay(200, 200), Rectangle.Empty);
                 Until(() => !Field<bool>(window, "documentLoading"), 3000);
                 Check(Field<byte[][]>(window, "documentSlides").Length == 63, "repeat hover reuses complete cache");
                 Console.WriteLine("TIMING cached presentation " + elapsed.ElapsedMilliseconds + " ms");
@@ -425,7 +431,7 @@ namespace DesktopHover
                     "navigation and the higher resolution slide export keep the rotation");
                 Console.WriteLine("TIMING first pinned slide " + firstSlide + " ms; full export " + elapsed.ElapsedMilliseconds + " ms");
                 pinned.ClearPreview();
-                pinned.ShowFile(path, new Point(200, 200), Rectangle.Empty);
+                pinned.ShowFile(path, AtDisplay(200, 200), Rectangle.Empty);
                 Until(() => !Field<bool>(pinned, "documentLoading"), 3000);
                 Check(Field<byte[][]>(pinned, "documentSlides").Length == 63, "repeat pin reuses the larger export");
                 Field<ToolStripButton>(pinned, "playbackButton").PerformClick();
@@ -484,7 +490,7 @@ namespace DesktopHover
             using (var window = new PreviewWindow(true))
             {
                 window.Configure(new AppSettings { AnimationsEnabled = false });
-                window.ShowFile(path, new Point(300, 300), Rectangle.Empty);
+                window.ShowFile(path, AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => window.HasImage, 5000);
                 int first = Field<Bitmap>(window, "preview").GetPixel(0, 0).ToArgb();
                 Until(() => Field<Bitmap>(window, "preview").GetPixel(0, 0).ToArgb() != first, 1000);
@@ -503,7 +509,7 @@ namespace DesktopHover
             using (var window = new PreviewWindow(true))
             {
                 window.Configure(new AppSettings { AnimationsEnabled = false });
-                window.ShowFile(path, new Point(300, 300), Rectangle.Empty);
+                window.ShowFile(path, AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => Field<bool>(window, "playbackPaused"), 5000);
                 var button = Field<ToolStripButton>(window, "playbackButton");
                 Check(button.Text == "▶", "finished GIF displays play");
@@ -517,7 +523,7 @@ namespace DesktopHover
         {
             using (var window = new SettingsWindow(new AppSettings { Language = "lv", AnimationsEnabled = false }, false, null, null))
             {
-                window.ShowCentered(new Point(300, 300));
+                window.ShowCentered(AtDisplay(300, 300));
                 window.FitToArea(new Rectangle(0, 0, 1366, 728), 1);
                 Pump(50);
                 Check(window.MaximizeBox && window.MinimizeBox && window.FormBorderStyle == FormBorderStyle.None,
@@ -537,17 +543,17 @@ namespace DesktopHover
                     "playback switches occupy a separate column without overlap");
                 Snapshot(window, "settings-app-window.png");
                 Size chosen = window.Size;
-                window.ShowCentered(new Point(300, 300));
+                window.ShowCentered(AtDisplay(300, 300));
                 Check(window.Size == chosen, "opening settings again preserves the resized window");
                 // Windows' own minimize/maximize animation is independent of UiMotion.
                 // Let it settle before issuing the next native state transition.
                 maximize.PerformClick(); Pump(400);
-                window.ShowCentered(new Point(300, 300));
+                window.ShowCentered(AtDisplay(300, 300));
                 Check(window.WindowState == FormWindowState.Maximized, "settings support maximization and preserve it on reopen");
                 Check(window.RectangleToScreen(window.ClientRectangle) == Screen.FromControl(window).WorkingArea,
                     "maximized custom caption leaves taskbar available");
                 Field<WindowCaptionButton>(window, "minimizeButton").PerformClick(); Pump(400);
-                window.ShowCentered(new Point(300, 300)); Pump(400);
+                window.ShowCentered(AtDisplay(300, 300)); Pump(400);
                 Check(window.WindowState == FormWindowState.Maximized, "minimized maximized settings restore correctly");
                 maximize.PerformClick();
                 Check(window.WindowState == FormWindowState.Normal, "up-chevron restores normal window size");
@@ -591,7 +597,7 @@ namespace DesktopHover
             using (var window = new SettingsWindow(settings, false,
                 value => { saves++; settings = value.Clone(); value.Save(path); }, null))
             {
-                window.ShowCentered(new Point(300, 300)); window.ClientSize = new Size(1000, 780); Pump(40);
+                window.ShowCentered(AtDisplay(300, 300)); window.ClientSize = new Size(1000, 780); Pump(40);
                 var toggle = Field<HoverToggle>(window, "windowsInfoTipsToggle");
                 Check(toggle.Text == "Windows failu apraksti" && toggle.AccessibleName == toggle.Text && !toggle.Checked,
                     "Windows tooltip switch is localized, accessible and initially off");
@@ -641,7 +647,7 @@ namespace DesktopHover
             using (var window = new SettingsWindow(new AppSettings { AnimationsEnabled = false }, false,
                 value => { saves++; applied = value; }, null))
             {
-                window.ShowCentered(new Point(300, 300));
+                window.ShowCentered(AtDisplay(300, 300));
                 var slider = Field<HoverSlider>(window, "volumeSlider");
                 for (int i = 99; i >= 60; i--) slider.Value = i;
                 Check(saves == 0, "slider drag defers disk writes");
@@ -662,7 +668,7 @@ namespace DesktopHover
                 var settings = new SettingsWindow(new AppSettings { AnimationsEnabled = false }, false,
                     value => { if (value.VolumePercent == 42) saved++; }, null);
                 typeof(HoverContext).GetField("settingsWindow", Private).SetValue(context, settings);
-                settings.ShowCentered(new Point(300, 300));
+                settings.ShowCentered(AtDisplay(300, 300));
                 Field<HoverSlider>(settings, "volumeSlider").Value = 42;
                 Check(saved == 0, "shutdown begins with a pending settings save");
                 Program.ExitEvent.Set();
@@ -690,7 +696,7 @@ namespace DesktopHover
                 value => { settings = value; UiMotion.Enabled = value.AnimationsEnabled; }, value => { }, () => { }, () => { }))
             {
                 menu.SetHotkeyState(true, true);
-                Rectangle work = Screen.PrimaryScreen.WorkingArea;
+                Rectangle work = TestDisplay.WorkingArea;
                 Point origin = new Point(work.Right - 20, work.Bottom - 20);
                 // NotifyIcon gives its menu a foreground window. Provide a live owner
                 // after earlier UI tests have closed their forms.
@@ -791,7 +797,7 @@ namespace DesktopHover
             {
                 window.Configure(settings);
                 Check(!window.ShowFile(jpg, Point.Empty, Rectangle.Empty) && !window.ShowImage(jpg, Point.Empty, Rectangle.Empty), "blocked JPEG cannot start a hover or direct image load");
-                window.ShowFile(jpeg, new Point(300, 300), Rectangle.Empty);
+                window.ShowFile(jpeg, AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => window.HasImage, 5000);
                 settings.SetExtensionDisabled(".jpeg", true); window.Configure(settings);
                 Check(!window.HasImage && window.CurrentPath == null && !window.Visible, "disabling a format immediately closes its existing pinned preview");
@@ -799,7 +805,7 @@ namespace DesktopHover
             settings.DisabledExtensions = "";
             using (var owner = new SettingsWindow(settings, false, value => { settings = value; value.Save(path); }, null))
             {
-                owner.ShowCentered(new Point(300, 300)); Pump(40);
+                owner.ShowCentered(AtDisplay(300, 300)); Pump(40);
                 var button = Field<HoverButton>(owner, "advancedButton");
                 Check(button.Text == "Papildu iestatījumi" && button.Visible, "settings expose the localized advanced button");
                 button.PerformClick(); Pump(40);
@@ -851,7 +857,7 @@ namespace DesktopHover
             }
             Brand.SetTheme("dark");
             settings.Theme = "dark"; settings.Language = "lv"; settings.PreviewImages = true;
-            using (var owner = new Form { Bounds = new Rectangle(150, 100, 900, 700) })
+            using (var owner = new Form { StartPosition = FormStartPosition.Manual, Bounds = new Rectangle(AtDisplay(150, 100), new Size(900, 700)) })
             using (var advanced = new AdvancedSettingsWindow(settings, delegate { }, delegate { }, delegate { }, 1.5f))
             {
                 owner.Show(); advanced.ShowFor(owner); Pump(40);
@@ -935,7 +941,7 @@ namespace DesktopHover
             }
             settings.Theme = "dark";
             using (var background = new Form { FormBorderStyle = FormBorderStyle.None, StartPosition = FormStartPosition.Manual,
-                Bounds = new Rectangle(60, 40, 1180, 900), ShowInTaskbar = false, TopMost = true })
+                Bounds = new Rectangle(AtDisplay(60, 40), new Size(1180, 900)), ShowInTaskbar = false, TopMost = true })
             using (var window = new SettingsWindow(settings, false, value => { settings = value; value.Save(path); }, null))
             {
                 background.Paint += delegate(object sender, PaintEventArgs e)
@@ -944,8 +950,8 @@ namespace DesktopHover
                     using (var blue = new SolidBrush(Color.FromArgb(35, 90, 190))) e.Graphics.FillRectangle(blue, 590, 0, 590, 900);
                     for (int x = 0; x < 1180; x += 40) e.Graphics.FillRectangle(Brushes.White, x, 0, 2, 900);
                 };
-                background.Show(); window.Owner = background; window.TopMost = true; window.ShowCentered(new Point(650, 460));
-                window.Location = new Point(100, 80); Pump(100);
+                background.Show(); window.Owner = background; window.TopMost = true; window.ShowCentered(AtDisplay(650, 460));
+                window.Location = AtDisplay(100, 80); Pump(100);
                 var button = Field<HoverButton>(window, "themeToggle");
                 var menu = Field<ContextMenuStrip>(window, "themeMenu");
                 button.PerformClick(); Pump(50);
@@ -999,12 +1005,12 @@ namespace DesktopHover
             settings.Theme = "glass";
             string imagePath = Path.Combine(output, "glass-image.png"); WriteImage(imagePath, Color.CornflowerBlue);
             using (var mediaBackground = new Form { FormBorderStyle = FormBorderStyle.None, StartPosition = FormStartPosition.Manual,
-                Bounds = Screen.PrimaryScreen.WorkingArea, BackColor = Color.Black, TopMost = true, ShowInTaskbar = false })
+                Bounds = TestDisplay.WorkingArea, BackColor = Color.Black, TopMost = true, ShowInTaskbar = false })
             using (var preview = new PreviewWindow(true))
             {
                 // Keep screenshot checks independent of other apps and video behind the preview.
                 mediaBackground.Show(); preview.Owner = mediaBackground; preview.TopMost = true;
-                preview.Configure(settings); preview.ShowFile(imagePath, new Point(300, 300), Rectangle.Empty);
+                preview.Configure(settings); preview.ShowFile(imagePath, AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => preview.HasImage, 5000); Pump(200);
                 Check(WindowBackdrop.IsRequested(preview) && preview.Opacity == 1, "pinned previews use glass without a layered video window");
                 CaptureScreen(preview, "preview-glass.png");
@@ -1015,7 +1021,7 @@ namespace DesktopHover
                 Check(!WindowBackdrop.IsActive(preview) && preview.HasImage, "switching away from glass preserves the loaded preview");
                 string videoPath = Path.Combine(output, "glass-video.avi"); WriteVideo(videoPath);
                 settings.Theme = "glass"; settings.VolumePercent = 0; preview.Configure(settings);
-                preview.ShowFile(videoPath, new Point(300, 300), Rectangle.Empty);
+                preview.ShowFile(videoPath, AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => preview.MediaState != "media_loading", 16000); Pump(300);
                 var media = Field<MediaPlayback>(preview, "media");
                 Check(media != null && media.IsOpen && media.HasVideo && preview.MediaState == "media_playing" && preview.Opacity == 1,
@@ -1043,16 +1049,16 @@ namespace DesktopHover
             var settings = new AppSettings { Theme = "glass", AnimationsEnabled = false };
             Brand.SetTheme("glass");
             using (var background = new Form { FormBorderStyle = FormBorderStyle.None, StartPosition = FormStartPosition.Manual,
-                Bounds = new Rectangle(60, 40, 1200, 900), BackColor = Color.Lime, TopMost = true, ShowInTaskbar = false })
+                Bounds = new Rectangle(AtDisplay(60, 40), new Size(1200, 900)), BackColor = Color.Lime, TopMost = true, ShowInTaskbar = false })
             {
                 background.Show(); background.Refresh();
                 // Wait for the desktop compositor to present the test background
                 // before placing the translucent windows on top of it.
-                Until(() => ScreenPixel(new Point(100, 80)).ToArgb() == Color.Lime.ToArgb(), 2500);
+                Until(() => ScreenPixel(AtDisplay(100, 80)).ToArgb() == Color.Lime.ToArgb(), 2500);
                 using (var window = new SettingsWindow(settings, false, delegate { }, null))
                 {
                     window.Owner = background; window.TopMost = true;
-                    window.ShowCentered(new Point(600, 450)); window.Bounds = new Rectangle(100, 80, 1000, 780);
+                    window.ShowCentered(AtDisplay(600, 450)); window.Bounds = new Rectangle(AtDisplay(100, 80), new Size(1000, 780));
                     Pump(200); CheckGlassCorners(window, "settings-glass-corners.png");
                     window.WindowState = FormWindowState.Maximized; Pump(400);
                     Check(window.Region == null, "maximized glass settings keep the full rectangular work area");
@@ -1071,8 +1077,8 @@ namespace DesktopHover
                     using (var preview = new PreviewWindow(pinned))
                     {
                         preview.Owner = background; preview.TopMost = true; preview.Configure(settings);
-                        preview.ShowFile(path, new Point(300, 250), Rectangle.Empty); Until(() => preview.HasImage, 5000);
-                        preview.Location = new Point(150, 120); Pump(180);
+                        preview.ShowFile(path, AtDisplay(300, 250), Rectangle.Empty); Until(() => preview.HasImage, 5000);
+                        preview.Location = AtDisplay(150, 120); Pump(180);
                         CheckGlassCorners(preview, pinned ? "pinned-glass-corners.png" : "hover-glass-corners.png");
                     }
             }
@@ -1114,7 +1120,7 @@ namespace DesktopHover
             }
             using (var settingsWindow = new SettingsWindow(restored, false, value => settings = value, null))
             {
-                settingsWindow.ShowCentered(new Point(300, 300));
+                settingsWindow.ShowCentered(AtDisplay(300, 300));
                 var autoplay = (HoverToggle)settingsWindow.SettingsViewport.Controls["autoplay-toggle"];
                 settingsWindow.SettingsViewport.ScrollControlIntoView(autoplay);
                 autoplay.PerformClick();
@@ -1129,7 +1135,7 @@ namespace DesktopHover
             {
                 window.Configure(new AppSettings { Language = "lv", Theme = "dark", AnimationsEnabled = false });
                 string image = Path.Combine(output, "image.png");
-                window.ShowFile(image, new Point(300, 300), Rectangle.Empty);
+                window.ShowFile(image, AtDisplay(300, 300), Rectangle.Empty);
                 Rectangle loadingBounds = window.Bounds;
                 Until(() => Field<Bitmap>(window, "preview") != null, 5000);
                 Check(window.IsInteractive && window.ShowInTaskbar, "pinned preview is an interactive taskbar window");
@@ -1150,14 +1156,14 @@ namespace DesktopHover
                     Math.Abs(afterZoom.Y + relativeY * afterZoom.Height - anchor.Y) < 2, "zoom keeps the image point beneath the cursor");
                 Bitmap loaded = Field<Bitmap>(window, "preview");
                 float savedZoom = Field<float>(window, "zoom");
-                window.ShowFile(image, new Point(50, 50), Rectangle.Empty);
+                window.ShowFile(image, AtDisplay(50, 50), Rectangle.Empty);
                 Check(ReferenceEquals(loaded, Field<Bitmap>(window, "preview")) && Field<float>(window, "zoom") == savedZoom,
                     "pinning the same file again preserves image and zoom");
                 window.Configure(new AppSettings { Language = "lv", Theme = "dark", AnimationsEnabled = false, MaxWidth = 920, MaxHeight = 690 });
                 Check(ReferenceEquals(loaded, Field<Bitmap>(window, "preview")) && Field<float>(window, "zoom") == savedZoom,
                     "hover size settings do not reload the pinned file");
                 int renderedWidth = afterZoom.Width;
-                window.ClientSize = new Size(760, 560); window.Location = new Point(120, 80); Pump(30);
+                window.ClientSize = new Size(760, 560); window.Location = AtDisplay(120, 80); Pump(30);
                 Check(Math.Abs(((Rectangle)Call(window, "ZoomedImageArea")).Width - renderedWidth) <= 1,
                     "resizing retains manual image scale");
                 Field<ToolStripButton>(window, "fitButton").PerformClick();
@@ -1179,7 +1185,7 @@ namespace DesktopHover
                         for (int y = 50; y < 900; y += 100) g.DrawRectangle(pen, 30, y, 290, 60);
                     bitmap.Save(portrait);
                 }
-                window.ShowFile(portrait, new Point(800, 600), Rectangle.Empty);
+                window.ShowFile(portrait, AtDisplay(800, 600), Rectangle.Empty);
                 Until(() => window.HasImage, 5000);
                 Check(window.Bounds == retainedBounds, "switching aspect ratios retains window size and position");
                 Call(window, "ChangeZoom", 2f);
@@ -1210,7 +1216,7 @@ namespace DesktopHover
                 Field<WindowCaptionButton>(window, "pinnedMaximize").PerformClick(); Pump(400);
                 Check(window.Bounds == retainedBounds && window.Region != null, "restore returns to the user chosen rounded window bounds: " + window.Bounds + " expected " + retainedBounds);
                 string pdf = Path.Combine(output, "two-pages.pdf"); WritePdf(pdf);
-                window.ShowFile(pdf, new Point(300, 300), Rectangle.Empty);
+                window.ShowFile(pdf, AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => !Field<bool>(window, "documentLoading"), 12000);
                 Check(Field<int>(window, "pageCount") == 2, "PDF reports page count");
                 Check(Field<Bitmap>(window, "preview").GetPixel(100, 100).R > 200, "PDF first page is red");
@@ -1227,7 +1233,7 @@ namespace DesktopHover
                 var lines = new StringBuilder();
                 for (int i = 1; i <= 200; i++) lines.AppendLine("Line " + i);
                 File.WriteAllText(text, lines.ToString());
-                window.ShowFile(text, new Point(800, 600), Rectangle.Empty);
+                window.ShowFile(text, AtDisplay(800, 600), Rectangle.Empty);
                 Until(() => Field<TextPreviewContent>(window, "textPreview") != null, 5000);
                 Check(window.Bounds == retainedBounds && !Field<ToolStripButton>(window, "zoomInButton").Available,
                     "text uses the same window bounds and hides image zoom controls");
@@ -1251,7 +1257,7 @@ namespace DesktopHover
                 using (var window = new PreviewWindow(true))
                 {
                     var settings = new AppSettings { Theme = "dark", AnimationsEnabled = false };
-                    window.Configure(settings); window.ShowFile(path, new Point(300, 300), Rectangle.Empty);
+                    window.Configure(settings); window.ShowFile(path, AtDisplay(300, 300), Rectangle.Empty);
                     Until(() => !Field<bool>(window, "documentLoading"), 5000);
                     Bitmap image = Field<Bitmap>(window, "preview");
                     Check(window.MediaState == (sheet ? "document_sheet" : "document_word"), "Office content renders instead of the saved white thumbnail");
@@ -1280,7 +1286,7 @@ namespace DesktopHover
                 using (var hover = new PreviewWindow())
                 {
                     hover.Configure(new AppSettings { Theme = "dark", AnimationsEnabled = false });
-                    hover.ShowFile(path, new Point(300, 300), Rectangle.Empty);
+                    hover.ShowFile(path, AtDisplay(300, 300), Rectangle.Empty);
                     Until(() => !Field<bool>(hover, "documentLoading"), 5000);
                     Bitmap image = Field<Bitmap>(hover, "preview");
                     Check(image.GetPixel(image.Width - 10, image.Height - 10).GetBrightness() < .15f, "hover Office preview also uses the dark palette");
@@ -1304,7 +1310,7 @@ namespace DesktopHover
             using (var window = new PreviewWindow(true))
             {
                 window.Configure(new AppSettings { AnimationsEnabled = false });
-                window.ShowFile(path, new Point(300, 300), Rectangle.Empty);
+                window.ShowFile(path, AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => window.HasImage && !window.IsImageLoading, 5000);
                 Check(Field<Bitmap>(window, "preview").Width <= 1600, "initial image stays bounded");
                 Call(window, "ChangeZoom", 8f);
@@ -1322,7 +1328,7 @@ namespace DesktopHover
                 Until(() => !Field<bool>(window, "refreshRequested") && window.HasImage && !window.IsImageLoading, 5000);
                 Check(Field<Bitmap>(window, "preview").GetPixel(20, 20).R > 240, "manual refresh bypasses cache even with unchanged timestamp and size");
                 WriteLargeImage(path, Color.CornflowerBlue); File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddSeconds(4));
-                window.ShowFile(path, new Point(300, 300), Rectangle.Empty);
+                window.ShowFile(path, AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => !Field<bool>(window, "repinRequested") && window.HasImage && !window.IsImageLoading, 5000);
                 Check(Field<Bitmap>(window, "preview").GetPixel(20, 20).B > 200, "repinning a changed file reloads its content");
                 File.Delete(path);
@@ -1336,7 +1342,7 @@ namespace DesktopHover
             using (var window = new PreviewWindow(true))
             {
                 window.Configure(new AppSettings { AnimationsEnabled = false });
-                window.ShowFile(pdf, new Point(300, 300), Rectangle.Empty);
+                window.ShowFile(pdf, AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => !Field<bool>(window, "documentLoading"), 12000);
                 Call(window, "ChangeZoom", 8f);
                 Until(() => Field<Bitmap>(window, "preview").Width == 4096, 12000);
@@ -1350,7 +1356,7 @@ namespace DesktopHover
             using (var window = new PreviewWindow(true))
             {
                 window.Configure(new AppSettings { AnimationsEnabled = false });
-                window.ShowFile(project, new Point(300, 300), Rectangle.Empty);
+                window.ShowFile(project, AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => !Field<bool>(window, "documentLoading"), 5000);
                 Check(window.HasImage, "Adobe image sidecar loads");
                 Call(window, "ChangeZoom", 8f);
@@ -1379,7 +1385,7 @@ namespace DesktopHover
             using (var window = new PreviewWindow(true))
             {
                 window.Configure(new AppSettings { AnimationsEnabled = false, Language = "lv" });
-                window.ShowFile(pdf, new Point(300, 300), Rectangle.Empty);
+                window.ShowFile(pdf, AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => !Field<bool>(window, "documentLoading"), 12000);
                 Call(window, "Navigate", 1);
                 Until(() => !Field<bool>(window, "documentLoading"), 12000);
@@ -1393,7 +1399,7 @@ namespace DesktopHover
                 File.WriteAllText(pdf, File.ReadAllText(pdf).Replace("/Kids [3 0 R 5 0 R] /Count 2", "/Kids [3 0 R      ] /Count 1"), Encoding.ASCII);
                 RefreshAndWait(window);
                 Check(Field<int>(window, "pageIndex") == 0 && window.HasImage, "refresh clamps a removed PDF page to an available page");
-                window.ShowFile(text, new Point(300, 300), Rectangle.Empty);
+                window.ShowFile(text, AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => Field<TextPreviewContent>(window, "textPreview") != null, 5000);
                 typeof(PreviewWindow).GetField("textOffset", Private).SetValue(window, 90);
                 RefreshAndWait(window);
@@ -1408,7 +1414,7 @@ namespace DesktopHover
                 typeof(PreviewWindow).GetField("stampTask", Private).SetValue(window, pending.Task);
                 typeof(PreviewWindow).GetField("stampRevision", Private).SetValue(window, Field<int>(window, "pathRevision"));
                 var elapsed = Stopwatch.StartNew();
-                window.ShowFile(pdf, new Point(300, 300), Rectangle.Empty);
+                window.ShowFile(pdf, AtDisplay(300, 300), Rectangle.Empty);
                 Check(elapsed.ElapsedMilliseconds < 1000, "a blocked metadata read does not block selecting another file");
                 pending.SetResult("missing|"); Call(window, "CheckFileChanges");
                 Until(() => !Field<bool>(window, "documentLoading"), 12000);
@@ -1421,7 +1427,7 @@ namespace DesktopHover
             using (var window = new PreviewWindow(true))
             {
                 window.Configure(new AppSettings { AnimationsEnabled = false, SlideIntervalSeconds = 10 });
-                window.ShowFile(Path.GetFullPath(path), new Point(300, 300), Rectangle.Empty);
+                window.ShowFile(Path.GetFullPath(path), AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => !Field<bool>(window, "documentLoading"), 65000);
                 Check(Field<byte[][]>(window, "documentSlides") != null && Field<byte[][]>(window, "documentSlides").Length > 1,
                     "PowerPoint fixture supplies multiple rendered slides");
@@ -1454,13 +1460,13 @@ namespace DesktopHover
         private static void GlassVideoColors()
         {
             string path = Path.Combine(output, "glass-colors.avi"); WriteVideo(path);
-            using (var background = new Form { FormBorderStyle = FormBorderStyle.None, Bounds = Screen.PrimaryScreen.WorkingArea,
+            using (var background = new Form { StartPosition = FormStartPosition.Manual, FormBorderStyle = FormBorderStyle.None, Bounds = TestDisplay.WorkingArea,
                 BackColor = Color.Black, TopMost = true, ShowInTaskbar = false })
             using (var window = new PreviewWindow(true))
             {
                 background.Show(); window.Owner = background; window.TopMost = true;
                 var settings = new AppSettings { AnimationsEnabled = false, VolumePercent = 0, LoopVideo = true, Theme = "dark" };
-                window.Configure(settings); window.ShowFile(path, new Point(300, 300), Rectangle.Empty);
+                window.Configure(settings); window.ShowFile(path, AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => window.MediaState == "media_playing", 15000);
                 Pump(180); Call(window, "TogglePlayback"); Pump(180);
                 Color solid = VideoPixel(window);
@@ -1506,7 +1512,7 @@ namespace DesktopHover
             string audio = Path.Combine(output, "pinned-glass.wav"); WriteSilentWav(audio);
             var settings = new AppSettings { Theme = "glass", AutoPlayMedia = true, LoopVideo = true, VolumePercent = 0, AnimationsEnabled = false };
             using (var background = new Form { FormBorderStyle = FormBorderStyle.None, StartPosition = FormStartPosition.Manual,
-                Bounds = Rectangle.Inflate(Screen.PrimaryScreen.WorkingArea, -24, -24), ShowInTaskbar = false, TopMost = true })
+                Bounds = Rectangle.Inflate(TestDisplay.WorkingArea, -24, -24), ShowInTaskbar = false, TopMost = true })
             using (var window = new PreviewWindow(true))
             {
                 background.Show(); window.Owner = background; window.TopMost = true;
@@ -1591,7 +1597,7 @@ namespace DesktopHover
             using (var window = new PreviewWindow(true))
             {
                 window.Configure(new AppSettings { AnimationsEnabled = false, Language = "lv" });
-                window.ShowFile(sheetPath, new Point(300, 300), Rectangle.Empty);
+                window.ShowFile(sheetPath, AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => !Field<bool>(window, "documentLoading"), 5000);
                 var picker = Field<WorksheetPicker>(window, "sheetPicker");
                 Check(picker.Visible && picker.Items.Count == 2, "worksheet picker includes visible sheets");
@@ -1639,7 +1645,7 @@ namespace DesktopHover
                     Check(cached != null && cached.Image != null && cached.SheetIndex == 1,
                         "worksheet scroll renders from parsed cache without reopening the locked source");
                 Snapshot(window, "worksheet-navigation.png");
-                window.ShowFile(wordPath, new Point(300, 300), Rectangle.Empty);
+                window.ShowFile(wordPath, AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => !Field<bool>(window, "documentLoading"), 5000);
                 Check(scroll.Visible && scroll.Maximum > 5000, "long Word document reports content beyond the first viewport");
                 scroll.Value = scroll.Maximum - scroll.LargeChange + 1; Pump(160);
@@ -1663,7 +1669,7 @@ namespace DesktopHover
             using (var window = new PreviewWindow(true))
             {
                 window.Configure(new AppSettings { AnimationsEnabled = false });
-                window.ShowFile(sheetPath, new Point(300, 300), Rectangle.Empty);
+                window.ShowFile(sheetPath, AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => !Field<bool>(window, "documentLoading"), 5000);
                 var picker = Field<WorksheetPicker>(window, "sheetPicker"); picker.SelectedIndex = 1; Pump(160);
                 Until(() => !Field<bool>(window, "documentLoading"), 5000);
@@ -1732,7 +1738,7 @@ namespace DesktopHover
         private static void OfficeEntry(ZipArchive zip, string name, string xml)
         { using (var writer = new StreamWriter(zip.CreateEntry(name).Open(), new UTF8Encoding(false))) writer.Write(xml); }
 
-        private static void WritePdf(string path)
+        private static void WritePdf(string path, bool withText=false)
         {
             string[] objects = {
                 "<< /Type /Catalog /Pages 2 0 R >>",
@@ -1742,6 +1748,12 @@ namespace DesktopHover
                 "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 300] /Resources << >> /Contents 6 0 R >>",
                 "<< /Length 27 >>\nstream\n0 0 1 rg 0 0 400 300 re f\n\nendstream"
             };
+            if (withText)
+            {
+                objects[2] = objects[2].Replace("/Resources << >>","/Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >>");
+                string content = "BT /F1 24 Tf 30 180 Td (Desktop Hover) Tj ET\n";
+                objects[3] = "<< /Length " + content.Length + " >>\nstream\n" + content + "endstream";
+            }
             var text = new StringBuilder("%PDF-1.4\n"); var offsets = new int[objects.Length];
             for (int i = 0; i < objects.Length; i++) { offsets[i] = text.Length; text.Append((i + 1) + " 0 obj\n" + objects[i] + "\nendobj\n"); }
             int xref = text.Length;
@@ -1767,7 +1779,7 @@ namespace DesktopHover
             using (var window = new PreviewWindow(true))
             {
                 window.Configure(new AppSettings { AutoPlayMedia = false, VolumePercent = 0, AnimationsEnabled = false });
-                window.ShowFile(wav, new Point(300, 300), Rectangle.Empty);
+                window.ShowFile(wav, AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => window.MediaState != "media_loading", 16000);
                 Check(window.MediaState == "media_paused", "autoplay off opens media paused");
                 Pump(250); Check(window.PlaybackPosition.TotalMilliseconds < 100, "paused media does not advance");
@@ -1808,7 +1820,7 @@ namespace DesktopHover
             using (var window = new PreviewWindow(true))
             {
                 var settings = new AppSettings { AutoPlayMedia = true, LoopVideo = true, VolumePercent = 0, AnimationsEnabled = false };
-                window.Configure(settings); window.ShowFile(path, new Point(300, 300), Rectangle.Empty);
+                window.Configure(settings); window.ShowFile(path, AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => window.MediaState != "media_loading", 16000);
                 MediaPlayback session = Field<MediaPlayback>(window, "media");
                 Check(session != null && session.HasVideo && session.Duration > TimeSpan.Zero, "short clip opens as actual video");
@@ -1845,7 +1857,7 @@ namespace DesktopHover
                 window.ClearPreview(); Pump(800);
                 Check(!window.Visible && window.CurrentPath == null, "closing a looping preview cannot reopen it");
                 settings.AutoPlayMedia = false; window.Configure(settings);
-                window.ShowFile(path, new Point(300, 300), Rectangle.Empty);
+                window.ShowFile(path, AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => window.MediaState != "media_loading", 16000); Pump(750);
                 Check(window.MediaState == "media_paused" && window.PlaybackPosition.TotalMilliseconds < 100,
                     "loop does not bypass autoplay being off");
@@ -1853,7 +1865,7 @@ namespace DesktopHover
             using (var hover = new PreviewWindow())
             {
                 hover.Configure(new AppSettings { LoopVideo = true, VolumePercent = 0, AnimationsEnabled = false });
-                hover.ShowFile(path, new Point(300, 300), Rectangle.Empty);
+                hover.ShowFile(path, AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => hover.MediaState != "media_loading", 16000);
                 var session = Field<MediaPlayback>(hover, "media");
                 int ended = 0; session.Ended += delegate { ended++; };

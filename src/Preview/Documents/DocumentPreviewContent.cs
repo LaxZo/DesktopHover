@@ -1,10 +1,16 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.IO;
 using System.Threading;
 
 namespace DesktopHover
 {
+    internal sealed class SheetGrid
+    {
+        internal int Rows, Columns;
+        internal Func<int, int, string> Cell;
+    }
+
     internal sealed class OfficeViewOptions
     {
         internal int SheetIndex, ScrollX, ScrollY;
@@ -22,6 +28,7 @@ namespace DesktopHover
         internal int PageCount;
         internal string DetailKey;
         internal string[] SheetNames;
+        internal SheetGrid Grid;
         internal long FileBytes;
         internal int SheetIndex, ContentHeight, ContentWidth;
 

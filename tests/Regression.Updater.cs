@@ -40,7 +40,7 @@ namespace DesktopHover
                     OutputAssembly = fixture, CompilerOptions = "/platform:x64 /target:winexe" },
                     "using System.Reflection; [assembly: AssemblyTitle(\"Desktop Hover\")] " +
                     "[assembly: AssemblyProduct(\"Desktop Hover\")] [assembly: AssemblyVersion(\"" + next + ".0.0\")] " +
-                    "[assembly: AssemblyInformationalVersion(\"" + next + "\")] class Fixture { static void Main() {} }");
+                    "[assembly: AssemblyInformationalVersion(\"" + next + "\")] class Fixture { static int Main() { return 17; } }");
                 if (result.Errors.HasErrors) throw new Exception(result.Errors[0].ErrorText);
             }
             byte[] valid = File.ReadAllBytes(fixture);
@@ -48,7 +48,7 @@ namespace DesktopHover
             int reads = 0, installs = 0, failed = 0;
             string response = ReleaseJson("v" + AppInfo.Version, valid);
             AppUpdate installed = null;
-            var at = new Point(300, 300);
+            var at = AtDisplay(300, 300);
             using (var resume = new ManualResetEvent(false))
             using (var owner = new SettingsWindow(new AppSettings { Language = "en", AnimationsEnabled = false }, false, null, null))
             {
@@ -114,6 +114,12 @@ namespace DesktopHover
                     catch (IOException) { restored = FileVersionInfo.GetVersionInfo(target).ProductVersion == AppInfo.Version; }
                 }
                 Check(restored, "a launch failure restores the original executable");
+                var crash = AppUpdate.Download(metadata,tag,delegate { },delegate { return valid; });
+                crash.Install(target);
+                restored = false;
+                try { crash.Restart(AppUpdate.Launch); }
+                catch (IOException) { restored = FileVersionInfo.GetVersionInfo(target).ProductVersion == AppInfo.Version; }
+                Check(restored,"early nonzero process exit rolls back the updated EXE");
                 panel.Close(); owner.Close();
             }
 

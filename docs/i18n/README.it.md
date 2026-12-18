@@ -33,7 +33,7 @@ Passa il puntatore su un archivio **.7z**, **.rar** o **.zip** per vedere cartel
 
 ![Percorso · Dimensione · Fjord.7z](../assets/archives/it.png)
 
-La tabella mostra le prime 300 voci su un massimo di 4.096. Per 7z e RAR l’app usa il lettore di Windows oppure 7-Zip, se installato. Gli elenchi di file cifrati potrebbero non essere disponibili.
+La tabella mostra fino a 4.096 voci. Per 7z e RAR l’app usa il lettore di Windows oppure 7-Zip, se installato. Gli elenchi di file cifrati potrebbero non essere disponibili.
 
 ## Angoli arrotondati
 

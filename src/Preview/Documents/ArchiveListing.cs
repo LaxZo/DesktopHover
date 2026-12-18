@@ -14,7 +14,7 @@ namespace DesktopHover
         internal static bool Supports(string path)
         {
             string ext = Path.GetExtension(path ?? "").ToLowerInvariant();
-            return ext == ".zip" || ext == ".7z" || ext == ".rar" || ext == ".edoc" || ext == ".asice";
+            return ext == ".cbz" || ext == ".cbr" || ext == ".epub" || ext == ".zip" || ext == ".7z" || ext == ".rar" || ext == ".edoc" || ext == ".asice";
         }
 
         internal static TextPreviewContent Load(FileInfo file, CancellationToken cancellation)
@@ -29,14 +29,13 @@ namespace DesktopHover
                 cancellation.ThrowIfCancellationRequested();
                 if (++entries > DocumentArchiveGuard.MaximumEntries) throw new EntryLimitException();
                 if (!folder) files++;
-                if (rows.Count >= 300) return;
                 string name = path.Replace('\\', '/');
                 if (folder && !name.EndsWith("/", StringComparison.Ordinal)) name += "/";
                 if (name.Length > 500) { shortened = true; name = name.Substring(0, 499) + "…"; }
                 string display = TextPreviewContent.NormalizeLine(name, 0, name.Length);
                 rows.Add(new[] { display, folder || size < 0 ? "—" : size.ToString(CultureInfo.InvariantCulture) + " B" });
             };
-            if (extension == ".7z" || extension == ".rar")
+            if (extension == ".7z" || extension == ".rar" || extension == ".cbr")
                 DocumentPreviewWorker.ListArchive(file, cancellation, add);
             else using (var stream = new FileStream(file.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
             {

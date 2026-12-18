@@ -33,7 +33,7 @@ Najedź na archiwum **.7z**, **.rar** lub **.zip**, aby zobaczyć foldery, ście
 
 ![Ścieżka · Rozmiar · Fjord.7z](../assets/archives/pl.png)
 
-Tabela pokazuje pierwszych 300 wpisów. Archiwum może zawierać do 4096 wpisów. Do odczytu 7z i RAR służy systemowy moduł Windows lub zainstalowany program 7-Zip. Zaszyfrowana lista plików może być niedostępna.
+Tabela pozwala przeglądać i przeszukiwać do 4096 wpisów. Do odczytu 7z i RAR służy systemowy moduł Windows lub zainstalowany program 7-Zip. Zaszyfrowana lista plików może być niedostępna.
 
 ## Zaokrąglone rogi
 

@@ -11,7 +11,7 @@ namespace DesktopHover
             var settings = new AppSettings { Language = "system", AnimationsEnabled = false };
             using (var window = new SettingsWindow(settings, false, null, null))
             {
-                window.Show();
+                window.StartPosition = FormStartPosition.Manual; window.Location = AtDisplay(300,100); window.Show();
                 foreach (float dpi in new[] { 1f, 1.5f })
                 {
                     window.FitToArea(Screen.FromControl(window).WorkingArea, dpi);

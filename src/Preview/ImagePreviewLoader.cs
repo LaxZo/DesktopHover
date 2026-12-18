@@ -13,7 +13,7 @@ namespace DesktopHover
         internal int Width, Height;
         internal int FrameCount = 1;
         internal long Bytes;
-        internal string ErrorKey;
+        internal string ErrorKey, Description;
         public void Dispose()
         {
             if (Animation != null) Animation.Dispose();
@@ -89,7 +89,13 @@ namespace DesktopHover
                 }
                 else
                 {
-                    if (SvgPreview.Supports(path))
+                    if (info.Extension.Equals(".blend", StringComparison.OrdinalIgnoreCase))
+                    {
+                        result.Image = BlenderThumbnail.Read(path);
+                        result.Width = result.Image.Width; result.Height = result.Image.Height;
+                        result.Bytes = info.Length;
+                    }
+                    else if (SvgPreview.Supports(path))
                     {
                         result.Image = SvgPreview.Load(path, size, cancellation, out result.Width, out result.Height);
                         result.Bytes = info.Length;

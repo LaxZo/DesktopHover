@@ -33,7 +33,7 @@ Vie osoitin **.7z**-, **.rar**- tai **.zip**-arkiston päälle. Näet kansiot, t
 
 ![Polku · Koko · Fjord.7z](../assets/archives/fi.png)
 
-Taulukossa näkyvät ensimmäiset 300 kohdetta. Arkistossa voi olla enintään 4 096 kohdetta. Sovellus lukee 7z- ja RAR-arkistot Windowsin omalla lukijalla tai asennetulla 7-Zipillä. Salattua tiedostoluetteloa ei ehkä voi näyttää.
+Taulukosta voi hakea enintään 4 096 arkistokohdetta. Sovellus lukee 7z- ja RAR-arkistot Windowsin omalla lukijalla tai asennetulla 7-Zipillä. Salattua tiedostoluetteloa ei ehkä voi näyttää.
 
 ## Pyöristetyt kulmat
 

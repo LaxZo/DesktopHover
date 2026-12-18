@@ -33,7 +33,7 @@ Coloca el puntero sobre un archivo **.7z**, **.rar** o **.zip** para ver las car
 
 ![Ruta · Tamaño · Fjord.7z](../assets/archives/es.png)
 
-La tabla muestra las primeras 300 entradas de un máximo de 4096. Para 7z y RAR se usa el lector de Windows o una instalación de 7-Zip. Es posible que las listas cifradas no se puedan leer.
+La tabla muestra hasta 4096 entradas. Para 7z y RAR se usa el lector de Windows o una instalación de 7-Zip. Es posible que las listas cifradas no se puedan leer.
 
 ## Esquinas redondeadas
 

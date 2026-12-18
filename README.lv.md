@@ -48,7 +48,7 @@ Nepieciešama **64 bitu Windows** sistēma, .NET Framework 4.x ar Windows Forms 
 
 Ja vēlies lietotni izmantot bez instalēšanas, glabā `DesktopHover.exe`, [LICENSE](LICENSE) un [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) vienā mapē. Visi trīs faili ir [repozitorija ZIP arhīvā](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip). Priekšskatījumi darbojas Windows darbvirsmā un failu pārlūkā File Explorer.
 
-**Desktop Hover v2.1** pievieno pogu **Atjaunināt**. Ja izmanto v2.0.1 vai vecāku versiju, aizver Desktop Hover teknes izvēlnē, aizstāj EXE ar v2.1 failu un palaid lietotni. Turpmāk atjauninājumus varēsi instalēt iestatījumos.
+**Desktop Hover v2.2** piedāvā mapju priekšskatījumus, attēlu salīdzināšanu un darbvietas profilus. Sākot ar v2.1, iestatījumos vari izvēlēties **Atjaunināt**, kad poga ir pieejama. Vecākām versijām aizver lietotni teknes izvēlnē, aizstāj EXE un palaid lietotni vēlreiz.
 
 Lejupielādes poga ved uz jaunāko publicēto laidienu. Vecākā [v1.6 laidiena](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) izpildfaila rekvizītos norādīta versija **1.5.2**.
 
@@ -67,6 +67,40 @@ Atjauninot skripts pieprasa parastu aizvēršanos un sagaida iestatījumu saglab
 </details>
 
 ## Ekrānattēli
+
+### Salīdzini divus attēlus
+
+Piespraud attēlu ar **Ctrl+Alt+P**, atver **… → Salīdzināt ar…** un izvēlies otru attēlu. Velc sadalījuma līniju, lai atsegtu vienu vai otru attēlu. Ritinot mainās abu attēlu mērogs, bet, velkot attēlu, abi pārvietojas kopā. Ar dubultklikšķi atjauno sākuma skatu.
+
+<p align="center"><img src="docs/assets/showcase/compare.gif" width="720" alt="Pārbīdāma līnija atsedz divus kalnu ainavas krāsu variantus"></p>
+
+### Iekārto darbvietu
+
+| Uzvedot peli | Piespraustā logā |
+| --- | --- |
+| ![Mapes saturs ar četriem sīktēliem](docs/assets/showcase/workspace-folder.png) | ![Formāta slēdzis un individuālie MP4 iestatījumi](docs/assets/showcase/workspace-formats.png) |
+| Apskati failu skaitu un līdz četriem lokālo attēlu sīktēliem. | Izvēlnē **…** apskati faila informāciju, aprēķini mapes izmēru vai maini atskaņošanas ātrumu. |
+
+Personalizācijas logā atver **Darbvieta**. Tur vari izvēlēties loga novietojumu, mapju noteikumus un profilus. Ieslēdz **Quick Look**, lai ar atstarpes taustiņu atvērtu atlasītā faila priekšskatījumu darbvirsmā vai File Explorer. Sesijas atjaunošana pēc izvēles saglabā lokālos failu ceļus un logu novietojumu iestatījumu mapē. Multivides atskaņošana pēc atjaunošanas ir apturēta.
+
+<details>
+<summary>Jaunie īsceļi un formāti</summary>
+
+| Faila veids | Ko izmēģināt piespraustā logā |
+| --- | --- |
+| PDF | Ar **Ctrl+F** atver lapu sīktēlus, meklē un kopē Windows PDF filtra nolasīto tekstu. Skenētam dokumentam bez teksta slāņa meklēšana nav pieejama. |
+| Excel, CSV un TSV | Izvēlies **Atlasīt šūnas**, maini kolonnu platumu, fiksē pirmo rindu un kopē apgabalu ar **Ctrl+C**. |
+| Arhīvi | Izvēlies **Pārlūkot arhīvu**, atlasi mapi, filtrē pēc ceļa vai kārto pēc izmēra. |
+| Video un audio | Ar **J** vai **L** pārtin par piecām sekundēm. Ar **Shift** pārtin par desmit. **F11** ieslēdz pilnekrāna video. Uzved peli uz laika joslas, lai apskatītu kadru, ja to ļauj kodeks. Viļņu forma ir pieejama 8 un 16 bitu PCM WAV failiem. |
+| Kods un žurnāli | Izmanto **Ctrl+G**, lai pārietu uz rindu. Izvēlnē **…** atver JSON un XML koku vai seko žurnāla beigām. |
+| EPUB, CBZ un CBR | EPUB nodaļām un CBZ attēliem izmanto **… → Pārlūkot saturu**. CBR rāda arhīva saturu sarakstā. |
+| RAW un multivide | CR2, CR3, NEF, ARW, OGG, OPUS un M4B pieejamība ir atkarīga no Windows kodekiem. BLEND failā jābūt saderīgam iegultam sīktēlam. |
+
+![Mapju, Quick Look, sesijas atjaunošanas un lietotņu izņēmumu iestatījumi](docs/assets/showcase/workspace-general.png)
+
+Visas 44 izmaiņas apkopotas [v2.2 pārbaudes sarakstā](docs/v2.2-checklist.md). Pilno testu komplektu uz izvēlētā monitora palaiž ar `./scripts/test.ps1 -DisplayName 'LG ULTRAWIDE'`. Laidiena failus lokāli sagatavo ar `./scripts/release.ps1 -FullSuite -DisplayName 'LG ULTRAWIDE'`. Skripts sagatavo ZIP, EXE, kontrolsummas un aprakstu angļu valodā. Publicēšana paliek manuāla.
+
+</details>
 
 ### Salīdzini failus blakus
 
@@ -101,7 +135,7 @@ Uzved kursoru uz `.7z`, `.rar` vai `.zip` faila, lai bez atarhivēšanas redzēt
 
 ![Arhīvā Fjord.7z ir četri faili. Trešajā rindā redzams Photos/Fjord.png un tā izmērs baitos.](docs/assets/archives/lv.png)
 
-Tabulā redzami pirmie 300 ieraksti. Arhīvā var būt līdz 4096 ierakstiem. 7z un RAR failiem lietotne izmanto Windows arhīvu lasītāju. Ja tas nav pieejams, lietotne meklē 7-Zip mapē `%ProgramFiles%\7-Zip`. Šifrēti failu saraksti, vairākās daļās sadalīti arhīvi un faili virs 512 MiB var nebūt pieejami.
+Tabulā var apskatīt un meklēt līdz 4096 arhīva ierakstiem. 7z un RAR failiem lietotne izmanto Windows arhīvu lasītāju. Ja tas nav pieejams, lietotne meklē 7-Zip mapē `%ProgramFiles%\7-Zip`. Šifrēti failu saraksti, vairākās daļās sadalīti arhīvi un faili virs 512 MiB var nebūt pieejami.
 
 ### Izvēlies noapaļotus vai taisnus stūrus
 
@@ -321,9 +355,9 @@ Iestatījumu loga apakšā atver **Priekšskatījuma noteikumi**. Nospied **F4**
 
 Iestatījumi glabājas `%LOCALAPPDATA%\DesktopHover\settings.ini`. Automātiskās palaišanas izvēle glabājas atsevišķi pašreizējā lietotāja Windows reģistra `Run` atslēgā.
 
-### Viens iestatījumu logs. Trīs tēmas.
+### Tēmas un sistēmas izskats
 
-Ar tēmas pogu blakus valodas izvēlei vai teknes izvēlnē izvēlies Tumšo, Gaišo vai Caurspīdīgo tēmu. Caurspīdīgā tēma izmanto Windows Acrylic izpludinājumu ar tumšu tonējumu; teksts, vadības elementi un priekšskatījuma attēli saglabājas necaurspīdīgi. Ja efekts nav atbalstīts, izmanto vienkrāsainu fonu. Iestatījumi atveras maināma izmēra lietotnes logā ar 1000 × 780 satura laukumu pie 100% mēroga, nepārsniedzot ekrāna robežas. Virsrakstjoslā logu var maksimizēt vai samazināt. Platā logā iestatījumi ir divās kolonnās, šaurā — vienā ritināmā kolonnā. Atkārtoti atverot esošo logu, saglabājas tā izmērs un maksimizētais stāvoklis. Slēdži stājas spēkā uzreiz, bet slīdņu izmaiņas saglabājas pēc 300 ms pauzes vai aizverot iestatījumus.
+Ar tēmas pogu blakus valodas izvēlei vai teknes izvēlnē izvēlies tumšo, gaišo vai caurspīdīgo tēmu, Windows sistēmas tēmu, Mica vai Acrylic. Caurspīdīgā tēma izmanto Windows Acrylic izpludinājumu ar tumšu tonējumu; teksts, vadības elementi un priekšskatījuma attēli saglabājas necaurspīdīgi. Ja efekts nav atbalstīts, izmanto vienkrāsainu fonu. Iestatījumi atveras maināma izmēra lietotnes logā ar 1000 × 780 satura laukumu pie 100% mēroga, nepārsniedzot ekrāna robežas. Virsrakstjoslā logu var maksimizēt vai samazināt. Platā logā iestatījumi ir divās kolonnās, šaurā — vienā ritināmā kolonnā. Atkārtoti atverot esošo logu, saglabājas tā izmērs un maksimizētais stāvoklis. Slēdži stājas spēkā uzreiz, bet slīdņu izmaiņas saglabājas pēc 300 ms pauzes vai aizverot iestatījumus.
 
 Iestatījumu logs atveras ar īsu uzpeldēšanu, pogas un slēdži reaģē plūstoši, bet kompaktā teknes izvēlne uzpeld no ikonai tuvākā stūra. Valodu izvēlnes pakāpeniski parādās, un arī priekšskatījumiem ir īsa parādīšanās kustība. Izslēdz **Animācijas** iestatījumos vai teknes izvēlnē, lai šos efektus noņemtu uzreiz; izvēle saglabājas. GIF, video un automātiskā slaidu maiņa turpina darboties kā iepriekš.
 
@@ -354,7 +388,7 @@ Dažiem formātiem vajadzīgs Windows kodeks, saglabāts sīktēls vai atseviš�
 | **Teksts un dati** | TXT, LOG, JSON, YAML, INI, TOML un citi konfigurācijas faili. |
 | **Markdown** | Virsraksti, saraksti, rindkopas ar teksta aplaušanu un atsevišķi koda bloki izvēlētajā tēmā. |
 | **SVG** | Vektoru figūras, līknes, grupas un krāsu pārejas ar caurspīdīgu fonu. |
-| **7Z, RAR, ZIP, EDOC un ASiC-E** | Failu ceļi, mapes un nesaspiestie izmēri. Atbalstīti RAR4 un RAR5 arhīvi. Parakstītajos konteineros redzami ievietotie dokumenti. Apakšējā joslā ir kopējais failu skaits, tabulā – pirmie 300 ieraksti. Atsevišķus formātus vari izslēgt sadaļā **Papildu iestatījumi → Dokumenti un dizaina projekti**. |
+| **7Z, RAR, ZIP, EDOC un ASiC-E** | Failu ceļi, mapes un nesaspiestie izmēri. Atbalstīti RAR4 un RAR5 arhīvi. Parakstītajos konteineros redzami ievietotie dokumenti. Apakšējā joslā redzams failu skaits, bet tabulā var apskatīt līdz 4096 ierakstiem. Atsevišķus formātus vari izslēgt sadaļā **Papildu iestatījumi → Dokumenti un dizaina projekti**. |
 | **TTF un OTF** | Fonta saimes nosaukums un dažādu izmēru burtu paraugi, tostarp latviešu burti. |
 | **CSV un TSV** | Tabula ar numurētām rindām un kolonnu burtiem. Piespraustajā logā pārej uz citām kolonnām ar **← / →** vai **Shift un peles ritenīti**. Uzved peli uz šūnas, lai izlasītu tekstu, kas tajā neietilpst. CSV failiem izvēlnē **Atdalītājs** var izvēlēties automātisku noteikšanu, komatu, semikolu vai tabulāciju. Automātiskā noteikšana atpazīst ar semikoliem atdalītus skaitļus, kuros decimāldaļai lietots komats. Manuālā izvēle saglabājas pēc **F5**. Piespraužot citu failu, atkal darbojas automātiskā noteikšana. |
 | **Pirmkods** | C/C++, C#, JavaScript/TypeScript, Python, Java, Go, Rust, Kotlin, Lua, Dart, Swift, PHP, Ruby, SQL, HTML/XML/CSS un saistītie formāti. |

@@ -722,7 +722,14 @@ namespace DesktopHover
                 }
                 var names = new string[visibleSheets.Count];
                 for (int i = 0; i < names.Length; i++) names[i] = Attr(visibleSheets[i], "name");
-                return new DocumentPreviewResult(image, "document_sheet") { SheetNames = names, SheetIndex = selectedIndex,
+                var grid = new SheetGrid { Rows = rowCount, Columns = sheetContent.VisibleColumns.Length,
+                    Cell = delegate(int row, int col)
+                    {
+                        string text;
+                        displayedValues.TryGetValue((sheetContent.VisibleRows[row] - 1) * 16384 + sheetContent.VisibleColumns[col], out text);
+                        return text;
+                    } };
+                return new DocumentPreviewResult(image, "document_sheet") { Grid = grid, SheetNames = names, SheetIndex = selectedIndex,
                     ContentHeight = contentHeight, ContentWidth = contentWidth, DetailKey = contentTruncated ? "office_truncated" : null };
             }
             catch { image.Dispose(); throw; }

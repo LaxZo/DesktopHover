@@ -108,6 +108,17 @@ namespace DesktopHover
         private readonly UiTween progress;
         private Point destination;
         private int offset;
+        private bool horizontal;
+        internal static int OpenMs = 160, CloseMs = 130, SwitchMs = 130, OpenStyle, CloseStyle, SwitchStyle;
+
+        internal void SwitchAt(Point location)
+        {
+            if (!UiMotion.Enabled || SwitchMs == 0 || SwitchStyle == 2 || window.WindowState != FormWindowState.Normal) return;
+            destination = location;
+            horizontal = SwitchStyle == 1;
+            offset = 10;
+            progress.Snap(0); progress.AnimateTo(1, SwitchMs);
+        }
         private bool closing, allowClose, restorePosition, disposed;
 
         internal WindowMotion(Form window, bool fade, bool animateClose)
@@ -127,7 +138,8 @@ namespace DesktopHover
             bool alreadyVisible = window.Visible && !closing;
             closing = false;
             allowClose = false;
-            if (alreadyVisible || !UiMotion.Enabled)
+            horizontal = OpenStyle == 1;
+            if (alreadyVisible || !UiMotion.Enabled || OpenStyle == 2 || OpenMs == 0)
             {
                 progress.Snap(1);
                 if (!window.Visible) window.Show();
@@ -138,7 +150,7 @@ namespace DesktopHover
             if (offset == 0) offset = -Math.Min(14, Math.Max(0, location.Y - area.Top));
             progress.Snap(0);
             if (!window.Visible) window.Show();
-            progress.AnimateTo(1, fade ? 220 : 160);
+            progress.AnimateTo(1, OpenMs);
         }
 
         internal void Finish()
@@ -150,7 +162,8 @@ namespace DesktopHover
         {
             if (disposed || window.IsDisposed) return;
             if (window.WindowState == FormWindowState.Normal)
-                window.Location = new Point(destination.X, destination.Y + (int)Math.Round(offset * (1 - value)));
+                window.Location = new Point(destination.X + (horizontal ? (int)Math.Round(offset * (1 - value)) : 0),
+                    destination.Y + (horizontal ? 0 : (int)Math.Round(offset * (1 - value))));
             // WPF video children must never be hosted in a layered/transparent window.
             if (fade) window.Opacity = WindowBackdrop.IsRequested(window) ? 1 : Math.Max(0.01, value);
             if (closing && value == 0)
@@ -167,14 +180,15 @@ namespace DesktopHover
 
         private void Closing(object sender, FormClosingEventArgs e)
         {
-            if (!animateClose || allowClose || !UiMotion.Enabled || !window.Visible ||
+            if (!animateClose || CloseStyle == 2 || CloseMs == 0 || allowClose || !UiMotion.Enabled || !window.Visible ||
                 window.WindowState != FormWindowState.Normal || e.CloseReason != CloseReason.UserClosing) return;
             e.Cancel = true;
             if (closing) return;
             closing = true;
             destination = window.Location;
             offset = 8;
-            progress.AnimateTo(0, 130);
+            horizontal = CloseStyle == 1;
+            progress.AnimateTo(0, CloseMs);
         }
 
         private void Resized(object sender, EventArgs e)

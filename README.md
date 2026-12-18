@@ -48,7 +48,7 @@ Requires **64-bit Windows**, .NET Framework 4.x with Windows Forms and WPF, and 
 
 For a portable copy, keep `DesktopHover.exe`, [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) together. The [repository ZIP](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip) includes all three. Desktop Hover supports the Windows desktop and File Explorer only.
 
-**Desktop Hover v2.1** adds an **Update** button. If you're on v2.0.1 or earlier, quit Desktop Hover from the tray, replace the EXE with the v2.1 build and launch it once. Future updates can run from Settings.
+**Desktop Hover v2.2** adds [folder previews, image comparison and workspace profiles](docs/releases/v2.2.md). On v2.1 or newer, choose **Update** in Settings when it appears. On older builds, quit from the tray, replace the EXE and start it again.
 
 The download button points to the latest published release. The older [v1.6 download](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) displays **1.5.2** in its file properties.
 
@@ -67,6 +67,40 @@ Updates request a normal exit and wait for settings saves and preview/Explorer h
 </details>
 
 ## Screenshots
+
+### Compare two images
+
+Pin an image with **Ctrl+Alt+P**, open **… → Compare with…** and choose a second image. Drag the divider to reveal either side. Scroll to zoom, drag the picture to pan both views or double-click to reset.
+
+<p align="center"><img src="docs/assets/showcase/compare.gif" width="720" alt="Moving the comparison divider between two color treatments of the same mountain scene"></p>
+
+### Set up your workspace
+
+| On hover | In a pinned window |
+| --- | --- |
+| ![A folder with four local image thumbnails](docs/assets/showcase/workspace-folder.png) | ![Individual preview switch and custom MP4 settings](docs/assets/showcase/workspace-formats.png) |
+| See file counts and up to four local image thumbnails. | Use **…** for details, folder size, document tools or video speed. |
+
+Open **Personalize → Workspace** to choose a preview position, set folder rules or save a profile. Enable **Quick Look** to press **Space** on a selected item in Explorer or on the desktop. To restore windows on startup, enable session restore. This stores local paths and window bounds in the settings folder. Restored media starts paused.
+
+<details>
+<summary>Explore the new shortcuts and format support</summary>
+
+| File | Try this in a pinned window |
+| --- | --- |
+| PDF | Press **Ctrl+F** to browse page thumbnails and search or copy the text returned by the Windows PDF filter. Scans without a text layer have no searchable text. |
+| Excel, CSV and TSV | Choose **Select cells** to resize columns, freeze the first row and copy a range with **Ctrl+C**. |
+| Archives | Choose **Browse archive** to filter by path, select folders or sort by size. |
+| Video and audio | Press **J** or **L** to seek five seconds. Hold **Shift** to seek ten. Press **F11** for full-screen video. Hover over the seek bar for a frame when supported. Waveforms support 8-bit and 16-bit PCM WAV. |
+| Code and logs | Press **Ctrl+G** for a line number. Use **…** for JSON and XML trees or to follow the end of a log. |
+| EPUB, CBZ and CBR | Browse EPUB chapters and CBZ images through **… → Browse contents**. CBR supports directory listing. |
+| RAW and media | CR2, CR3, NEF, ARW, OGG, OPUS and M4B depend on available Windows codecs. BLEND requires a compatible embedded thumbnail. |
+
+![Workspace options for folder previews, Quick Look, session restore and app exclusions](docs/assets/showcase/workspace-general.png)
+
+See the [v2.2 verification checklist](docs/v2.2-checklist.md) for all 44 changes. Run the full regression suite on a named display with `./scripts/test.ps1 -DisplayName 'LG ULTRAWIDE'`. Build local release files with `./scripts/release.ps1 -FullSuite -DisplayName 'LG ULTRAWIDE'`. The package includes a ZIP, an EXE, English notes and checksums. No release is published automatically.
+
+</details>
 
 ### Compare files side by side
 
@@ -101,7 +135,7 @@ Hover over a `.7z`, `.rar` or `.zip` file to see paths and uncompressed sizes wi
 
 ![Fjord.7z contains four files. The third row shows Photos/Fjord.png and its size in bytes.](docs/assets/archives/en.png)
 
-The table shows up to 300 entries from archives with at most 4,096 entries. For 7z and RAR, Desktop Hover uses the Windows archive reader. If that reader is missing, it looks for 7-Zip in `%ProgramFiles%\7-Zip`. Encrypted file lists, split archives and files above 512 MiB may be unavailable.
+The table lists and searches up to 4,096 entries. For 7z and RAR, Desktop Hover uses the Windows archive reader. If that reader is missing, it looks for 7-Zip in `%ProgramFiles%\7-Zip`. Encrypted file lists, split archives and files above 512 MiB may be unavailable.
 
 ### Choose rounded or square corners
 
@@ -321,9 +355,9 @@ Open **Preview rules** at the bottom of Settings. Press **F4** to open a focused
 
 Preferences are stored in `%LOCALAPPDATA%\DesktopHover\settings.ini`. Startup is stored separately in the current user's Windows Run registry key.
 
-### One settings window. Three themes.
+### Themes and system appearance
 
-Choose Dark, Light or Translucent from the theme button beside the language selector, or from the tray menu. The translucent theme uses native Windows Acrylic blur with a dark tint; text, controls and preview images remain opaque. Unsupported systems use a solid background. Settings open in a resizable application window with a 1000 × 780 content area at 100% scaling, bounded by your screen. Use the title bar to maximize or minimize it. Wide windows show two columns; narrow windows switch to a scrolling single column. Reopening an existing window preserves its size and maximized state. Switches apply immediately; slider changes are saved after a 300 ms pause or when you close Settings.
+Choose Dark, Light, Translucent, System, Mica or Acrylic from the theme button beside the language selector, or from the tray menu. The translucent theme uses native Windows Acrylic blur with a dark tint; text, controls and preview images remain opaque. Unsupported systems use a solid background. Settings open in a resizable application window with a 1000 × 780 content area at 100% scaling, bounded by your screen. Use the title bar to maximize or minimize it. Wide windows show two columns; narrow windows switch to a scrolling single column. Reopening an existing window preserves its size and maximized state. Switches apply immediately; slider changes are saved after a 300 ms pause or when you close Settings.
 
 Settings open with a short fade and rise, buttons and switches respond smoothly, and the compact tray menu rises from the corner nearest its icon. Language menus fade in, and preview cards have a brief entrance motion. Turn **Animations** off in Settings or the tray menu to disable these effects immediately; this preference is saved. GIFs, videos and automatic slide changes keep playing normally.
 
@@ -354,7 +388,7 @@ Some formats need a Windows codec, a saved thumbnail or a separate preview file.
 | **Text & data** | TXT, LOG, JSON, YAML, INI, TOML and other configuration files. |
 | **Markdown** | Headings, lists, wrapped paragraphs and fenced code blocks in the current theme. |
 | **SVG** | Static vector shapes, paths, groups and gradients with transparent backgrounds. |
-| **7Z, RAR, ZIP, EDOC & ASiC-E** | Browse paths, folders and uncompressed sizes. Supports RAR4 and RAR5. Signed containers list the enclosed documents. The footer counts all files and the table shows the first 300 entries. Disable individual formats under **Advanced settings → Documents and design projects**. |
+| **7Z, RAR, ZIP, EDOC & ASiC-E** | Browse paths, folders and uncompressed sizes. Supports RAR4 and RAR5. Signed containers list the enclosed documents. The footer counts files and the table includes up to 4,096 entries. Disable individual formats under **Advanced settings → Documents and design projects**. |
 | **TTF & OTF** | Family name and letter samples at several sizes, including Latvian characters. |
 | **CSV & TSV** | A table with numbered rows and lettered columns. Use **← / →** or **Shift + mouse wheel** to reach more columns in a pinned window. Hover over a cell to read clipped text. For CSV, the **Delimiter** menu offers automatic detection, comma, semicolon and tab. Automatic detection handles semicolon-separated numbers with decimal commas. A manual choice survives **F5** and resets when you pin another file. |
 | **Source code** | C/C++, C#, JavaScript/TypeScript, Python, Java, Go, Rust, Kotlin, Lua, Dart, Swift, PHP, Ruby, SQL, HTML/XML/CSS and related formats. |

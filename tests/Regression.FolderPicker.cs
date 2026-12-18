@@ -28,7 +28,7 @@ namespace DesktopHover
             WriteSilentWav(Path.Combine(dir, "07  Waves.wav"));
             WriteImage(Path.Combine(dir,"excluded.jpg"), Color.Green);
             File.WriteAllText(Path.Combine(dir, "other.unknown"), "test");
-            var at = new Point(300, 300);
+            var at = AtDisplay(300, 300);
             var screen = Screen.FromPoint(at);
             var settings = new AppSettings { Language = "en", DisabledExtensions = ".jpg", AnimationsEnabled = false,
                 PinnedDisplay = screen.DeviceName };
@@ -55,6 +55,10 @@ namespace DesktopHover
                 InfoTipRestoreGuard.PostMessage(search.Editor.Handle, 0x0102, (IntPtr)'g', IntPtr.Zero);
                 Pump(60);
                 Check(search.Editor.Text == "g" && list.VirtualListSize == 3, "normal keystrokes filter filenames while the search box has focus");
+                settings.VolumePercent=35;
+                window.Configure(settings); Pump(40);
+                Check(picker.Visible && search.Editor.Text=="g" && list.VirtualListSize==3,
+                    "volume changes leave the active folder query intact");
                 search.Editor.Text = "ĀBEĻ .PNG"; Pump(60);
                 Check(list.VirtualListSize == 1 && list.Items[0].Text == Path.GetFileName(second) &&
                     window.CurrentPath == code, "Unicode name and extension tokens match without previewing while typing");

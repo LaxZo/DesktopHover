@@ -33,7 +33,7 @@ Užveskite žymeklį ant **.7z**, **.rar** arba **.zip** archyvo. Matysite aplan
 
 ![Kelias · Dydis · Fjord.7z](../assets/archives/lt.png)
 
-Lentelėje rodomi pirmieji 300 įrašų. Archyve gali būti iki 4096 įrašų. 7z ir RAR formatams naudojamas „Windows“ archyvų skaitytuvas arba įdiegta „7-Zip“ programa. Užšifruotas sąrašas gali būti nepasiekiamas.
+Lentelėje galima peržiūrėti ir ieškoti iki 4096 archyvo įrašų. 7z ir RAR formatams naudojamas „Windows“ archyvų skaitytuvas arba įdiegta „7-Zip“ programa. Užšifruotas sąrašas gali būti nepasiekiamas.
 
 ## Suapvalinti kampai
 

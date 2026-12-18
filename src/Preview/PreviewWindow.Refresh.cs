@@ -46,7 +46,7 @@ namespace DesktopHover
         {
             stampRevision = pathRevision;
             stampRequest = requestedStamp;
-            nextStampCheck = DateTime.UtcNow.AddMilliseconds(750);
+            nextStampCheck = DateTime.UtcNow.AddMilliseconds(WindowState == System.Windows.Forms.FormWindowState.Minimized ? 5000 : ContainsFocus ? 750 : 1500);
             bool probeLock = waitingForTextUnlock && !refreshRequested && !repinRequested;
             stampTask = Task.Run(delegate
             {
@@ -102,7 +102,7 @@ namespace DesktopHover
         private void RefreshPinned()
         {
             if (!interactive || CurrentPath == null || IsDisposed) return;
-            ReadFolder();
+            ReadFolder(true);
             refreshRequested = true;
             requestedStamp++;
             CheckFileChanges();

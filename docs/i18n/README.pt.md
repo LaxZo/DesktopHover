@@ -33,7 +33,7 @@ Passe o ponteiro sobre um arquivo **.7z**, **.rar** ou **.zip** para ver pastas,
 
 ![Caminho · Tamanho · Fjord.7z](../assets/archives/pt.png)
 
-A tabela mostra as primeiras 300 entradas de um total de até 4.096. Para 7z e RAR, o aplicativo usa o leitor do Windows ou o 7-Zip instalado. Listas de arquivos criptografadas podem ficar indisponíveis.
+A tabela mostra até 4.096 entradas. Para 7z e RAR, o aplicativo usa o leitor do Windows ou o 7-Zip instalado. Listas de arquivos criptografadas podem ficar indisponíveis.
 
 ## Cantos arredondados
 

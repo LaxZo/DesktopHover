@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Collections.Generic;
 using System.Drawing;
@@ -206,6 +206,11 @@ namespace DesktopHover
         // Program.Main is STA and calls this before its singleton mutex or tray setup.
         internal static bool TryRunWorker(string[] args)
         {
+            if (args != null && args.Length == 2 && args[0] == "--pdf-text")
+            {
+                Environment.ExitCode = PdfTextWorker(args[1]);
+                return true;
+            }
             if (args != null && args.Length > 0 && args[0] == ArchiveArgument)
             {
                 Environment.ExitCode = RunArchiveWorker(args);

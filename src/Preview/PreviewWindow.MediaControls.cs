@@ -66,7 +66,7 @@ namespace DesktopHover
         {
             if (mediaControls == null) return;
             bool available = media != null && media.IsOpen;
-            mediaControls.Visible = available;
+            mediaControls.Visible = available && !fullVideo;
             if (!available) return;
             updatingMediaControls = true;
             try

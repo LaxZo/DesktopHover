@@ -8,7 +8,7 @@ namespace DesktopHover
     {
         private static void PickerMotion()
         {
-            var at = new Point(300, 300);
+            var at = AtDisplay(300, 300);
             var work = Screen.FromPoint(at).WorkingArea;
             var settings = new AppSettings { Language = "lv", AnimationsEnabled = true, HoldKey = Keys.Shift };
             int saves = 0;
@@ -123,7 +123,7 @@ namespace DesktopHover
 
         private static void TrayRules()
         {
-            var at = new Point(300, 300);
+            var at = AtDisplay(300, 300);
             var screen = Screen.FromPoint(at);
             var settings = new AppSettings { Language = "en", VolumePercent = 43, AnimationsEnabled = false };
             settings.SetFolderExcluded(@"C:\Projects\Private", true);

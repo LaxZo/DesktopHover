@@ -34,6 +34,7 @@ namespace DesktopHover
         private Rectangle pinnedNormalBounds;
         private bool restoringPinnedBounds;
 
+        internal bool QuickLook;
         internal bool IsInteractive { get { return interactive; } }
         internal int CascadeSlot { get; set; }
 
@@ -135,6 +136,16 @@ namespace DesktopHover
             {
                 UpdatePreviewRegion();
                 Location = ChooseLocation(cursor, item, area, Size, Px(18));
+                var side = previewSettings.Placement;
+                if (side > 0)
+                {
+                    int gap = Px(22);
+                    int x = side == 3 ? cursor.X - gap - Width : side == 4 ? cursor.X + gap : cursor.X - Width / 2;
+                    int y = side == 1 ? cursor.Y - gap - Height : side == 2 ? cursor.Y + gap : cursor.Y - Height / 2;
+                    var proposed = new Rectangle(Math.Max(area.Left, Math.Min(area.Right - Width, x)),
+                        Math.Max(area.Top, Math.Min(area.Bottom - Height, y)), Width, Height);
+                    if (!proposed.Contains(cursor) && !proposed.IntersectsWith(item)) Location = proposed.Location;
+                }
             }
             else LayoutInteractive();
         }
@@ -201,9 +212,11 @@ namespace DesktopHover
                     textOffset = Math.Max(0, Math.Min(textOffset, Math.Max(0, textPreview.RowCount - textVisibleLines)));
                     LayoutTable();
                 }
-                if (media != null && media.IsOpen && media.HasVideo) media.SetVideoBounds(imageArea);
+                if (media != null && media.IsOpen && media.HasVideo) media.SetVideoBounds(fullVideo ? FullVideoBounds() : imageArea);
                 Text = String.IsNullOrEmpty(fileName) ? L10n.Text(language, "pinned_preview") : fileName + " — Desktop Hover";
-                UpdatePinnedChrome(); UpdateToolbar(); Invalidate(); QueueImageDetail();
+                UpdatePinnedChrome(); UpdateToolbar();
+                if (fullVideo) toolbar.Visible = false;
+                Invalidate(); QueueImageDetail();
             }
             finally { arrangingInteractive = false; }
         }
@@ -439,21 +452,28 @@ namespace DesktopHover
             if (interactive && WindowState == FormWindowState.Normal && lastPinnedWindowState != FormWindowState.Normal &&
                 !pinnedNormalBounds.IsEmpty && !restoringPinnedBounds)
             {
-                Rectangle bounds = pinnedNormalBounds;
                 restoringPinnedBounds = true;
                 // WinForms reapplies native frame padding after WM_SIZE. Restore
                 // our borderless bounds once that native transition has completed.
                 BeginInvoke((MethodInvoker)delegate
                 {
                     restoringPinnedBounds = false;
-                    if (!IsDisposed && WindowState == FormWindowState.Normal) Bounds = bounds;
+                    if (!IsDisposed && WindowState == FormWindowState.Normal) Bounds = pinnedNormalBounds;
                 });
             }
             lastPinnedWindowState = WindowState;
             base.OnResize(e);
             if (interactive)
             {
-                if (WindowState != FormWindowState.Minimized) pinnedRestoreState = WindowState;
+                if (WindowState != FormWindowState.Minimized)
+                {
+                    pinnedRestoreState = WindowState;
+                    if (waitForRestore && IsHandleCreated)
+                    {
+                        waitForRestore = false;
+                        BeginInvoke((MethodInvoker)delegate { if (!IsDisposed) MovePinToDisplay(); });
+                    }
+                }
                 LayoutInteractive();
                 if (WindowState == FormWindowState.Normal && !restoringPinnedBounds) pinnedNormalBounds = Bounds;
             }
@@ -477,6 +497,16 @@ namespace DesktopHover
         {
             if (interactive)
             {
+                if (media != null && media.IsOpen)
+                {
+                    if (fullVideo && keyData != Keys.Escape && keyData != Keys.F11 && keyData != Keys.Space &&
+                        (keyData & Keys.KeyCode) != Keys.J && (keyData & Keys.KeyCode) != Keys.L) return true;
+                    if (media.HasVideo && (keyData == Keys.F11 || (fullVideo && keyData == Keys.Escape)))
+                    { ToggleFullscreen(); return true; }
+                    if (keyData == Keys.J || keyData == Keys.L || keyData == (Keys.Shift | Keys.J) || keyData == (Keys.Shift | Keys.L))
+                    { SeekBy(((keyData & Keys.KeyCode) == Keys.J ? -1 : 1) * ((keyData & Keys.Shift) == 0 ? 5 : 10)); return true; }
+                }
+                if (QuickLook && keyData == Keys.Space && !findOpen) { Close(); return true; }
                 if (keyData == (Keys.Control | Keys.K)) { ShowFilePicker(); return true; }
                 if (keyData == Keys.Escape && (pendingPickerQuery != null || filePicker != null))
                 { pendingPickerQuery = null; CloseFilePicker(); return true; }
@@ -486,6 +516,8 @@ namespace DesktopHover
                     return true;
                 }
                 if (pageInput.Available) return HandlePageKey(keyData) || base.ProcessCmdKey(ref msg, keyData);
+                if (keyData == (Keys.Control | Keys.G) && HasReader) { JumpToLine(); return true; }
+                if (keyData == (Keys.Control | Keys.F) && Extension == ".pdf" && pageCount > 0) { PdfTools(); return true; }
                 if (keyData == (Keys.Control | Keys.G) && AvailablePages > 1) { BeginPageJump(); return true; }
                 if (keyData == (Keys.Control | Keys.F) && textPreview != null) { OpenFind(); return true; }
                 if (HasReader && keyData == (Keys.Alt | Keys.Z)) { ToggleWrap(); return true; }

@@ -16,11 +16,14 @@ namespace DesktopHover
             catch(ArgumentException) { return MediaKind.None; }
             switch(extension)
             {
+                case ".cr2": case ".cr3": case ".nef": case ".arw": case ".blend":
                 case ".jpg": case ".jpeg": case ".jfif": case ".png": case ".bmp":
                 case ".gif": case ".tif": case ".tiff": case ".ico": case ".webp":
                 case ".heic": case ".heif": case ".avif": case ".dng": case ".svg":
                     return MediaKind.Image;
+                case ".epub": case ".cbz": case ".cbr":
                 case ".zip": case ".7z": case ".rar": case ".edoc": case ".asice": return MediaKind.Document;
+                case ".opus": case ".ogg": case ".m4b":
                 case ".mp3": case ".wav": case ".wma": case ".m4a": case ".aac":
                 case ".flac": case ".aif": case ".aiff":
                     return MediaKind.Audio;

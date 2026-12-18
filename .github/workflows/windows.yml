@@ -1,0 +1,27 @@
+name: Windows build and regression checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, test and package
+        shell: powershell
+        run: |
+          $params = @{}
+          if ($env:GITHUB_REF_TYPE -eq 'tag') { $params.Tag = $env:GITHUB_REF_NAME }
+          ./scripts/release.ps1 @params
+      - name: Save verified portable package
+        uses: actions/upload-artifact@v4
+        with:
+          name: DesktopHover-windows-x64
+          path: .verification/release/
+          if-no-files-found: error

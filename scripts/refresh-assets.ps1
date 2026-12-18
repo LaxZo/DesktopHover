@@ -15,6 +15,7 @@ $compilerArgs = @(
     "/r:$framework\WPF\WindowsBase.dll", "/r:$framework\WPF\PresentationCore.dll",
     "/r:$framework\WPF\UIAutomationClient.dll", "/r:$framework\WPF\UIAutomationTypes.dll",
     "/r:$framework\System.Runtime.dll", "/r:$framework\System.Runtime.WindowsRuntime.dll",
+    "/r:$metadata\Windows.Media.winmd", "/r:$metadata\Windows.Graphics.winmd",
     "/r:$metadata\Windows.UI.winmd",
     "/r:$framework\System.Runtime.InteropServices.WindowsRuntime.dll",
     "/r:$metadata\Windows.Data.winmd", "/r:$metadata\Windows.Foundation.winmd", "/r:$metadata\Windows.Storage.winmd"

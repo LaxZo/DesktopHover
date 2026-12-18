@@ -36,6 +36,7 @@ namespace DesktopHover
             {
                 int delay = DelayMs;
                 foreach (FormatOptions options in formats.Values) delay = Math.Min(delay, options.Delay ?? delay);
+                foreach (var rule in Rules) delay = Math.Min(delay, rule.Delay);
                 return delay;
             }
         }
@@ -81,6 +82,10 @@ namespace DesktopHover
             if (lines[0] != "# Desktop Hover" || lines.Length > 8192) throw new InvalidDataException();
             var value = Parse(lines);
             var expected = value.Serialize().Replace("\r\n", "\n").TrimEnd('\n').Split('\n');
+            // Legacy exports have the complete v2.0/v2.1 key set and no schema.
+            // Compare against that schema only, still rejecting partial or unknown keys.
+            if (Array.FindIndex(lines, line => line.StartsWith("schema=")) < 0)
+                Array.Resize(ref expected, Array.IndexOf(expected, "schema=2"));
             if (lines.Length != expected.Length) throw new InvalidDataException();
             Array.Sort(lines, StringComparer.Ordinal);
             Array.Sort(expected, StringComparer.Ordinal);

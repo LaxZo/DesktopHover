@@ -23,7 +23,7 @@ namespace DesktopHover
                 window.Configure(settings);
                 string path = Path.Combine(output, "rewritten" + Path.GetExtension(videoSource));
                 File.Copy(videoSource, path, true);
-                window.ShowFile(path, new Point(300, 300), Rectangle.Empty);
+                window.ShowFile(path, AtDisplay(300, 300), Rectangle.Empty);
                 Until(() => window.MediaState == "media_paused", 16000);
                 var volume = Field<HoverSlider>(window, "mediaVolume");
                 var player = Field<System.Windows.Media.MediaPlayer>(Field<MediaPlayback>(window, "media"), "player");
@@ -59,7 +59,7 @@ namespace DesktopHover
             string path = Path.Combine(output, "wrapped-find.md");
             string paragraph = "Piespraustajā logā var aplūkot attēlus un dokumentus, meklēt vārdus garākā tekstā un atskaņot video ar skaņu.";
             File.WriteAllLines(path, new[] { paragraph, paragraph });
-            window.ShowFile(path, new Point(300, 300), Rectangle.Empty);
+            window.ShowFile(path, AtDisplay(300, 300), Rectangle.Empty);
             Until(() => Field<TextPreviewContent>(window, "textPreview") != null, 5000);
             window.ClientSize = new Size(520, 440);
             Call(window, "OpenFind");
@@ -89,7 +89,7 @@ namespace DesktopHover
             Check(TextPreviewContent.Load(path).ArchiveFileCount == DocumentArchiveGuard.MaximumEntries, "ZIP entry limit is inclusive");
             using (var file = File.Open(path, FileMode.Open, FileAccess.ReadWrite))
             using (var zip = new ZipArchive(file, ZipArchiveMode.Update)) zip.CreateEntry("extra.txt");
-            window.ShowFile(path, new Point(300, 300), Rectangle.Empty);
+            window.ShowFile(path, AtDisplay(300, 300), Rectangle.Empty);
             Until(() => window.MediaState == "archive_entry_limit", 5000);
             Check(Field<string>(window, "description").Contains(DocumentArchiveGuard.MaximumEntries.ToString()),
                 "the ZIP limit is displayed in the preview");
@@ -111,7 +111,7 @@ namespace DesktopHover
                 WriteCacheBitmap(path, Color.Blue);
                 File.SetLastWriteTimeUtc(path, written);
             }
-            window.ShowFile(first, new Point(300, 300), Rectangle.Empty);
+            window.ShowFile(first, AtDisplay(300, 300), Rectangle.Empty);
             Until(() => window.HasImage && !window.IsImageLoading, 5000);
             Check(Field<Bitmap>(window, "preview").GetPixel(0, 0).R == 255, "unchanged metadata serves the cached pixels");
             RefreshAndWait(window);

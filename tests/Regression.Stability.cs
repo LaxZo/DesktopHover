@@ -57,7 +57,7 @@ namespace DesktopHover
                     AppSettings saved = null;
                     using (var w = new SettingsWindow(initial, false, value => saved = value, null))
                     {
-                        w.ShowInTaskbar = false; w.Opacity = 0; w.Show();
+                        w.ShowInTaskbar = false; w.Opacity = 0; w.StartPosition = FormStartPosition.Manual; w.Location = AtDisplay(300,100); w.Show();
                         w.ClientSize = new Size(1000, 780); Pump(40);
                         var toggle = Field<HoverToggle>(w, "windowsInfoTipsToggle");
                         toggle.PerformClick(); toggle.PerformClick();
@@ -88,7 +88,7 @@ namespace DesktopHover
         private static void PinnedTextRecovery()
         {
             string path = Path.Combine(output, "recover.txt");
-            var at = new Point(200, 200);
+            var at = AtDisplay(200, 200);
             File.WriteAllText(path, "before");
             using (var w = new PreviewWindow(true))
             {
@@ -161,7 +161,7 @@ namespace DesktopHover
             using (var w = new PreviewWindow(true))
             {
                 w.Configure(new AppSettings { AnimationsEnabled = false });
-                w.ShowFile(path, new Point(200, 200), Rectangle.Empty);
+                w.ShowFile(path, AtDisplay(200, 200), Rectangle.Empty);
                 Until(() => Field<TextPreviewContent>(w, "textPreview") != null, 5000);
                 w.Size = w.MinimumSize;
                 PreviewKey(w, Keys.Control | Keys.F);

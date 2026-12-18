@@ -34,7 +34,9 @@ namespace DesktopHover
                 width = Math.Max(width, TextRenderer.MeasureText(label, toolbarFont).Width + Px(48));
                 menu.Items.Add(item);
             }
-            foreach (ToolStripItem item in menu.Items) item.Width = width;
+            AddViewerTools(menu, path);
+            foreach (ToolStripItem item in menu.Items)
+                item.Width = Math.Max(width, Px(252));
             UiDrawing.FitMenuRows(menu, actionsButton, scale);
             menu.Show(actionsButton, new Point(actionsButton.Width, actionsButton.Height), ToolStripDropDownDirection.BelowLeft);
         }
@@ -55,7 +57,7 @@ namespace DesktopHover
                         }
                     return;
                 }
-                if (!ShellResolver.IsLocalFile(path)) throw new FileNotFoundException();
+                if (!ShellResolver.Previewable(path)) throw new FileNotFoundException();
                 if (action == "show_explorer")
                 {
                     launchFile(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"),

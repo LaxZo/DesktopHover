@@ -11,6 +11,7 @@ namespace DesktopHover
     // The local version cache is a UI hint, never a download URL or a checksum.
     internal sealed class AppUpdate
     {
+        internal const string ReleaseChanged = "Release changed. Check for updates again.";
         private const string AssetName = "DesktopHover.exe";
         private const int MaxBytes = 32 * 1024 * 1024;
         private readonly Version version;
@@ -33,8 +34,21 @@ namespace DesktopHover
             string tag = release.GetNamedString("tag_name");
             Version version = ReleaseChecker.ParseTag(tag);
             if (tag != expectedTag || version <= ReleaseChecker.ParseTag(AppInfo.Version))
-                throw new InvalidDataException("Release changed. Check for updates again.");
+                throw new InvalidDataException(ReleaseChanged);
 
+            var asset = ValidateAsset(release, tag);
+            string hash = asset.GetNamedString("digest").Substring(7);
+            int size = (int)asset.GetNamedNumber("size");
+            if (read == null) read = ReadAsset;
+            byte[] bytes = read(new Uri(asset.GetNamedString("browser_download_url")), size, progress);
+            if (bytes.Length != size) throw new InvalidDataException("Incomplete release asset.");
+            var update = new AppUpdate(version, hash, bytes);
+            using (var stream = new MemoryStream(bytes, false)) update.VerifyHash(stream);
+            return update;
+        }
+
+        internal static JsonObject ValidateAsset(JsonObject release, string tag)
+        {
             string url = "https://github.com/LaxZo/DesktopHover/releases/download/" + tag + "/" + AssetName;
             foreach (var item in release.GetNamedArray("assets"))
             {
@@ -46,12 +60,9 @@ namespace DesktopHover
                     size < 1 || size > MaxBytes || size != Math.Truncate(size) ||
                     !hash.StartsWith("sha256:", StringComparison.Ordinal) || hash.Length != 71)
                     throw new InvalidDataException("Invalid Desktop Hover release asset.");
-                if (read == null) read = ReadAsset;
-                byte[] bytes = read(new Uri(url), (int)size, progress);
-                if (bytes.Length != (int)size) throw new InvalidDataException("Incomplete release asset.");
-                var update = new AppUpdate(version, hash.Substring(7), bytes);
-                using (var stream = new MemoryStream(bytes, false)) update.VerifyHash(stream);
-                return update;
+                for (int i = 7; i < hash.Length; i++)
+                    if (!Uri.IsHexDigit(hash[i])) throw new InvalidDataException("Malformed SHA-256.");
+                return asset;
             }
             throw new InvalidDataException("DesktopHover.exe is missing from this release.");
         }
@@ -183,7 +194,13 @@ namespace DesktopHover
                 WorkingDirectory = Path.GetDirectoryName(executable), UseShellExecute = false
             };
             using (var process = Process.Start(info))
+            {
                 if (process == null) throw new InvalidOperationException("Unable to restart Desktop Hover.");
+                // The old instance has released the mutex. Only replace an exited
+                // child, never a slow but still running instance.
+                if (process.WaitForExit(6000) && process.ExitCode != 0)
+                    throw new IOException("Desktop Hover failed during startup.");
+            }
         }
     }
 }

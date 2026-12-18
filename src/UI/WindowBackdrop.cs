@@ -12,7 +12,7 @@ namespace DesktopHover
     {
         private static readonly ConditionalWeakTable<Form, WindowBackdrop> windows = new ConditionalWeakTable<Form, WindowBackdrop>();
         private readonly Form window;
-        private bool requested, active, applying, configured;
+        private bool mica, requested, active, applying, configured;
         private bool? rounded;
         private int acrylicTint;
 
@@ -27,10 +27,11 @@ namespace DesktopHover
         internal static void Apply(Form window, string theme, bool? rounded = null, int transparency = 0)
         {
             WindowBackdrop backdrop = windows.GetValue(window, form => new WindowBackdrop(form));
-            bool glass = AppSettings.NormalizeTheme(theme) == "glass";
-            int tint = (184 * (100 - transparency) / 100 << 24) | ColorTranslator.ToWin32(Brand.AcrylicTint);
-            if (backdrop.configured && backdrop.requested == glass && backdrop.rounded == rounded &&
+            bool glass = theme == "mica" || theme == "acrylic" || AppSettings.NormalizeTheme(theme) == "glass";
+            int tint = ((theme == "acrylic" ? 140 : 184) * (100 - transparency) / 100 << 24) | ColorTranslator.ToWin32(Brand.AcrylicTint);
+            if (backdrop.configured && backdrop.mica == (theme == "mica") && backdrop.requested == glass && backdrop.rounded == rounded &&
                 (!glass || backdrop.acrylicTint == tint)) return;
+            backdrop.mica = theme == "mica";
             backdrop.rounded = rounded;
             backdrop.acrylicTint = tint;
             backdrop.configured = true; backdrop.requested = glass;
@@ -87,6 +88,8 @@ namespace DesktopHover
                 bool enable = requested && !SystemInformation.HighContrast &&
                     DwmIsCompositionEnabled(out composition) == 0 && composition;
                 active = false;
+                int material = 1;
+                DwmSetWindowAttribute(Handle, 38, ref material, 4);
                 if (enable)
                 {
                     int dark = 1;
@@ -96,7 +99,11 @@ namespace DesktopHover
                     // window customizers, with a solid fallback if it is unavailable.
                     var margins = new Margins { Left = -1, Right = -1, Top = -1, Bottom = -1 };
                     if (DwmExtendFrameIntoClientArea(Handle, ref margins) == 0)
-                        active = SetAccent(4, acrylicTint);
+                    {
+                        material = 2;
+                        if (mica) SetAccent(0, 0);
+                        active = mica ? DwmSetWindowAttribute(Handle, 38, ref material, 4) == 0 : SetAccent(4, acrylicTint);
+                    }
                 }
                 if (!active)
                 {

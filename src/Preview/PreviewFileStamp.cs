@@ -15,6 +15,7 @@ namespace DesktopHover
             if (String.IsNullOrEmpty(path)) return null;
             if (path.StartsWith(@"\\", StringComparison.Ordinal) ||
                 new DriveInfo(Path.GetPathRoot(path)).DriveType == DriveType.Network) return "unavailable|";
+            if (ShellResolver.LocalDirectory(path)) return "folder:" + Directory.GetLastWriteTimeUtc(path).Ticks;
             var stamp = new StringBuilder();
             Append(stamp, path);
             if (AdobeProjectFiles.IsSupported(path))

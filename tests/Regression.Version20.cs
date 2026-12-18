@@ -11,7 +11,7 @@ namespace DesktopHover
     {
         private static void Version20()
         {
-            var at = new Point(300, 300);
+            var at = AtDisplay(300, 300);
             string path = Path.Combine(output, "edge-test.png");
             WriteImage(path, Color.Lime);
             foreach (bool pinned in new[] { false, true })
@@ -66,8 +66,8 @@ namespace DesktopHover
                 if (total == 301)
                 {
                     var result = TextPreviewContent.Load(many);
-                    Check(result.Truncated && result.TableRows.Length == 300 && result.ArchiveFileCount == total,
-                        "RAR counts the full directory while showing the first 300 rows");
+                    Check(!result.Truncated && result.TableRows.Length == total && result.ArchiveFileCount == total,
+                        "RAR exposes all 301 entries to search");
                 }
                 else
                 {

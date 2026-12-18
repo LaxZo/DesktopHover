@@ -101,7 +101,7 @@ namespace DesktopHover
             {
                 var settings = new AppSettings { AutoPlayMedia = false, AnimationsEnabled = false, VolumePercent = 0 };
                 hover.Configure(settings);
-                hover.ShowFile(path, new Point(200, 200), Rectangle.Empty);
+                hover.ShowFile(path, AtDisplay(200, 200), Rectangle.Empty);
                 Until(() => hover.MediaState == "media_paused", 16000);
                 Field<MediaPlayback>(hover, "media").Seek(TimeSpan.FromMilliseconds(1100));
                 Until(() => hover.PlaybackPosition.TotalMilliseconds > 1000, 3000);
@@ -119,7 +119,7 @@ namespace DesktopHover
                 Check(pinned.PlaybackPosition.TotalMilliseconds > 1900, "repinning the same file leaves the pinned position alone");
                 pinned.ClearPreview();
                 hover.Configure(settings);
-                hover.ShowFile(path, new Point(200, 200), Rectangle.Empty);
+                hover.ShowFile(path, AtDisplay(200, 200), Rectangle.Empty);
                 Until(() => hover.PlaybackPosition.TotalMilliseconds >= 450, 16000);
                 var playing = hover.CapturePlayback();
                 hover.ClearPreview();
@@ -132,7 +132,7 @@ namespace DesktopHover
                 string video = Path.Combine(directory, "resume.avi");
                 WriteVideo(video);
                 settings.AutoPlayMedia = false; hover.Configure(settings);
-                hover.ShowFile(video, new Point(200, 200), Rectangle.Empty);
+                hover.ShowFile(video, AtDisplay(200, 200), Rectangle.Empty);
                 Until(() => hover.MediaState == "media_paused", 16000);
                 Field<MediaPlayback>(hover, "media").Seek(TimeSpan.FromMilliseconds(300));
                 Until(() => hover.PlaybackPosition.TotalMilliseconds >= 200, 3000);

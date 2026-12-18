@@ -33,7 +33,7 @@ Zeige auf eine **.7z**-, **.rar**- oder **.zip**-Datei. Die Vorschau zeigt Ordne
 
 ![Pfad · Größe · Fjord.7z](../assets/archives/de.png)
 
-Die Tabelle zeigt die ersten 300 von maximal 4.096 Einträgen. Für 7z und RAR nutzt die App die Archivfunktion von Windows oder eine installierte Version von 7-Zip. Verschlüsselte Dateilisten sind unter Umständen nicht lesbar.
+Die Tabelle zeigt bis zu 4.096 Einträge. Für 7z und RAR nutzt die App die Archivfunktion von Windows oder eine installierte Version von 7-Zip. Verschlüsselte Dateilisten sind unter Umständen nicht lesbar.
 
 ## Abgerundete Ecken
 

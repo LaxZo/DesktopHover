@@ -11,6 +11,8 @@ $windowsReferences = @(
     (Join-Path $framework 'System.Runtime.InteropServices.WindowsRuntime.dll'),
     (Join-Path $windowsMetadata 'Windows.Data.winmd'),
     (Join-Path $windowsMetadata 'Windows.Foundation.winmd'),
+    (Join-Path $windowsMetadata 'Windows.Media.winmd'),
+    (Join-Path $windowsMetadata 'Windows.Graphics.winmd'),
     (Join-Path $windowsMetadata 'Windows.UI.winmd'),
     (Join-Path $windowsMetadata 'Windows.Storage.winmd')
 )

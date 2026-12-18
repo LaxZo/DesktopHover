@@ -40,7 +40,7 @@ namespace DesktopHover
                 var fromDisk = AppSettings.Load(storage);
                 Check(fromDisk.HoldKey == key && !fromDisk.Allows(path), "modifier and Unicode folder rule round-trip");
             }
-            var at = new Point(300, 300);
+            var at = AtDisplay(300, 300);
             Screen target = Screen.FromPoint(at);
             value.PinnedDisplay = @"\\.\DISPLAY99999";
             Check(value.PreferredScreen() == null, "an unplugged display falls back to the pointer");
@@ -110,7 +110,7 @@ namespace DesktopHover
                 Set(window, "launchFile", (Action<ProcessStartInfo>)(start => requested = start));
                 PreviewKey(window, Keys.Shift | Keys.F10); Pump(240);
                 var menu = Field<ContextMenuStrip>(window, "fileActions");
-                Check(menu.Visible && menu.Items.Count == 4 && menu.Items["copy_preview"].Enabled &&
+                Check(menu.Visible && menu.Items.Count == 6 && menu.Items["copy_preview"].Enabled &&
                     target.WorkingArea.Contains(menu.Bounds), "file menu has four actions and fits the target display");
                 Snapshot(menu, "file-actions.png");
                 menu.Items["copy_path"].PerformClick();

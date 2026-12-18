@@ -4,6 +4,7 @@ namespace DesktopHover
     internal static class PreviewFormats
     {
         internal static readonly string[] Extensions = (
+            ".arw .blend .cbr .cbz .cr2 .cr3 .epub .m4b .nef .ogg .opus " +
             ".7z .aac .aegraphic .aep .aepx .aet .aetx .ai .aif .aiff .ait .alch .asice .avi .avif .bash .bat .bmp " +
             ".c .cc .cfg .chproj .cjs .cmake .cmd .conf .config .cp .cpp .cpt .cptl .cptx .cs .csproj .css .csv .csx .cts .cxx " +
             ".dart .dn .dng .doc .docm .docx .dot .dotm .dotx .edoc .eps .epsf .epsi .f4v .fish .fla .flac .flv .gif .go " +

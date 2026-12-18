@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -119,6 +119,8 @@ namespace DesktopHover
             {
                 Change(delegate(AppSettings value) { value.Theme = "glass"; });
             });
+            foreach (string mode in new[] { "system", "mica", "acrylic" })
+                AddItem(theme.DropDownItems, "theme-" + mode, delegate { Change(s => s.Theme = mode); });
             theme.DropDownItems.Add(new ToolStripSeparator());
             windowsAccent = AddItem(theme.DropDownItems, "use-windows-accent", delegate
             {
@@ -210,11 +212,17 @@ namespace DesktopHover
             volume.Text = L10n.Text(language, "volume");
             theme.Text = L10n.Text(language, "theme");
             darkTheme.Text = L10n.Text(language, "theme_dark");
-            darkTheme.Checked = !Brand.IsLight && !Brand.IsGlass;
+            darkTheme.Checked = current.Theme == "dark";
             lightTheme.Text = L10n.Text(language, "theme_light");
-            lightTheme.Checked = Brand.IsLight;
+            lightTheme.Checked = current.Theme == "light";
             glassTheme.Text = L10n.Text(language, "theme_glass");
-            glassTheme.Checked = Brand.IsGlass;
+            glassTheme.Checked = current.Theme == "glass";
+            foreach (string mode in new[] { "system", "mica", "acrylic" })
+            {
+                var choice=(ToolStripMenuItem)theme.DropDownItems["theme-" + mode];
+                choice.Text=mode=="system" ? L10n.Text(language, "follow_windows") : mode=="mica" ? "Mica" : "Acrylic";
+                choice.Checked=current.Theme==mode;
+            }
             windowsAccent.Text = L10n.Text(language, "use_windows_accent");
             windowsAccent.Checked = current.UseWindowsAccent;
             upscale.Text = L10n.Text(language, "upscale");

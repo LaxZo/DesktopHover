@@ -33,7 +33,7 @@ Liiguta kursor **.7z**, **.rar** või **.zip** arhiivi kohale. Näed kaustu, fai
 
 ![Asukoht · Suurus · Fjord.7z](../assets/archives/et.png)
 
-Tabelis kuvatakse esimesed 300 kirjet. Arhiivis võib olla kuni 4096 kirjet. 7z ja RAR kasutavad Windowsi arhiivilugejat või installitud 7-Zipi. Krüptitud faililoend ei pruugi olla saadaval.
+Tabelis saab otsida kuni 4096 arhiivikirje hulgast. 7z ja RAR kasutavad Windowsi arhiivilugejat või installitud 7-Zipi. Krüptitud faililoend ei pruugi olla saadaval.
 
 ## Ümarad nurgad
 
