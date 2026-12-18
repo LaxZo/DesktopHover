@@ -18,13 +18,15 @@ The `-en` and `-lv` variants pair localized controls with matching captions. The
 
 ## Standalone screenshots
 
+The v2.0 portable build shows the same sample [with rounded corners](hover-round.png) and [with square corners](hover-square.png). The [archive screenshots](archives) show a local 7-Zip archive containing four sample files in all 18 interface languages. The two example exclusions in the Preview rules screenshots are fictional.
+
 The [fitted image](fit.png) and [100% view](actual.png) show the same 1586 × 992 landscape in the Windows x64 v1.12 portable build. Both captures use a 780 × 530 pinned window. The second view is panned toward the cabin. Both languages use the same pair because the toolbar uses icons and a numeric scale.
 
 The [English](reader-en.png) and [Latvian](reader-lv.png) pinned code screenshots and the [English](folder-en.png) and [Latvian](folder-lv.png) file lists were captured from the Windows x64 v1.11 portable build. The sample folder contains seven files with `gallery.js` in third place. The code screenshots show a selection spanning a wrapped line. The selected title copies as a single line. The screenshot generator below leaves these files intact.
 
 The hover-preview interaction shown in these screenshots is similar to QTTabBar's preview feature and the Hover Zoom+ browser extension: content appears when you rest the pointer over a file.
 
-The Settings and Preview rules screenshots use Desktop Hover **1.11**. The tray menu screenshot uses **1.10**. The other eight screenshots in the table are from **2026-11-01**. The samples use a 720 × 540 preview limit, a 0.45-second delay and 65% playback volume. Interface animations are disabled for stable captures. The Settings window has a 1000 × 780 content area at 100% scaling.
+The Preview rules screenshots use Desktop Hover **2.0**, Settings uses **1.11**, and the tray menu uses **1.10**. The other eight screenshots in the table are from **2026-11-01**. The samples use a 720 × 540 preview limit, a 0.45-second delay and 65% playback volume. Interface animations are disabled for stable captures. The Settings window has a 1000 × 780 content area at 100% scaling.
 
 | File | Content |
 | --- | --- |

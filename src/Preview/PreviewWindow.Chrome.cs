@@ -9,8 +9,8 @@ namespace DesktopHover
     {
         private PinnedHeader pinnedHeader;
         private WindowCaptionButton pinnedMinimize, pinnedMaximize, pinnedClose, actionsButton, onTopButton;
-        private Size pinnedRoundedSize;
-        private float pinnedRoundedScale;
+        private Size roundedSize;
+        private float roundedScale;
 
         protected override void SetClientSizeCore(int width, int height)
         {
@@ -80,19 +80,24 @@ namespace DesktopHover
                 contentTip.SetToolTip(buttons[i], buttons[i].AccessibleName); buttons[i].Invalidate();
             }
             pinnedHeader.Invalidate();
-            if (!IsHandleCreated || WindowState == FormWindowState.Minimized) return;
-            if (WindowState == FormWindowState.Maximized)
+            UpdatePreviewRegion();
+        }
+
+        private void UpdatePreviewRegion()
+        {
+            if (previewSettings == null || IsDisposed || WindowState == FormWindowState.Minimized) return;
+            if (!previewSettings.RoundedCorners || WindowState == FormWindowState.Maximized)
             {
-                Region previous = Region; Region = null; if (previous != null) previous.Dispose();
-                pinnedRoundedSize = Size.Empty;
+                if (Region != null) { Region previous = Region; Region = null; previous.Dispose(); }
+                roundedSize = Size.Empty;
             }
-            else if (pinnedRoundedSize != Size || pinnedRoundedScale != scale || Region == null)
+            else if (Width > 0 && Height > 0 && (roundedSize != Size || roundedScale != scale || Region == null))
             {
                 using (var path = Brand.RoundRect(new RectangleF(0, 0, Width, Height), Px(12)))
                 {
                     Region previous = Region; Region = new Region(path); if (previous != null) previous.Dispose();
                 }
-                pinnedRoundedSize = Size; pinnedRoundedScale = scale;
+                roundedSize = Size; roundedScale = scale;
             }
         }
 

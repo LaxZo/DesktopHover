@@ -14,16 +14,31 @@ namespace DesktopHover
         internal static bool Supports(string path)
         {
             string ext = Path.GetExtension(path ?? "").ToLowerInvariant();
-            return ext == ".zip" || ext == ".edoc" || ext == ".asice";
+            return ext == ".zip" || ext == ".7z" || ext == ".rar" || ext == ".edoc" || ext == ".asice";
         }
 
         internal static TextPreviewContent Load(FileInfo file, CancellationToken cancellation)
         {
-            bool signed = !file.Extension.Equals(".zip", StringComparison.OrdinalIgnoreCase);
+            string extension = file.Extension.ToLowerInvariant();
+            bool signed = extension == ".edoc" || extension == ".asice";
             var rows = new List<string[]>();
             int files = 0, entries = 0;
             bool shortened = false;
-            using (var stream = new FileStream(file.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            Action<string, long, bool> add = delegate(string path, long size, bool folder)
+            {
+                cancellation.ThrowIfCancellationRequested();
+                if (++entries > DocumentArchiveGuard.MaximumEntries) throw new EntryLimitException();
+                if (!folder) files++;
+                if (rows.Count >= 300) return;
+                string name = path.Replace('\\', '/');
+                if (folder && !name.EndsWith("/", StringComparison.Ordinal)) name += "/";
+                if (name.Length > 500) { shortened = true; name = name.Substring(0, 499) + "…"; }
+                string display = TextPreviewContent.NormalizeLine(name, 0, name.Length);
+                rows.Add(new[] { display, folder || size < 0 ? "—" : size.ToString(CultureInfo.InvariantCulture) + " B" });
+            };
+            if (extension == ".7z" || extension == ".rar")
+                DocumentPreviewWorker.ListArchive(file, cancellation, add);
+            else using (var stream = new FileStream(file.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
             {
                 bool entryLimitExceeded;
                 if (!DocumentArchiveGuard.CheckDirectory(stream, cancellation, out entryLimitExceeded))
@@ -40,15 +55,7 @@ namespace DesktopHover
                     bool folder = name.EndsWith("/", StringComparison.Ordinal);
                     if (signed && (folder || name.Equals("mimetype", StringComparison.OrdinalIgnoreCase) ||
                         name.StartsWith("META-INF/", StringComparison.OrdinalIgnoreCase))) continue;
-                    if (!folder) files++;
-                    entries++;
-                    if (rows.Count < 300)
-                    {
-                        if (name.Length > 500) shortened = true;
-                        string display = name.Length <= 500 ? name : name.Substring(0, 499) + "…";
-                        display = TextPreviewContent.NormalizeLine(display, 0, display.Length);
-                        rows.Add(new[] { display, folder ? "—" : entry.Length.ToString(CultureInfo.InvariantCulture) + " B" });
-                    }
+                    add(name, entry.Length, folder);
                 }
             }
             return new TextPreviewContent { LanguageName = file.Extension.TrimStart('.').ToUpperInvariant(), TableRows = rows.ToArray(),

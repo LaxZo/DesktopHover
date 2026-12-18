@@ -18,6 +18,7 @@ namespace DesktopHover
         public bool AnimationsEnabled=true;
         public bool AutoPlayMedia=true;
         internal bool QuietHover;
+        internal bool RoundedCorners = true;
         internal Keys HoldKey = Keys.None;
         internal string PinnedDisplay = "";
         private SortedSet<string> excludedFolders = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -181,6 +182,7 @@ namespace DesktopHover
                         if(name=="animations_enabled" && bool.TryParse(value,out b)) settings.AnimationsEnabled=b;
                         if(name=="autoplay_media" && bool.TryParse(value,out b)) settings.AutoPlayMedia=b;
                         if(name=="quiet_hover" && bool.TryParse(value,out b)) settings.QuietHover=b;
+                        if(name=="rounded_corners" && bool.TryParse(value,out b)) settings.RoundedCorners=b;
                         if(name=="hold_key") settings.HoldKey = value=="shift" ? Keys.Shift :
                             value=="ctrl" ? Keys.Control : value=="alt" ? Keys.Alt : Keys.None;
                         if(name=="pinned_display") settings.PinnedDisplay=value;
@@ -221,6 +223,7 @@ namespace DesktopHover
                     MaxWidth,MaxHeight,DelayMs,Upscale.ToString().ToLowerInvariant(),Language,VolumePercent,Theme,SlideIntervalSeconds,AnimationsEnabled.ToString().ToLowerInvariant());
                 text += "autoplay_media=" + AutoPlayMedia.ToString().ToLowerInvariant() + "\r\n";
                 text += "quiet_hover=" + QuietHover.ToString().ToLowerInvariant() + "\r\n";
+                text += "rounded_corners=" + RoundedCorners.ToString().ToLowerInvariant() + "\r\n";
                 text += "hold_key=" + (HoldKey == Keys.Shift ? "shift" : HoldKey == Keys.Control ? "ctrl" :
                     HoldKey == Keys.Alt ? "alt" : "none") + "\r\n";
                 text += "pinned_display=" + PinnedDisplay + "\r\n";

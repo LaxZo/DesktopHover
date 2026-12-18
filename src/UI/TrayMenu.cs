@@ -11,7 +11,7 @@ namespace DesktopHover
         private readonly Func<bool> readPaused;
         private readonly Func<bool> canPin;
         private readonly ToolStripMenuItem pin, autoPlay, loopVideo, fileTypes;
-        private readonly ToolStripMenuItem rules, quiet, hold, display;
+        private readonly ToolStripMenuItem rules, quiet, corners, hold, display;
         private readonly ToolStripMenuItem[] fileTypeItems = new ToolStripMenuItem[5];
         private readonly Action<AppSettings> applySettings;
         private readonly Font menuFont = new Font("Segoe UI", 12, FontStyle.Regular, GraphicsUnit.Pixel);
@@ -95,6 +95,7 @@ namespace DesktopHover
             rules = AddItem(Items, "preview-rules", null);
             Style((ToolStripDropDownMenu)rules.DropDown);
             quiet = AddItem(rules.DropDownItems, "quiet-hover", () => Change(s => s.QuietHover = !s.QuietHover));
+            corners = AddItem(rules.DropDownItems, "rounded-corners", () => Change(s => s.RoundedCorners = !s.RoundedCorners));
             hold = AddItem(rules.DropDownItems, "hold-key", null);
             Style((ToolStripDropDownMenu)hold.DropDown);
             foreach (Keys key in PreviewRuleChoices.Modifiers)
@@ -248,6 +249,8 @@ namespace DesktopHover
             rules.Text = L10n.Text(language, "preview_rules");
             quiet.Text = L10n.Text(language, "quiet_hover");
             quiet.Checked = settings.QuietHover;
+            corners.Text = L10n.Text(language, "rounded_corners");
+            corners.Checked = settings.RoundedCorners;
             hold.Text = L10n.Text(language, "hold_key");
             string[] labels = PreviewRuleChoices.ModifierLabels(language);
             for (int i = 0; i < labels.Length; i++)

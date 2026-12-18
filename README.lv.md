@@ -12,7 +12,10 @@
   <a href="https://github.com/LaxZo/DesktopHover/graphs/contributors"><img height="18" src="https://img.shields.io/github/contributors-anon/LaxZo/DesktopHover?color=daa520" alt="GitHub projekta līdzautori"></a>
 </p>
 
-<p align="center"><a href="README.md">English</a> &nbsp;|&nbsp; <strong>Latviski</strong></p>
+<p align="center">
+  <a href="README.md">English</a> · <strong>Latviešu</strong> · <a href="docs/i18n/README.ru.md">Русский</a> · <a href="docs/i18n/README.uk.md">Українська</a> · <a href="docs/i18n/README.lt.md">Lietuvių</a> · <a href="docs/i18n/README.et.md">Eesti</a> · <a href="docs/i18n/README.fi.md">Suomi</a> · <a href="docs/i18n/README.pl.md">Polski</a> · <a href="docs/i18n/README.de.md">Deutsch</a><br>
+  <a href="docs/i18n/README.es.md">Español</a> · <a href="docs/i18n/README.fr.md">Français</a> · <a href="docs/i18n/README.pt.md">Português (Brasil)</a> · <a href="docs/i18n/README.it.md">Italiano</a> · <a href="docs/i18n/README.tr.md">Türkçe</a> · <a href="docs/i18n/README.id.md">Bahasa Indonesia</a> · <a href="docs/i18n/README.zh.md">简体中文</a> · <a href="docs/i18n/README.ja.md">日本語</a> · <a href="docs/i18n/README.ko.md">한국어</a>
+</p>
 
 <p align="center">
   <strong>Apskati failu, to neatverot.</strong><br>
@@ -45,7 +48,7 @@ Nepieciešama **64 bitu Windows** sistēma, .NET Framework 4.x ar Windows Forms 
 
 Ja vēlies lietotni izmantot bez instalēšanas, glabā `DesktopHover.exe`, [LICENSE](LICENSE) un [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) vienā mapē. Visi trīs faili ir [repozitorija ZIP arhīvā](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip). Priekšskatījumi darbojas Windows darbvirsmā un failu pārlūkā File Explorer.
 
-**v1.12** piesprausto priekšskatījumu vari pagriezt, nemainot failu. Noklikšķini uz mēroga procentiem, lai pārslēgtos starp pilnu attēlu un 100% skatu.
+**v2.0** pievieno 7-Zip un WinRAR arhīvu satura priekšskatīšanu un vienu slēdzi loga un attēla stūru maiņai.
 
 Lejupielādes poga ved uz jaunāko publicēto laidienu. Vecākā [v1.6 laidiena](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) izpildfaila rekvizītos norādīta versija **1.5.2**.
 
@@ -64,6 +67,22 @@ Atjauninot skripts pieprasa parastu aizvēršanos un sagaida iestatījumu saglab
 </details>
 
 ## Ekrānattēli
+
+### Ieskaties 7-Zip vai WinRAR arhīvā
+
+Uzved kursoru uz `.7z`, `.rar` vai `.zip` faila, lai bez atarhivēšanas redzētu failu ceļus un nesaspiestos izmērus. Piemērā mapē ir viens fotoattēls. Lai to atrastu, piespraud logu ar <kbd>Ctrl+Alt+P</kbd>, nospied <kbd>Ctrl+F</kbd> un ieraksti `.png`.
+
+![Arhīvā Fjord.7z ir četri faili. Trešajā rindā redzams Photos/Fjord.png un tā izmērs baitos.](docs/assets/archives/lv.png)
+
+Tabulā redzami pirmie 300 ieraksti. Arhīvā var būt līdz 4096 ierakstiem. 7z un RAR failiem lietotne izmanto Windows arhīvu lasītāju. Ja tas nav pieejams, lietotne meklē 7-Zip mapē `%ProgramFiles%\7-Zip`. Šifrēti failu saraksti, vairākās daļās sadalīti arhīvi un faili virs 512 MiB var nebūt pieejami.
+
+### Izvēlies noapaļotus vai taisnus stūrus
+
+Atver **Iestatījumi → Priekšskatījuma noteikumi → Noapaļoti stūri**. To pašu slēdzi atradīsi, ar labo pogu noklikšķinot uz teknes ikonas un atverot **Priekšskatījuma noteikumus**. Izmaiņas uzreiz redzamas gan logam, gan attēlam, arī piespraustā skatā. Oriģinālam un kopētajam attēlam stūri paliek neskarti.
+
+| Noapaļoti · pēc noklusējuma | Taisni |
+| :---: | :---: |
+| ![Gan fotoattēlam, gan tā rāmim ir noapaļoti stūri.](docs/assets/hover-round.png) | ![Tas pats fotoattēls un rāmis ar taisniem stūriem.](docs/assets/hover-square.png) |
 
 ### Aplūko attēlu 100% mērogā
 
@@ -248,6 +267,7 @@ Iestatījumu loga apakšā atver **Priekšskatījuma noteikumi**. Nospied **F4**
 
 | Noteikums | Darbība |
 | --- | --- |
+| Noapaļoti stūri | Vienlaikus noapaļo attēla un loga stūrus. Izslēdz, lai abi būtu taisni. Maksimizēts logs vienmēr aizpilda visu darba apgabalu. |
 | Skaņa tikai pēc piespraušanas | Pēc kursora uzvešanas audio un video atskaņo bez skaņas. Piespraužot logu, atjaunojas izvēlētais skaļums. Automātisko atskaņošanu regulē atsevišķi. |
 | Turēt, lai priekšskatītu | Izvēlies **Shift**, **Ctrl** vai **Alt**. Atlaižot taustiņu, priekšskatījums pazūd, bet piespraustais logs paliek atvērts. Sākotnēji taustiņš nav jātur. |
 | Piespraustā loga monitors | Izvēlies monitoru pēc Windows piešķirtā nosaukuma un izšķirtspējas. Pēc noklusējuma vai tad, ja izvēlētais monitors ir atvienots, jauns logs atveras monitorā, kurā ir kursors. |
@@ -292,7 +312,7 @@ Tumšajā tēmā melnās un bordo virsmas papildina rozā akcenti. Uzvedot peli,
 | Audio un video | MP3, WAV, FLAC, MP4, MOV, MKV, WebM |
 | Dokumenti un dizains | PDF, Word, Excel, PowerPoint, Photoshop, ar PDF saderīgi Illustrator faili |
 | Teksts, kods un dati | Markdown, C++, JavaScript, Python, JSON, CSV, TSV |
-| Arhīvi, parakstīti dokumenti un fonti | ZIP, EDOC, ASiC-E, TTF, OTF |
+| Arhīvi, parakstīti dokumenti un fonti | 7Z, RAR, ZIP, EDOC, ASiC-E, TTF, OTF |
 
 Dažiem formātiem vajadzīgs Windows kodeks, saglabāts sīktēls vai atsevišķs priekšskatījuma fails. Office dokumentu saturs var būt vienkāršots. Lietotne nepārrēķina formulas un neizpilda makrosus.
 
@@ -307,7 +327,7 @@ Dažiem formātiem vajadzīgs Windows kodeks, saglabāts sīktēls vai atseviš�
 | **Teksts un dati** | TXT, LOG, JSON, YAML, INI, TOML un citi konfigurācijas faili. |
 | **Markdown** | Virsraksti, saraksti, rindkopas ar teksta aplaušanu un atsevišķi koda bloki izvēlētajā tēmā. |
 | **SVG** | Vektoru figūras, līknes, grupas un krāsu pārejas ar caurspīdīgu fonu. |
-| **ZIP, EDOC un ASiC-E** | Failu nosaukumi, mapes un nesaspiestie izmēri bez atarhivēšanas. ZIP formāta parakstītajos konteineros redzami ievietotie dokumenti. Apakšējā joslā ir kopējais failu skaits, tabulā – pirmie 300 ieraksti. Arhīvā var būt līdz 4096 ierakstiem. |
+| **7Z, RAR, ZIP, EDOC un ASiC-E** | Failu ceļi, mapes un nesaspiestie izmēri. Atbalstīti RAR4 un RAR5 arhīvi. Parakstītajos konteineros redzami ievietotie dokumenti. Apakšējā joslā ir kopējais failu skaits, tabulā – pirmie 300 ieraksti. Atsevišķus formātus vari izslēgt sadaļā **Papildu iestatījumi → Dokumenti un dizaina projekti**. |
 | **TTF un OTF** | Fonta saimes nosaukums un dažādu izmēru burtu paraugi, tostarp latviešu burti. |
 | **CSV un TSV** | Tabula ar numurētām rindām un kolonnu burtiem. Piespraustajā logā pārej uz citām kolonnām ar **← / →** vai **Shift un peles ritenīti**. Uzved peli uz šūnas, lai izlasītu tekstu, kas tajā neietilpst. CSV failiem izvēlnē **Atdalītājs** var izvēlēties automātisku noteikšanu, komatu, semikolu vai tabulāciju. Automātiskā noteikšana atpazīst ar semikoliem atdalītus skaitļus, kuros decimāldaļai lietots komats. Manuālā izvēle saglabājas pēc **F5**. Piespraužot citu failu, atkal darbojas automātiskā noteikšana. |
 | **Pirmkods** | C/C++, C#, JavaScript/TypeScript, Python, Java, Go, Rust, Kotlin, Lua, Dart, Swift, PHP, Ruby, SQL, HTML/XML/CSS un saistītie formāti. |
@@ -430,6 +450,7 @@ DesktopHover/
 ├── scripts/                 # Būvēšanas un uzstādīšanas skripti
 ├── tests/                   # Regresijas testi un parauga failu ģeneratori
 ├── docs/assets/             # Ekrānattēli un to izcelsmes apraksts
+├── docs/i18n/               # Īsas pamācības vēl 16 valodās
 ├── DesktopHover.exe         # Portatīvā lietotne
 ├── build.ps1                # Palaiž scripts/build.ps1
 ├── Install.ps1              # Palaiž scripts/Install.ps1

@@ -16,7 +16,7 @@ namespace DesktopHover
 {
     // Keep PDF parsing and installed shell handlers outside the UI process.
     // Both paths share cancellation, bounded output, timeout and worker cleanup.
-    internal static class DocumentPreviewWorker
+    internal static partial class DocumentPreviewWorker
     {
         private const string WorkerArgument = "--shell-thumbnail";
         private const string PdfWorkerArgument = "--pdf-preview";
@@ -206,6 +206,11 @@ namespace DesktopHover
         // Program.Main is STA and calls this before its singleton mutex or tray setup.
         internal static bool TryRunWorker(string[] args)
         {
+            if (args != null && args.Length > 0 && args[0] == ArchiveArgument)
+            {
+                Environment.ExitCode = RunArchiveWorker(args);
+                return true;
+            }
             if (args == null || args.Length == 0 || (args[0] != WorkerArgument && args[0] != PdfWorkerArgument &&
                 args[0] != PowerPointWorkerArgument)) return false;
             bool pdf = args[0] == PdfWorkerArgument;

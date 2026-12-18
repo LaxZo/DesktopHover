@@ -12,7 +12,10 @@
   <a href="https://github.com/LaxZo/DesktopHover/graphs/contributors"><img height="18" src="https://img.shields.io/github/contributors-anon/LaxZo/DesktopHover?color=daa520" alt="GitHub contributors"></a>
 </p>
 
-<p align="center"><strong>English</strong> &nbsp;|&nbsp; <a href="README.lv.md">Latviski</a></p>
+<p align="center">
+  <strong>English</strong> · <a href="README.lv.md">Latviešu</a> · <a href="docs/i18n/README.ru.md">Русский</a> · <a href="docs/i18n/README.uk.md">Українська</a> · <a href="docs/i18n/README.lt.md">Lietuvių</a> · <a href="docs/i18n/README.et.md">Eesti</a> · <a href="docs/i18n/README.fi.md">Suomi</a> · <a href="docs/i18n/README.pl.md">Polski</a> · <a href="docs/i18n/README.de.md">Deutsch</a><br>
+  <a href="docs/i18n/README.es.md">Español</a> · <a href="docs/i18n/README.fr.md">Français</a> · <a href="docs/i18n/README.pt.md">Português (Brasil)</a> · <a href="docs/i18n/README.it.md">Italiano</a> · <a href="docs/i18n/README.tr.md">Türkçe</a> · <a href="docs/i18n/README.id.md">Bahasa Indonesia</a> · <a href="docs/i18n/README.zh.md">简体中文</a> · <a href="docs/i18n/README.ja.md">日本語</a> · <a href="docs/i18n/README.ko.md">한국어</a>
+</p>
 
 <p align="center">
   <strong>Preview a file without opening it.</strong><br>
@@ -45,7 +48,7 @@ Requires **64-bit Windows**, .NET Framework 4.x with Windows Forms and WPF, and 
 
 For a portable copy, keep `DesktopHover.exe`, [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) together. The [repository ZIP](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip) includes all three. Desktop Hover supports the Windows desktop and File Explorer only.
 
-**v1.12** lets you rotate a pinned preview without changing the file. Click the zoom percentage to switch between the whole image and a 100% view.
+**v2.0** adds 7-Zip and WinRAR archive listings and a single switch for the corners of the preview window and image.
 
 The download button points to the latest published release. The older [v1.6 download](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) displays **1.5.2** in its file properties.
 
@@ -64,6 +67,22 @@ Updates request a normal exit and wait for settings saves and preview/Explorer h
 </details>
 
 ## Screenshots
+
+### Look inside a 7-Zip or WinRAR archive
+
+Hover over a `.7z`, `.rar` or `.zip` file to see paths and uncompressed sizes without extracting anything. In this example, the folder contains one photo. To find it, pin the preview with <kbd>Ctrl+Alt+P</kbd>, press <kbd>Ctrl+F</kbd> and type `.png`.
+
+![Fjord.7z contains four files. The third row shows Photos/Fjord.png and its size in bytes.](docs/assets/archives/en.png)
+
+The table shows up to 300 entries from archives with at most 4,096 entries. For 7z and RAR, Desktop Hover uses the Windows archive reader. If that reader is missing, it looks for 7-Zip in `%ProgramFiles%\7-Zip`. Encrypted file lists, split archives and files above 512 MiB may be unavailable.
+
+### Choose rounded or square corners
+
+Open **Settings → Preview rules → Rounded corners** or right-click the tray icon and open **Preview rules**. The switch changes both the window and the image immediately, including pinned previews. The original image and clipboard copy keep all their pixels.
+
+| Rounded · default | Square |
+| :---: | :---: |
+| ![The photo and its frame have matching rounded corners.](docs/assets/hover-round.png) | ![The same photo and frame with square corners.](docs/assets/hover-square.png) |
 
 ### Inspect an image at 100%
 
@@ -248,6 +267,7 @@ Open **Preview rules** at the bottom of Settings. Press **F4** to open a focused
 
 | Preview rule | Effect |
 | --- | --- |
+| Rounded corners | Round the image and window together. Turn off to show square corners. A maximized window always fills the work area. |
 | Sound only when pinned | Mute audio and video on hover. Pinning uses your chosen volume. Autoplay stays a separate setting. |
 | Hold to preview | Choose **Shift**, **Ctrl** or **Alt**. Releasing the key hides the hover preview and leaves the pinned window open. The default requires no key. |
 | Pinned window display | Choose a display by Windows name and resolution. A new window opens on the pointer's display by default or if the selected display is disconnected. |
@@ -292,7 +312,7 @@ The dark theme pairs black and burgundy surfaces with rose accents. Buttons chan
 | Audio and video | MP3, WAV, FLAC, MP4, MOV, MKV, WebM |
 | Documents and design | PDF, Word, Excel, PowerPoint, Photoshop, PDF-compatible Illustrator files |
 | Text, code and data | Markdown, C++, JavaScript, Python, JSON, CSV, TSV |
-| Archives, signed containers and fonts | ZIP, EDOC, ASiC-E, TTF, OTF |
+| Archives, signed containers and fonts | 7Z, RAR, ZIP, EDOC, ASiC-E, TTF, OTF |
 
 Some formats need a Windows codec, a saved thumbnail or a separate preview file. Office previews can show simplified content. Formulas and macros never run.
 
@@ -307,7 +327,7 @@ Some formats need a Windows codec, a saved thumbnail or a separate preview file.
 | **Text & data** | TXT, LOG, JSON, YAML, INI, TOML and other configuration files. |
 | **Markdown** | Headings, lists, wrapped paragraphs and fenced code blocks in the current theme. |
 | **SVG** | Static vector shapes, paths, groups and gradients with transparent backgrounds. |
-| **ZIP, EDOC & ASiC-E** | Browse names, folders and uncompressed sizes without extracting files. ZIP-based signed containers list the enclosed documents. The footer counts all files in the directory, and the table shows the first 300 entries. Archives can contain up to 4,096 entries. |
+| **7Z, RAR, ZIP, EDOC & ASiC-E** | Browse paths, folders and uncompressed sizes. Supports RAR4 and RAR5. Signed containers list the enclosed documents. The footer counts all files and the table shows the first 300 entries. Disable individual formats under **Advanced settings → Documents and design projects**. |
 | **TTF & OTF** | Family name and letter samples at several sizes, including Latvian characters. |
 | **CSV & TSV** | A table with numbered rows and lettered columns. Use **← / →** or **Shift + mouse wheel** to reach more columns in a pinned window. Hover over a cell to read clipped text. For CSV, the **Delimiter** menu offers automatic detection, comma, semicolon and tab. Automatic detection handles semicolon-separated numbers with decimal commas. A manual choice survives **F5** and resets when you pin another file. |
 | **Source code** | C/C++, C#, JavaScript/TypeScript, Python, Java, Go, Rust, Kotlin, Lua, Dart, Swift, PHP, Ruby, SQL, HTML/XML/CSS and related formats. |
@@ -430,6 +450,7 @@ DesktopHover/
 ├── scripts/                 # Build and installation implementations
 ├── tests/                   # Regression tests and sample file generators
 ├── docs/assets/             # Screenshots and their provenance
+├── docs/i18n/               # Quick-start guides in 16 additional languages
 ├── DesktopHover.exe         # Portable application
 ├── build.ps1                # Shortcut to scripts/build.ps1
 ├── Install.ps1              # Shortcut to scripts/Install.ps1
@@ -455,6 +476,7 @@ Start with `src/App/Program.cs` for the application lifecycle or `src/Preview/Pr
 | [MediaPlayback.cs](src/Preview/MediaPlayback.cs) | Audio/video playback using Windows media support. |
 | [TextPreviewContent.cs](src/Preview/TextPreviewContent.cs) | Bounded text loading, encoding detection and syntax tokens. |
 | [DocumentPreviewContent.cs](src/Preview/Documents/DocumentPreviewContent.cs), [DocumentArchiveGuard.cs](src/Preview/Documents/DocumentArchiveGuard.cs) | Document routing, limits and bounded ZIP validation. |
+| [ArchiveListing.cs](src/Preview/Documents/ArchiveListing.cs), [DocumentPreviewWorker.Archive.cs](src/Windows/DocumentPreviewWorker.Archive.cs) | Archive tables, 7z and RAR directory reads in a separate process, cancellation and output limits. |
 | [OfficePreviewReader.cs](src/Preview/Documents/OfficePreviewReader.cs), [AdobePreviewReader.cs](src/Preview/Documents/AdobePreviewReader.cs) | Local document content and embedded project-image readers. |
 | [PdfPreviewReader.cs](src/Preview/Documents/PdfPreviewReader.cs) | Render PDF pages with Windows.Data.Pdf. |
 | [DocumentPreviewWorker.cs](src/Windows/DocumentPreviewWorker.cs) | Shared PDF/PowerPoint/thumbnail helper process with cancellation, timeout and output limits. |

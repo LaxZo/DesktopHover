@@ -137,6 +137,8 @@ namespace DesktopHover
                 var rules = (ToolStripMenuItem)tray.Items["preview-rules"];
                 rules.ShowDropDown(); Pump(30);
                 var quiet = (ToolStripMenuItem)rules.DropDownItems["quiet-hover"];
+                var corners = (ToolStripMenuItem)rules.DropDownItems["rounded-corners"];
+                Check(corners.Checked && corners.Text == "Rounded corners", "tray reflects the rounded preview default");
                 var hold = (ToolStripMenuItem)rules.DropDownItems["hold-key"];
                 var display = (ToolStripMenuItem)rules.DropDownItems["pin-display"];
                 Check(rules.DropDown.Visible && screen.WorkingArea.Contains(rules.DropDown.Bounds) &&
@@ -162,6 +164,9 @@ namespace DesktopHover
                 Check(((ToolStripMenuItem)display.DropDownItems[0]).Checked, "the pointer option reflects the unplugged monitor fallback");
                 display.DropDownItems[0].PerformClick(); hold.DropDownItems[0].PerformClick(); quiet.PerformClick();
                 Check(settings.PinnedDisplay == "" && settings.HoldKey == Keys.None && !settings.QuietHover, "tray restores default rules");
+                corners.PerformClick(); tray.RefreshState();
+                Check(!settings.RoundedCorners && !corners.Checked && corners.Text == "Noapaļoti stūri",
+                    "tray changes both sets of corners in the selected language");
             }
             UiMotion.Enabled = true;
         }

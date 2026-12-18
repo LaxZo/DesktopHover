@@ -1,0 +1,50 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/showcase/title-dark.png">
+    <img src="../assets/showcase/title-light.png" width="430" alt="Desktop Hover">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="../../README.md">English</a> · <a href="../../README.lv.md">Latviešu</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.lt.md">Lietuvių</a> · <a href="README.et.md">Eesti</a> · <a href="README.fi.md">Suomi</a> · <a href="README.pl.md">Polski</a> · <a href="README.de.md">Deutsch</a><br>
+  <a href="README.es.md">Español</a> · <strong>Français</strong> · <a href="README.pt.md">Português (Brasil)</a> · <a href="README.it.md">Italiano</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.zh.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
+</p>
+
+<p align="center"><strong>Prévisualisez vos fichiers sans les ouvrir.</strong></p>
+
+<p align="center"><a href="https://github.com/LaxZo/DesktopHover/releases/latest/download/DesktopHover.exe"><strong>↓ Télécharger Desktop Hover · Windows x64</strong></a></p>
+
+Lancez **DesktopHover.exe**. Sur le bureau ou dans l’Explorateur de fichiers, survolez une photo, un document ou une vidéo. Éloignez le pointeur pour fermer l’aperçu. Cliquez sur l’icône dans la zone de notification pour ouvrir les paramètres.
+
+![Desktop Hover · Fjord.png](../assets/showcase/hover.webp)
+
+## 7-Zip · WinRAR · ZIP
+
+Survolez une archive **.7z**, **.rar** ou **.zip** pour voir les dossiers, les chemins et les tailles avant compression. Pour retrouver une photo sans extraire les fichiers, épinglez l’aperçu, appuyez sur **Ctrl+F** et saisissez **.png**.
+
+![Chemin · Taille · Fjord.7z](../assets/archives/fr.png)
+
+Le tableau affiche les 300 premières entrées sur un maximum de 4 096. Pour les formats 7z et RAR, l’application utilise le lecteur de Windows ou 7-Zip, s’il est installé. Les listes de fichiers chiffrées peuvent être illisibles.
+
+## Coins arrondis
+
+**Paramètres → Règles d’aperçu → Coins arrondis**
+
+Par défaut, les coins de la fenêtre et de l’image sont arrondis. Le changement est immédiat, même dans une fenêtre épinglée. Désactivez pour des angles droits sur la fenêtre et l’image.
+
+| Coins arrondis | Angles droits |
+| :---: | :---: |
+| ![Coins arrondis](../assets/hover-round.png) | ![Angles droits](../assets/hover-square.png) |
+
+## Raccourcis clavier
+
+- <kbd>Ctrl+Alt+P</kbd> · Épingler le dernier aperçu.
+- <kbd>Ctrl+Alt+H</kbd> · Suspendre ou réactiver les aperçus.
+- <kbd>Ctrl+K</kbd> · Trouver un autre fichier dans le même dossier.
+- <kbd>Ctrl+F</kbd> · Rechercher dans le texte ou dans la liste des fichiers de l’archive.
+- <kbd>1</kbd> / <kbd>0</kbd> · Afficher l’image à 100 % ou l’adapter à la fenêtre.
+- <kbd>Esc</kbd> · Fermer la recherche, puis la fenêtre.
+
+L’application fonctionne avec les fichiers locaux sous Windows 64 bits. Téléchargez d’abord les fichiers stockés uniquement dans le cloud. Pour désactiver certains formats, ouvrez **Paramètres avancés**.
+
+[English](../../README.md) · [Latviešu](../../README.lv.md) · [GitHub Releases](https://github.com/LaxZo/DesktopHover/releases) · [MIT](../../LICENSE)

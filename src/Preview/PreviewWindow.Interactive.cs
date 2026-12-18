@@ -130,7 +130,11 @@ namespace DesktopHover
 
         private void PositionContent(Point cursor, Rectangle item, Rectangle area)
         {
-            if (!interactive) Location = ChooseLocation(cursor, item, area, Size, Px(18));
+            if (!interactive)
+            {
+                UpdatePreviewRegion();
+                Location = ChooseLocation(cursor, item, area, Size, Px(18));
+            }
             else LayoutInteractive();
         }
 

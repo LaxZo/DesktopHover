@@ -59,6 +59,13 @@ namespace DesktopHover
                     target.WorkingArea.Contains(rules.Bounds), "rules open on the same display in the current language");
                 var hold = Field<WorksheetPicker>(rules, "hold");
                 var displays = Field<WorksheetPicker>(rules, "display");
+                var corners = Field<HoverToggle>(rules, "corners");
+                Check(corners.Checked && corners.Text == "Noapaļoti stūri" && !corners.Bounds.IntersectsWith(hold.Bounds),
+                    "the rounded preview option defaults on and fits above the key selector");
+                corners.PerformClick();
+                Check(!AppSettings.Load(storage).RoundedCorners && !corners.Checked, "square corners persist immediately");
+                corners.PerformClick();
+                Check(AppSettings.Load(storage).RoundedCorners && corners.Checked, "round corners persist immediately");
                 hold.SelectedIndex = 1;
                 Field<HoverToggle>(rules, "quiet").PerformClick();
                 displays.SelectedIndex = Array.FindIndex(Screen.AllScreens, s => s.DeviceName == target.DeviceName) + 1;

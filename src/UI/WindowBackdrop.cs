@@ -13,6 +13,7 @@ namespace DesktopHover
         private static readonly ConditionalWeakTable<Form, WindowBackdrop> windows = new ConditionalWeakTable<Form, WindowBackdrop>();
         private readonly Form window;
         private bool requested, active, applying, configured;
+        private bool? rounded;
         private int acrylicTint;
 
         private WindowBackdrop(Form window)
@@ -23,12 +24,14 @@ namespace DesktopHover
             window.Disposed += Disposed;
             if (window.IsHandleCreated) AssignHandle(window.Handle);
         }
-        internal static void Apply(Form window, string theme)
+        internal static void Apply(Form window, string theme, bool? rounded = null)
         {
             WindowBackdrop backdrop = windows.GetValue(window, form => new WindowBackdrop(form));
             bool glass = AppSettings.NormalizeTheme(theme) == "glass";
             int tint = unchecked((int)0xB8000000) | ColorTranslator.ToWin32(Brand.AcrylicTint);
-            if (backdrop.configured && backdrop.requested == glass && (!glass || backdrop.acrylicTint == tint)) return;
+            if (backdrop.configured && backdrop.requested == glass && backdrop.rounded == rounded &&
+                (!glass || backdrop.acrylicTint == tint)) return;
+            backdrop.rounded = rounded;
             backdrop.acrylicTint = tint;
             backdrop.configured = true; backdrop.requested = glass;
             // Layered-window fades obscure the DWM material; contents stay opaque.
@@ -103,7 +106,7 @@ namespace DesktopHover
                 // A WinForms Region clips the app's pixels, but the acrylic layer
                 // still fills a rectangle. Ask DWM to round the composited window
                 // too; it automatically keeps maximized windows square.
-                int corners = active ? 2 : 0; // DWMWCP_ROUND / DWMWCP_DEFAULT
+                int corners = rounded.HasValue ? (rounded.Value ? 2 : 1) : (active ? 2 : 0);
                 DwmSetWindowAttribute(Handle, 33, ref corners, 4); // WINDOW_CORNER_PREFERENCE
             }
             catch (DllNotFoundException) { active = false; }

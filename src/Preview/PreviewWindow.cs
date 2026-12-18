@@ -118,7 +118,8 @@ namespace DesktopHover
                 UiDrawing.RefreshNativeTheme(textHorizontal);
                 if (mediaMute != null) mediaMute.Invalidate();
             }
-            WindowBackdrop.Apply(this, settings.Theme);
+            WindowBackdrop.Apply(this, settings.Theme, settings.RoundedCorners);
+            UpdatePreviewRegion();
             BackColor=Brand.Background;
             ForeColor=Brand.Text;
             maximumPreviewWidth=interactive ? Math.Max(640, settings.MaxWidth) : settings.MaxWidth;
@@ -601,7 +602,7 @@ namespace DesktopHover
         private void PaintDocumentCard(Graphics graphics)
         {
             if (!interactive || !WindowBackdrop.IsActive(this))
-                using (var background = new SolidBrush(Brand.Surface)) graphics.FillRectangle(background, imageArea);
+                SettingsWindow.FillRound(graphics, imageArea, InnerRadius(imageArea), Brand.Surface);
             var flags = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix;
             int centerX = imageArea.Left + imageArea.Width / 2;
             int top = imageArea.Top + Px(24);
@@ -719,7 +720,7 @@ namespace DesktopHover
             GraphicsState state = graphics.Save();
             try
             {
-                graphics.SetClip(imageArea, CombineMode.Intersect);
+                ClipPreviewContent(graphics, imageArea);
                 graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
                 using (var background = new SolidBrush(Brand.EditorBackground)) graphics.FillRectangle(background, imageArea);
                 if (textPreview.TableRows != null && textPreview.RowCount > 0) { PaintTable(graphics); return; }
@@ -1087,8 +1088,38 @@ namespace DesktopHover
                 PaintFooter(graphics);
                 return;
             }
+            Rectangle displayed = ZoomedImageArea();
+            Rectangle visible = interactive ? Rectangle.Intersect(displayed, viewport) : imageArea;
+            if (visible.Width > 0 && visible.Height > 0)
+            {
+                GraphicsState imageState = graphics.Save();
+                try
+                {
+                    // The transparent pixels and the image share the same inner edge.
+                    ClipPreviewContent(graphics, visible);
+                    PaintImageSurface(graphics, visible, displayed);
+                }
+                finally { graphics.Restore(imageState); }
+            }
+            PaintFooter(graphics);
+        }
+
+        private int InnerRadius(Rectangle area)
+        {
+            // Match the outer radius minus the hover inset. Keep small icons legible.
+            return previewSettings.RoundedCorners ? Math.Min(Px(12) - Px(3), Math.Min(area.Width, area.Height) / 4) : 0;
+        }
+
+        private void ClipPreviewContent(Graphics graphics, Rectangle area)
+        {
+            int radius = InnerRadius(area);
+            if (radius == 0) graphics.SetClip(area, CombineMode.Intersect);
+            else using (var path = Brand.RoundRect(area, radius)) graphics.SetClip(path, CombineMode.Intersect);
+        }
+
+        private void PaintImageSurface(Graphics graphics, Rectangle checkerArea, Rectangle displayed)
+        {
             int checker = Px(10);
-            Rectangle checkerArea = interactive ? Rectangle.Intersect(ZoomedImageArea(), viewport) : imageArea;
             using (SolidBrush first = new SolidBrush(Brand.CheckerFirst))
             using (SolidBrush second = new SolidBrush(Brand.CheckerSecond))
             {
@@ -1111,12 +1142,7 @@ namespace DesktopHover
             graphics.CompositingQuality = CompositingQuality.HighQuality;
             graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
             graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
-            GraphicsState imageState = graphics.Save();
-            graphics.SetClip(interactive ? viewport : imageArea, CombineMode.Intersect);
-            DrawPreviewImage(graphics, ZoomedImageArea());
-            graphics.Restore(imageState);
-
-            PaintFooter(graphics);
+            DrawPreviewImage(graphics, displayed);
         }
 
         private void PaintMedia(Graphics graphics)
@@ -1125,7 +1151,7 @@ namespace DesktopHover
             if (media != null && media.IsOpen && media.HasVideo) return;
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
             if (!interactive || !WindowBackdrop.IsActive(this))
-                SettingsWindow.FillRound(graphics, imageArea, Px(9), Brand.Surface);
+                SettingsWindow.FillRound(graphics, imageArea, InnerRadius(imageArea), Brand.Surface);
             string title = L10n.Text(language, mediaKind == MediaKind.Video ? "video_preview" : "audio_preview");
             TextFormatFlags flags = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
                 TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;
@@ -1169,7 +1195,15 @@ namespace DesktopHover
             TextRenderer.DrawText(graphics, description, descriptionFont, descriptionArea,
                 Brand.Muted, textFlags);
             using (System.Drawing.Pen border = new System.Drawing.Pen(Brand.Border))
-                graphics.DrawRectangle(border, 0, 0, Width - 1, Height - 1);
+            {
+                if (!previewSettings.RoundedCorners) graphics.DrawRectangle(border, 0, 0, Width - 1, Height - 1);
+                else
+                {
+                    graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                    using (var path = Brand.RoundRect(new RectangleF(.5f, .5f, Width - 1, Height - 1), Px(12)))
+                        graphics.DrawPath(border, path);
+                }
+            }
         }
 
         protected override void WndProc(ref Message message)

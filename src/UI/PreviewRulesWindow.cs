@@ -35,7 +35,7 @@ namespace DesktopHover
         private readonly float scale;
         private readonly Font body, heading, small;
         private readonly Label title, keyLabel, screenLabel, folderLabel, hint, status;
-        private readonly HoverToggle quiet;
+        private readonly HoverToggle quiet, corners;
         private readonly WorksheetPicker hold, display;
         private readonly ListBox folders;
         private readonly HoverButton add, remove;
@@ -66,6 +66,7 @@ namespace DesktopHover
             content = new Panel { AutoScroll = true };
             Controls.AddRange(new Control[] { title, close, content });
             quiet = new HoverToggle { Name = "quiet-hover", UiScale = scale };
+            corners = new HoverToggle { Name = "rounded-corners", UiScale = scale };
             hold = new WorksheetPicker { Name = "hold-key" };
             display = new WorksheetPicker { Name = "pin-display" };
             hold.SetMetrics(scale, body); display.SetMetrics(scale, body);
@@ -77,9 +78,10 @@ namespace DesktopHover
             folders.DrawItem += DrawFolder;
             add = new HoverButton { Compact = true, UiScale = scale, Name = "add-folder" };
             remove = new HoverButton { Compact = true, UiScale = scale, Name = "remove-folder" };
-            content.Controls.AddRange(new Control[] { quiet, keyLabel, hold, screenLabel, display,
+            content.Controls.AddRange(new Control[] { quiet, corners, keyLabel, hold, screenLabel, display,
                 folderLabel, hint, folders, add, remove, status });
             quiet.Click += delegate { change(s => s.QuietHover = !s.QuietHover); };
+            corners.Click += delegate { change(s => s.RoundedCorners = !s.RoundedCorners); };
             hold.SelectedIndexChanged += delegate
             {
                 if (syncing || hold.SelectedIndex < 0) return;
@@ -145,6 +147,9 @@ namespace DesktopHover
                 quiet.Text = quiet.AccessibleName = T("quiet_hover");
                 quiet.Detail = quiet.AccessibleDescription = T("quiet_detail");
                 quiet.DefaultActionText = T("toggle"); quiet.Checked = settings.QuietHover;
+                corners.Text = corners.AccessibleName = T("rounded_corners");
+                corners.Detail = corners.AccessibleDescription = T("corners_detail");
+                corners.DefaultActionText = T("toggle"); corners.Checked = settings.RoundedCorners;
                 keyLabel.Text = hold.AccessibleName = T("hold_key");
                 hold.SetChoices(PreviewRuleChoices.ModifierLabels(settings.Language),
                     Math.Max(0, Array.IndexOf(PreviewRuleChoices.Modifiers, settings.HoldKey)));
@@ -179,25 +184,26 @@ namespace DesktopHover
         internal void ShowFor(Form owner)
         {
             Rectangle work = Screen.FromControl(owner).WorkingArea;
-            ClientSize = new Size(Math.Min(Px(590), work.Width - Px(24)), Math.Min(Px(496), work.Height - Px(24)));
+            ClientSize = new Size(Math.Min(Px(590), work.Width - Px(24)), Math.Min(Px(548), work.Height - Px(24)));
             Location = new Point(Math.Max(work.Left, Math.Min(work.Right - Width, owner.Left + (owner.Width - Width) / 2)),
                 Math.Max(work.Top, Math.Min(work.Bottom - Height, owner.Top + (owner.Height - Height) / 2)));
             title.SetBounds(Px(22), Px(10), Width - Px(84), Px(36));
             close.SetBounds(Width - Px(54), Px(10), Px(38), Px(32));
             content.SetBounds(Px(22), Px(54), Width - Px(44), Height - Px(64));
-            int width = content.Width - (content.Height < Px(430) ? SystemInformation.VerticalScrollBarWidth : 0);
+            int width = content.Width - (content.Height < Px(482) ? SystemInformation.VerticalScrollBarWidth : 0);
             int split = width / 2;
             quiet.SetBounds(0, 0, width, Px(44));
-            keyLabel.SetBounds(0, Px(58), split, Px(32));
-            screenLabel.SetBounds(0, Px(102), split, Px(32));
-            hold.SetBounds(split, Px(59), width - split, Px(32));
-            display.SetBounds(split, Px(103), width - split, Px(32));
-            folderLabel.SetBounds(0, Px(152), width, Px(24));
-            hint.SetBounds(0, Px(176), width, Px(22));
-            folders.SetBounds(0, Px(205), width, Px(132));
-            add.SetBounds(0, Px(350), split - Px(4), Px(34));
-            remove.SetBounds(split + Px(4), Px(350), width - split - Px(4), Px(34));
-            status.SetBounds(0, Px(394), width, Px(26));
+            corners.SetBounds(0, Px(52), width, Px(44));
+            keyLabel.SetBounds(0, Px(110), split, Px(32));
+            screenLabel.SetBounds(0, Px(154), split, Px(32));
+            hold.SetBounds(split, Px(111), width - split, Px(32));
+            display.SetBounds(split, Px(155), width - split, Px(32));
+            folderLabel.SetBounds(0, Px(204), width, Px(24));
+            hint.SetBounds(0, Px(228), width, Px(22));
+            folders.SetBounds(0, Px(257), width, Px(132));
+            add.SetBounds(0, Px(402), split - Px(4), Px(34));
+            remove.SetBounds(split + Px(4), Px(402), width - split - Px(4), Px(34));
+            status.SetBounds(0, Px(446), width, Px(26));
             using (var path = Brand.RoundRect(new RectangleF(0, 0, Width, Height), Px(12)))
             { Region = new Region(path); }
             Show(owner);
