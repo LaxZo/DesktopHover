@@ -28,6 +28,9 @@ namespace DesktopHover
         private readonly HoverButton languagePicker, themeToggle, githubProject, advancedButton;
         private readonly HoverButton logButton, toggleShortcutButton, pinShortcutButton, rulesButton;
         private PreviewRulesWindow rulesWindow;
+        private readonly HoverButton personalizeButton;
+        private PersonalizationWindow personalization;
+        internal ReleaseChecker Releases;
         private ContextMenuStrip shortcutMenu;
         private bool toggleRegistered = true, pinRegistered = true;
         private AdvancedSettingsWindow advancedWindow;
@@ -314,6 +317,9 @@ namespace DesktopHover
                 rulesWindow.ShowFor(this);
             };
             Controls.Add(rulesButton);
+            personalizeButton = new HoverButton { Name = "personalize", Compact = true };
+            personalizeButton.Click += delegate { ShowPersonalization(0); };
+            Controls.Add(personalizeButton);
             logButton = new HoverButton { Name = "open-error-log", Compact = true };
             logButton.Click += delegate { OpenLog(); };
             toggleShortcutButton = new HoverButton { Name = "change-toggle-shortcut", Compact = true };
@@ -328,6 +334,38 @@ namespace DesktopHover
             InitializeChrome();
             layoutReady = true;
             ArrangeSettings();
+        }
+
+        internal void ShowPersonalization(int page)
+        {
+            FlushSettings();
+            if (personalization == null || personalization.IsDisposed)
+            {
+                personalization = new PersonalizationWindow(settings, uiScale, Releases, delegate(AppSettings next)
+                {
+                    FlushSettings();
+                    settings = next.Clone();
+                    return Apply();
+                });
+                personalization.FormClosed += delegate { personalization = null; };
+                personalization.Activated += delegate { FlushSettings(); };
+                personalization.ShowFor(this, page);
+            }
+            else { personalization.SelectPage(page); personalization.Activate(); }
+        }
+
+        internal static void OpenReleases(string language)
+        {
+            try
+            {
+                using (Process browser = Process.Start(new ProcessStartInfo(ReleaseChecker.Page) { UseShellExecute = true })) { }
+            }
+            catch (Exception error)
+            {
+                AppLog.Write("Opening releases", error);
+                AppNotice.Show(null, L10n.Text(language, "project_link_error") + "\r\n" + ReleaseChecker.Page,
+                    "Desktop Hover", MessageBoxIcon.Information);
+            }
         }
 
         private void ShowAdvancedSettings()
@@ -461,6 +499,7 @@ namespace DesktopHover
         {
             if (advancedWindow != null) advancedWindow.Close();
             if (rulesWindow != null) rulesWindow.Close();
+            if (personalization != null) personalization.Close();
             FlushSettings(); base.OnFormClosing(e);
         }
 
@@ -536,7 +575,7 @@ namespace DesktopHover
             syncing = true;
             UiMotion.Enabled = settings.AnimationsEnabled;
             settings.Language = L10n.Normalize(settings.Language);
-            Brand.SetTheme(settings.Theme, settings.UseWindowsAccent);
+            Brand.SetTheme(settings);
             WindowBackdrop.Apply(this, settings.Theme);
             BackColor = Brand.Background;
             ForeColor = Brand.Text;
@@ -555,6 +594,7 @@ namespace DesktopHover
             githubProject.AccessibleName = T("project_link");
             advancedButton.Text = advancedButton.AccessibleName = T("advanced_settings");
             rulesButton.Text = rulesButton.AccessibleName = T("preview_rules");
+            personalizeButton.Text = personalizeButton.AccessibleName = T("personalize");
             logButton.Text = logButton.AccessibleName = T("open_log");
             UpdateShortcutButton(toggleShortcutButton, "shortcut_toggle", settings.ToggleShortcut, toggleRegistered);
             UpdateShortcutButton(pinShortcutButton, "shortcut_pin", settings.PinShortcut, pinRegistered);
@@ -636,6 +676,7 @@ namespace DesktopHover
             syncing = false;
             if (advancedWindow != null && !advancedWindow.IsDisposed) advancedWindow.UpdateSettings(settings);
             if (rulesWindow != null && !rulesWindow.IsDisposed) rulesWindow.UpdateSettings(settings);
+            if (personalization != null && !personalization.IsDisposed) personalization.UpdateSettings(settings);
             Invalidate(true);
         }
 
@@ -714,8 +755,12 @@ namespace DesktopHover
 
         private Rectangle ControlBounds(Control control, Rectangle original)
         {
-            if (control == rulesButton) return Rectangle.Round(new RectangleF(wideLayout ? 56 + columnWidth : 24,
-                wideLayout ? 708 : 1278, columnWidth, 32));
+            if (control == rulesButton || control == personalizeButton)
+            {
+                float half = (columnWidth - 8) / 2;
+                float x = (wideLayout ? 56 + columnWidth : 24) + (control == rulesButton ? 0 : half + 8);
+                return Rectangle.Round(new RectangleF(x, wideLayout ? 708 : 1278, half, 32));
+            }
             if (wideLayout && control is HoverToggle)
             {
                 int index = Array.IndexOf(typeToggles, (HoverToggle)control);
@@ -881,6 +926,7 @@ namespace DesktopHover
                 if (shortcutMenu != null) shortcutMenu.Dispose();
                 if (advancedWindow != null) advancedWindow.Dispose();
                 if (rulesWindow != null) rulesWindow.Dispose();
+                if (personalization != null) personalization.Dispose();
                 if (windowMotion != null) windowMotion.Dispose();
                 languageMenu.Dispose(); themeMenu.Dispose();
                 windowToolTip.Dispose();

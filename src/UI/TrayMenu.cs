@@ -191,7 +191,7 @@ namespace DesktopHover
         {
             AppSettings current = readSettings();
             UiMotion.Enabled = current.AnimationsEnabled;
-            Brand.SetTheme(current.Theme, current.UseWindowsAccent);
+            Brand.SetTheme(current);
             RefreshRules(current);
             RefreshColors(this);
             string language = current.Language;

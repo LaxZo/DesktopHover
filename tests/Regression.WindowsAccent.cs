@@ -60,7 +60,7 @@ namespace DesktopHover
                 File.WriteAllText(file, "Accent preview");
                 typeof(HoverContext).GetField("lastPreview", Private).SetValue(context, new HoverItem { Path = file });
                 Call(context, "PinPreview");
-                var pinned = Field<PreviewWindow>(context, "pinnedWindow");
+                var pinned = Field<System.Collections.Generic.List<PreviewWindow>>(context, "pins")[0];
                 preview.Configure(new AppSettings()); pinned.Configure(new AppSettings());
                 Action notify = delegate { Call(context, "WindowsColorsChanged", WindowsAccent.Source, null); };
                 var worker = new Thread(new ThreadStart(notify)); worker.Start(); worker.Join();

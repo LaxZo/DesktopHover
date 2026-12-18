@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Threading;
@@ -85,6 +86,7 @@ namespace DesktopHover
                 if(!created) { OpenSettingsEvent.Set(); return; }
                 using(var context=new HoverContext())
                 {
+                    context.StartServices(AppSettings.DefaultPath);
                     if(args.Length==1 && args[0]=="--settings") OpenSettingsEvent.Set();
                     Application.Run(context);
                 }
@@ -101,7 +103,7 @@ namespace DesktopHover
         private readonly ShellInfoTipSuppressor infoTips;
         private AppSettings settings;
         private SettingsWindow settingsWindow;
-        private PreviewWindow pinnedWindow;
+        private readonly List<PreviewWindow> pins = new List<PreviewWindow>();
         private HoverItem lastPreview;
         private PreviewWindow.PlaybackBookmark lastPlayback;
         private readonly AppHotkeys hotkeys;
@@ -120,13 +122,15 @@ namespace DesktopHover
         private bool resultReady;
         private DateTime moved=DateTime.UtcNow, lastCheck=DateTime.MinValue;
         private int delay=450;
+        private ReleaseChecker releases;
+        private string welcomePath;
         internal HoverContext()
         {
             // Create the handle on the UI thread before the worker starts.
             IntPtr ignored=preview.Handle;
             settings=AppSettings.Load();
             settings.StartWithWindows=Startup.IsEnabled();
-            delay=settings.DelayMs;
+            delay=settings.EarliestDelay;
             preview.Configure(settings);
             trayIcon=Brand.CreateIcon();
             tray=new NotifyIcon {Icon=trayIcon,Visible=true};
@@ -153,7 +157,23 @@ namespace DesktopHover
             timer.Start();
             WatchWindowsAccent(settings.UseWindowsAccent);
         }
+        internal void StartServices(string path)
+        {
+            if (!File.Exists(path)) welcomePath = path;
+            releases = new ReleaseChecker(Path.Combine(Path.GetDirectoryName(path), "release-cache.txt"));
+            releases.Notification += delegate(string tag)
+            {
+                tray.ShowBalloonTip(8000, "Desktop Hover " + tag, L10n.Text(settings.Language, "update_ready"), ToolTipIcon.Info);
+            };
+            tray.BalloonTipClicked += delegate { SettingsWindow.OpenReleases(settings.Language); };
+        }
+
         private void ShowSettings()
+        {
+            ShowSettingsAt(Cursor.Position);
+        }
+
+        private void ShowSettingsAt(Point location)
         {
             Reset();
             if(settingsWindow==null || settingsWindow.IsDisposed)
@@ -161,22 +181,48 @@ namespace DesktopHover
                 settings.StartWithWindows=Startup.IsEnabled();
                 settingsWindow=new SettingsWindow(settings.Clone(),paused,ApplySettings,
                     SetPaused);
+                settingsWindow.Releases = releases;
             }
             settingsWindow.SetHotkeyState(hotkeys.ToggleRegistered, hotkeys.PinRegistered);
             settingsWindow.UpdatePaused(paused);
-            settingsWindow.ShowCentered(Cursor.Position);
+            settingsWindow.ShowCentered(location);
+            if (welcomePath != null)
+            {
+                string path = welcomePath;
+                welcomePath = null;
+                settingsWindow.ShowPersonalization(3);
+                try { if (!File.Exists(path)) settings.Save(path); }
+                catch (Exception error) { AppLog.Write("Saving initial preferences", error); }
+            }
         }
         private void PinPreview()
         {
             if (lastPreview == null || !settings.Allows(lastPreview.Path) || !ShellResolver.IsLocalFile(lastPreview.Path)) return;
             Reset();
-            if (pinnedWindow == null || pinnedWindow.IsDisposed)
+            var existing = pins.Find(p => String.Equals(p.CurrentPath, lastPreview.Path, StringComparison.OrdinalIgnoreCase));
+            if (existing != null)
             {
-                pinnedWindow = new PreviewWindow(true);
-                pinnedWindow.FormClosed += delegate { pinnedWindow = null; };
+                existing.PinFile(lastPreview, lastPlayback);
+                return;
             }
-            pinnedWindow.Configure(settings);
-            pinnedWindow.PinFile(lastPreview, lastPlayback);
+            var window = new PreviewWindow(true);
+            int slot = 0;
+            while (pins.Exists(p => p.CascadeSlot == slot)) slot++;
+            window.CascadeSlot = slot;
+            window.Disposed += delegate { pins.Remove(window); };
+            window.Configure(settings);
+            pins.Add(window);
+            window.PinFile(lastPreview, lastPlayback);
+            if (!window.Visible) window.Dispose();
+        }
+
+        private void ConfigurePins()
+        {
+            foreach (PreviewWindow window in pins.ToArray())
+            {
+                if (!settings.Allows(window.CurrentPath)) window.Close();
+                else window.Configure(settings);
+            }
         }
 
         private void SetPaused(bool value)
@@ -206,9 +252,9 @@ namespace DesktopHover
             WatchWindowsAccent(settings.UseWindowsAccent);
             trayMenu.SetHotkeyState(hotkeys.ToggleRegistered, hotkeys.PinRegistered);
             if(settings.ShowWindowsInfoTips) infoTips.Clear();
-            delay=settings.DelayMs;
+            delay=settings.EarliestDelay;
             preview.Configure(settings);
-            if(pinnedWindow!=null && !pinnedWindow.IsDisposed) pinnedWindow.Configure(settings);
+            ConfigurePins();
             UpdateTrayText();
             if(preview.CurrentPath==null) Reset();
             if(settingsWindow!=null && !settingsWindow.IsDisposed)
@@ -242,7 +288,7 @@ namespace DesktopHover
         {
             if (stopping || !settings.UseWindowsAccent) return;
             preview.Configure(settings);
-            if (pinnedWindow != null && !pinnedWindow.IsDisposed) pinnedWindow.Configure(settings);
+            ConfigurePins();
             if (settingsWindow != null && !settingsWindow.IsDisposed) settingsWindow.RefreshColors();
             trayMenu.RefreshState();
         }
@@ -264,7 +310,9 @@ namespace DesktopHover
         private void Tick(object sender,EventArgs e)
         {
             if (Program.ExitEvent.WaitOne(0)) { ExitThread(); return; }
-            if(Program.OpenSettingsEvent.WaitOne(0)) ShowSettings();
+            bool open = Program.OpenSettingsEvent.WaitOne(0);
+            if (open || welcomePath != null) ShowSettings();
+            if (releases != null) releases.Tick(settings.CheckUpdates, DateTime.UtcNow);
             Native.POINT p; if(!Native.GetCursorPos(out p)) return;
             Point now=new Point(p.X,p.Y);
             IntPtr surface=Native.WindowFromPoint(p);
@@ -298,6 +346,11 @@ namespace DesktopHover
             {
                 if(resultReady)
                 {
+                    // Resolve early enough for the fastest format, but only display
+                    // this result once its own delay has elapsed. Motion invalidates it.
+                    if (resultGeneration == generation && result != null && shown == null &&
+                        (DateTime.UtcNow - moved).TotalMilliseconds < (settings.OptionsFor(result.Path).Delay ?? settings.DelayMs))
+                        return;
                     resultReady=false;
                     if(resultGeneration==generation)
                     {
@@ -350,7 +403,7 @@ namespace DesktopHover
         {
             stopping=true; WatchWindowsAccent(false); timer.Stop();
             if(settingsWindow!=null) settingsWindow.Close();
-            if(pinnedWindow!=null) pinnedWindow.Close();
+            foreach (PreviewWindow window in pins.ToArray()) window.Close();
             preview.Close(); infoTips.Dispose(); request.Set(); tray.Visible=false;
             PowerPointPreviewReader.FinishPendingOnExit();
             base.ExitThreadCore();
@@ -361,7 +414,7 @@ namespace DesktopHover
             {
                 stopping=true; WatchWindowsAccent(false); infoTips.Dispose(); request.Set(); timer.Dispose(); tray.Dispose(); trayMenu.Dispose(); trayIcon.Dispose(); preview.Dispose();
                 if(settingsWindow!=null) settingsWindow.Dispose();
-                if(pinnedWindow!=null) pinnedWindow.Dispose();
+                foreach (PreviewWindow window in pins.ToArray()) window.Dispose();
                 hotkeys.Dispose();
             }
             base.Dispose(disposing);

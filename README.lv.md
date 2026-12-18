@@ -48,7 +48,7 @@ Nepieciešama **64 bitu Windows** sistēma, .NET Framework 4.x ar Windows Forms 
 
 Ja vēlies lietotni izmantot bez instalēšanas, glabā `DesktopHover.exe`, [LICENSE](LICENSE) un [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) vienā mapē. Visi trīs faili ir [repozitorija ZIP arhīvā](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip). Priekšskatījumi darbojas Windows darbvirsmā un failu pārlūkā File Explorer.
 
-**v2.0** pievieno 7-Zip un WinRAR arhīvu satura priekšskatīšanu un vienu slēdzi loga un attēla stūru maiņai.
+Šajā versijā ir pirmās palaišanas pamācība, vairāki piesprausti logi, atsevišķi iestatījumi katram formātam, 7-Zip un WinRAR arhīvu satura priekšskatījums un vienādi attēla un loga stūri.
 
 Lejupielādes poga ved uz jaunāko publicēto laidienu. Vecākā [v1.6 laidiena](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) izpildfaila rekvizītos norādīta versija **1.5.2**.
 
@@ -67,6 +67,23 @@ Atjauninot skripts pieprasa parastu aizvēršanos un sagaida iestatījumu saglab
 </details>
 
 ## Ekrānattēli
+
+### Salīdzini failus blakus
+
+Uzved kursoru uz faila un nospied <kbd>Ctrl+Alt+P</kbd>. Atkārto to ar citu failu, lai atvērtu otru logu. Velc logus aiz virsrakstjoslas, lai novietotu tos blakus. Katram logam saglabājas savs mērogs, meklēšanas rezultāts un atskaņošanas pozīcija. Piespraužot to pašu failu vēlreiz, priekšplānā atgriežas tā logs. Ar <kbd>Esc</kbd> vispirms aizver meklēšanu vai lapas numura lauku, pēc tam aktīvo logu.
+
+### Pielāgo priekšskatījumus
+
+Atver **Iestatījumi → Pielāgot**. Pirmajā palaišanas reizē automātiski atveras **Pamācība**. Šeit vari to izlasīt vēlreiz.
+
+| Izskats | Failu tipi |
+| :---: | :---: |
+| ![Zila akcenta krāsa, 18 px stūru rādiuss un 20% caurspīdīgums.](docs/assets/preferences/appearance-lv.png) | ![MP4 priekšskatījums ar 1080 px platumu, 250 ms aizturi un 40% skaļumu. Atskaņošana sākumā apturēta.](docs/assets/preferences/formats-lv.png) |
+
+- **Izskats** ļauj izvēlēties krāsu, lietot Windows akcentu vai atjaunot rozā krāsu. Stūru rādiusu var mainīt no 4 līdz 32 px vai izslēgt noapaļošanu. Caurspīdīgumu var mainīt no 0 līdz 60%. Caurspīdīgajā tēmā mainās fona tonējums. Citās tēmās audio un video logi paliek necaurspīdīgi.
+- **Failu tipi** ļauj atrast paplašinājumu un izvēlēties priekšskatījuma platumu un aizturi. Audio un video var mainīt arī skaļumu un automātisko atskaņošanu. Punkts iezīmē mainītos formātus. **Atiestatīt** atjauno kopējos iestatījumus tikai izvēlētajam formātam. Lai izslēgtu formātu, izmanto papildu iestatījumus.
+- **Lietotne** pēc noklusējuma reizi dienā pārbauda jaunāko stabilo laidienu GitHub. Pārbaudi var izslēgt vai nospiest **Pārbaudīt tagad**. Tiek pieprasītas tikai ziņas par laidienu. Tavi faili paliek datorā. Lai lejupielādētu jauno versiju, atver **GitHub Releases**.
+- **Eksportēt iestatījumus** saglabā INI kopiju ar īsinājumtaustiņiem, formātu iestatījumiem un izslēgto mapju ceļiem. **Importēt iestatījumus** pārbauda kopijas saturu un prasa apstiprinājumu pirms aizstāšanas. Palaišana kopā ar Windows šajā datorā nemainās.
 
 ### Ieskaties 7-Zip vai WinRAR arhīvā
 
@@ -285,7 +302,7 @@ Iestatījumu loga apakšā atver **Priekšskatījuma noteikumi**. Nospied **F4**
 | Atkārtot video | Pēc beigām automātiski sākt video no jauna. Sākotnēji ieslēgts; pieejams iestatījumos un teknes izvēlnē. Pauze vai peles aizvirzīšana no parastā priekšskatījuma aptur atskaņošanu. Audio netiek atkārtots. |
 | Ieslēgtie failu tipi | Atsevišķi ieslēdz attēlus/GIF, dokumentus/dizaina projektus, tekstu/kodu, audio un video. |
 | Windows failu apraksti | Pēc noklusējuma izslēgti. Ieslēdz, lai atļautu Windows failu aprakstus pārlūkā Explorer un darbvirsmā arī tad, kad priekšskatījumi ir apturēti. |
-| Izskats | Tumšā, gaišā vai caurspīdīgā tēma. Izvēlnē **Tēma** ieslēdz **Izmantot Windows akcenta krāsu**, lai lietotne sekotu sistēmas krāsai. Izslēdz šo opciju, lai atjaunotu rozā akcentu. |
+| Izskats | Tumšā, gaišā vai caurspīdīgā tēma. Izslēdz **Izmantot Windows akcenta krāsu**, lai atjaunotu savu krāsu vai noklusējuma rozā akcentu. |
 | Animācijas | Ieslēgt vai izslēgt saskarnes kustību iestatījumos vai teknes izvēlnē. Sākotnēji ieslēgtas. |
 | Mazu attēlu palielināšana | Ļauj attēlu, kas mazāks par priekšskatījuma robežām, parādīt palielinātu. |
 | Palaišana kopā ar Windows | Automātiska palaišana pēc pierakstīšanās. |

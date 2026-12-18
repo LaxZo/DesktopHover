@@ -12,6 +12,15 @@ namespace DesktopHover
         public static bool IsGlass { get; private set; }
         internal static Color WindowsAccentColor { get; private set; }
         private static Color readableAccent;
+        internal static void SetTheme(AppSettings settings)
+        {
+            int rgb;
+            Color custom = Int32.TryParse(settings.AccentHex, System.Globalization.NumberStyles.AllowHexSpecifier,
+                System.Globalization.CultureInfo.InvariantCulture, out rgb)
+                ? Color.FromArgb(255, Color.FromArgb(rgb)) : Color.Empty;
+            SetPalette(settings.Theme, settings.UseWindowsAccent ? WindowsAccent.Read() : custom);
+        }
+
         public static void SetTheme(string theme, bool useWindowsAccent = false)
         {
             SetPalette(theme, useWindowsAccent ? WindowsAccent.Read() : Color.Empty);

@@ -18,6 +18,14 @@ Paleiskite **DesktopHover.exe**. Darbalaukyje arba failų naršyklėje užveskit
 
 ![Desktop Hover · Fjord.png](../assets/showcase/hover.webp)
 
+## Nustatymai → Tinkinti
+
+- **Išvaizda** · Akcento spalva · Kampų spindulys (4–32 px) · Peržiūros skaidrumas (0–60%)
+- **Failų tipai** · Peržiūros dydis · Peržiūros delsa · Atkūrimo garsumas
+- **Programa → Automatiškai tikrinti naujinius** · „GitHub“ tikrinama kasdien. Patys renkatės, kada įdiegti.
+- **Programa → Eksportuoti nustatymus / Importuoti nustatymus** · Kopijoje yra neįtrauktų aplankų keliai. Paleidimas su „Windows“ nesikeičia.
+- **Trumpas gidas** · <kbd>Ctrl+Alt+P</kbd> · Šiuo deriniu prisekite failus atskiruose languose. Esc užveria aktyvią peržiūrą.
+
 ## 7-Zip · WinRAR · ZIP
 
 Užveskite žymeklį ant **.7z**, **.rar** arba **.zip** archyvo. Matysite aplankus, failų kelius ir dydžius iki glaudinimo. Norėdami rasti nuotrauką neišskleidę archyvo, prisekite langą, paspauskite **Ctrl+F** ir įveskite **.png**.

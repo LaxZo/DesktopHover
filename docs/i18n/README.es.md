@@ -18,6 +18,14 @@ Ejecuta **DesktopHover.exe**. Coloca el puntero sobre una foto, un documento o u
 
 ![Desktop Hover · Fjord.png](../assets/showcase/hover.webp)
 
+## Ajustes → Personalizar
+
+- **Aspecto** · Color de énfasis · Radio de esquina (4–32 px) · Transparencia de la vista previa (0–60%)
+- **Tipos de archivo** · Tamaño de vista previa · Espera al pasar el cursor · Volumen de reproducción
+- **Aplicación → Buscar actualizaciones automáticamente** · Consulta GitHub a diario. Tú decides cuándo instalar.
+- **Aplicación → Exportar ajustes / Importar ajustes** · La copia incluye rutas de carpetas excluidas. El inicio con Windows no cambia.
+- **Guía rápida** · <kbd>Ctrl+Alt+P</kbd> · Fija cada archivo en su propia ventana con el atajo. Esc cierra la vista activa.
+
 ## 7-Zip · WinRAR · ZIP
 
 Coloca el puntero sobre un archivo **.7z**, **.rar** o **.zip** para ver las carpetas, las rutas y los tamaños sin comprimir. Para encontrar una foto sin extraer el contenido, fija la vista previa, pulsa **Ctrl+F** y escribe **.png**.

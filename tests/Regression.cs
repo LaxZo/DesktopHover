@@ -71,6 +71,11 @@ namespace DesktopHover
                 {
                     Stability(); Console.WriteLine("PASS: " + assertions + " assertions"); return 0;
                 }
+                if (args.Length > 1 && args[1] == "personalization")
+                {
+                    Personalization();
+                    Console.WriteLine("PASS: " + assertions + " assertions"); return 0;
+                }
                 if (args.Length > 1 && args[1] == "version20")
                 {
                     Version20(); PreviewRules(); TrayRules();
@@ -197,6 +202,7 @@ namespace DesktopHover
                 FolderSelection();
                 ImageView();
                 Version20();
+                Personalization();
                 Images();
                 PreviewZOrder();
                 VideoZOrder();

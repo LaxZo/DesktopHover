@@ -18,6 +18,14 @@ Starte **DesktopHover.exe**. Zeige auf dem Desktop oder im Datei-Explorer mit de
 
 ![Desktop Hover · Fjord.png](../assets/showcase/hover.webp)
 
+## Einstellungen → Anpassen
+
+- **Darstellung** · Akzentfarbe · Eckenradius (4–32 px) · Vorschautransparenz (0–60%)
+- **Dateitypen** · Vorschaugröße · Anzeigeverzögerung · Wiedergabelautstärke
+- **App → Automatisch nach Updates suchen** · Tägliche Prüfung auf GitHub. Du entscheidest über die Installation.
+- **App → Einstellungen exportieren / Einstellungen importieren** · Die Sicherung enthält ausgeschlossene Ordnerpfade. Der Windows-Autostart bleibt unverändert.
+- **Kurzanleitung** · <kbd>Ctrl+Alt+P</kbd> · Hefte jede Datei mit dem Kürzel in einem eigenen Fenster an. Esc schließt die aktive Vorschau.
+
 ## 7-Zip · WinRAR · ZIP
 
 Zeige auf eine **.7z**-, **.rar**- oder **.zip**-Datei. Die Vorschau zeigt Ordner, Pfade und unkomprimierte Dateigrößen. Um ein Foto zu finden, hefte das Fenster an, drücke **Strg+F** und gib **.png** ein. Das Archiv bleibt gepackt.

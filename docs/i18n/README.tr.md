@@ -18,6 +18,14 @@
 
 ![Desktop Hover · Fjord.png](../assets/showcase/hover.webp)
 
+## Ayarlar → Kişiselleştir
+
+- **Görünüm** · Vurgu rengi · Köşe yarıçapı (4–32 px) · Önizleme saydamlığı (0–60%)
+- **Dosya türleri** · Önizleme boyutu · Önizleme gecikmesi · Oynatma ses düzeyi
+- **Uygulama → Güncellemeleri otomatik denetle** · GitHub günlük kontrol edilir. Ne zaman kuracağınızı siz seçersiniz.
+- **Uygulama → Ayarları dışa aktar / Ayarları içe aktar** · Yedek, hariç tutulan klasör yollarını içerir. Windows ile başlatma değişmez.
+- **Hızlı rehber** · <kbd>Ctrl+Alt+P</kbd> · Kısayolla her dosyayı ayrı bir pencereye sabitleyin. Esc etkin önizlemeyi kapatır.
+
 ## 7-Zip · WinRAR · ZIP
 
 Klasörleri, dosya yollarını ve sıkıştırılmamış boyutları görmek için işaretçiyi bir **.7z**, **.rar** veya **.zip** arşivinin üzerine getirin. Arşivi çıkarmadan fotoğraf bulmak için pencereyi sabitleyin, **Ctrl+F** tuşlarına basın ve **.png** yazın.

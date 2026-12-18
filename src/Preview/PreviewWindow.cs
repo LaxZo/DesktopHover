@@ -80,7 +80,12 @@ namespace DesktopHover
         public string CurrentPath
         {
             get { return currentPath; }
-            private set { currentPath = value; contentStamp = observedChange = null; pathRevision++; nextStampCheck = DateTime.MinValue; refreshRequested = repinRequested = false; }
+            private set
+            {
+                currentPath = value; contentStamp = observedChange = null; pathRevision++;
+                nextStampCheck = DateTime.MinValue; refreshRequested = repinRequested = false;
+                if (value != null) ApplyFormat(previewSettings, value);
+            }
         }
         internal DrawingSize DisplayedImageSize { get { return imageArea.Size; } }
         internal bool IsMediaPreview { get { return mediaKind != MediaKind.None || animatedGif != null; } }
@@ -88,25 +93,48 @@ namespace DesktopHover
         internal bool IsImageLoading { get { return imageTask != null; } }
         internal bool HasImage { get { return preview != null; } }
         internal TimeSpan PlaybackPosition { get { return media == null ? TimeSpan.Zero : media.Position; } }
+        private int configuredVolume = 100;
+        private bool ApplyFormat(AppSettings settings, string path)
+        {
+            FormatOptions options = settings.OptionsFor(path);
+            int width = options.Width ?? settings.MaxWidth;
+            int height = options.Width.HasValue ? width * 3 / 4 : settings.MaxHeight;
+            if (interactive) { width = Math.Max(640, width); height = Math.Max(480, height); }
+            bool resize = maximumPreviewWidth != width || maximumPreviewHeight != height || upscale != settings.Upscale;
+            maximumPreviewWidth = width; maximumPreviewHeight = height;
+            upscale = settings.Upscale;
+            int volume = Math.Max(0, Math.Min(100, options.Volume ?? settings.VolumePercent));
+            if (volume != configuredVolume) volumePercent = configuredVolume = volume;
+            autoPlayMedia = options.Autoplay ?? settings.AutoPlayMedia;
+            UpdateTransparency(mediaKind == MediaKind.Video ? mediaKind : MediaFiles.Kind(path));
+            return resize;
+        }
+
+        private void UpdateTransparency(MediaKind kind)
+        {
+            // A WPF video child needs a non-layered parent. Glass adjusts its
+            // native acrylic tint instead, leaving the foreground readable.
+            int amount = previewSettings.Theme == "glass" || kind == MediaKind.Video ||
+                kind == MediaKind.Audio || SystemInformation.HighContrast ? 0 : previewSettings.Transparency;
+            double opacity = 1 - amount / 100.0;
+            if (Opacity != opacity) Opacity = opacity;
+            if (amount == 0 && AllowTransparency) AllowTransparency = false;
+        }
+
         internal void Configure(AppSettings settings)
         {
             CloseFilePicker();
-            int targetWidth = interactive ? Math.Max(640, settings.MaxWidth) : settings.MaxWidth;
-            int targetHeight = interactive ? Math.Max(480, settings.MaxHeight) : settings.MaxHeight;
-            bool resize = maximumPreviewWidth != targetWidth || maximumPreviewHeight != targetHeight || upscale != settings.Upscale;
             bool resumeLoop = settings.LoopVideo && !previewSettings.LoopVideo && mediaState == "media_ended";
             bool movePin = interactive && interactiveSized && previewSettings.PinnedDisplay != settings.PinnedDisplay;
             bool themeChanged = !String.Equals(previewSettings.Theme, settings.Theme, StringComparison.OrdinalIgnoreCase);
-            if (settings.VolumePercent != previewSettings.VolumePercent)
-                volumePercent = Math.Max(0, Math.Min(100, settings.VolumePercent));
             bool refreshFolder = folderOrigin != null && (settings.PreviewImages != previewSettings.PreviewImages ||
                 settings.PreviewDocuments != previewSettings.PreviewDocuments || settings.PreviewText != previewSettings.PreviewText ||
                 settings.PreviewAudio != previewSettings.PreviewAudio || settings.PreviewVideo != previewSettings.PreviewVideo ||
                 settings.DisabledExtensions != previewSettings.DisabledExtensions);
             previewSettings = settings.Clone();
-            autoPlayMedia = settings.AutoPlayMedia;
+            bool resize = ApplyFormat(previewSettings, CurrentPath);
             UiMotion.Enabled = settings.AnimationsEnabled;
-            Brand.SetTheme(settings.Theme, settings.UseWindowsAccent);
+            Brand.SetTheme(settings);
             themeChanged |= appliedWindowsAccent != Brand.WindowsAccentColor;
             appliedWindowsAccent = Brand.WindowsAccentColor;
             if (themeChanged && sheetPicker != null)
@@ -118,14 +146,11 @@ namespace DesktopHover
                 UiDrawing.RefreshNativeTheme(textHorizontal);
                 if (mediaMute != null) mediaMute.Invalidate();
             }
-            WindowBackdrop.Apply(this, settings.Theme, settings.RoundedCorners);
+            WindowBackdrop.Apply(this, settings.Theme, settings.RoundedCorners, settings.Transparency);
             UpdatePreviewRegion();
             BackColor=Brand.Background;
             ForeColor=Brand.Text;
-            maximumPreviewWidth=interactive ? Math.Max(640, settings.MaxWidth) : settings.MaxWidth;
-            maximumPreviewHeight=interactive ? Math.Max(480, settings.MaxHeight) : settings.MaxHeight;
             slideIntervalSeconds=Math.Max(1,Math.Min(10,settings.SlideIntervalSeconds));
-            upscale=settings.Upscale;
             language=L10n.Normalize(settings.Language);
             UpdateLanguage();
             ApplyMediaVolume();
@@ -845,6 +870,7 @@ namespace DesktopHover
         {
             // Let Show create the themed owner before passing its handle to WPF.
             // Creating the handle while hidden can leave the first media pin solid.
+            UpdateTransparency(mediaKind);
             LayoutMedia();
             var session = new MediaPlayback(Handle, PlaybackVolume);
             media = session;
@@ -1107,7 +1133,7 @@ namespace DesktopHover
         private int InnerRadius(Rectangle area)
         {
             // Match the outer radius minus the hover inset. Keep small icons legible.
-            return previewSettings.RoundedCorners ? Math.Min(Px(12) - Px(3), Math.Min(area.Width, area.Height) / 4) : 0;
+            return previewSettings.RoundedCorners ? Math.Min(Px(previewSettings.CornerRadius) - Px(3), Math.Min(area.Width, area.Height) / 4) : 0;
         }
 
         private void ClipPreviewContent(Graphics graphics, Rectangle area)
@@ -1200,7 +1226,7 @@ namespace DesktopHover
                 else
                 {
                     graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                    using (var path = Brand.RoundRect(new RectangleF(.5f, .5f, Width - 1, Height - 1), Px(12)))
+                    using (var path = Brand.RoundRect(new RectangleF(.5f, .5f, Width - 1, Height - 1), Px(previewSettings.CornerRadius)))
                         graphics.DrawPath(border, path);
                 }
             }

@@ -11,6 +11,7 @@ namespace DesktopHover
         private WindowCaptionButton pinnedMinimize, pinnedMaximize, pinnedClose, actionsButton, onTopButton;
         private Size roundedSize;
         private float roundedScale;
+        private int roundedRadius;
 
         protected override void SetClientSizeCore(int width, int height)
         {
@@ -91,9 +92,11 @@ namespace DesktopHover
                 if (Region != null) { Region previous = Region; Region = null; previous.Dispose(); }
                 roundedSize = Size.Empty;
             }
-            else if (Width > 0 && Height > 0 && (roundedSize != Size || roundedScale != scale || Region == null))
+            else if (Width > 0 && Height > 0 && (roundedSize != Size || roundedScale != scale ||
+                roundedRadius != previewSettings.CornerRadius || Region == null))
             {
-                using (var path = Brand.RoundRect(new RectangleF(0, 0, Width, Height), Px(12)))
+                roundedRadius = previewSettings.CornerRadius;
+                using (var path = Brand.RoundRect(new RectangleF(0, 0, Width, Height), Px(roundedRadius)))
                 {
                     Region previous = Region; Region = new Region(path); if (previous != null) previous.Dispose();
                 }

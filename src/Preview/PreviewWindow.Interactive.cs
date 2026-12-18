@@ -35,6 +35,7 @@ namespace DesktopHover
         private bool restoringPinnedBounds;
 
         internal bool IsInteractive { get { return interactive; } }
+        internal int CascadeSlot { get; set; }
 
         internal void ActivatePinned()
         {
@@ -150,7 +151,10 @@ namespace DesktopHover
                     MinimumSize = new Size(Math.Min(Px(520), work.Width), Math.Min(Px(360), work.Height));
                     ClientSize = new Size(Math.Min(Px(900), Math.Max(1, work.Width - Px(32))),
                         Math.Min(Px(680), Math.Max(1, work.Height - Px(32))));
-                    Location = new Point(work.Left + (work.Width - Width) / 2, work.Top + (work.Height - Height) / 2);
+                    int offset = ((CascadeSlot + 4) % 9 - 4) * Px(34);
+                    int x = Math.Max(0, Math.Min(work.Width - Width, (work.Width - Width) / 2 + offset));
+                    int y = Math.Max(0, Math.Min(work.Height - Height, (work.Height - Height) / 2 + offset));
+                    Location = new Point(work.Left + x, work.Top + y);
                     interactiveSized = true;
                 }
                 float displayedEdge = FittedEdge * zoom;

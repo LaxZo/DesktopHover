@@ -48,7 +48,7 @@ Requires **64-bit Windows**, .NET Framework 4.x with Windows Forms and WPF, and 
 
 For a portable copy, keep `DesktopHover.exe`, [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) together. The [repository ZIP](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip) includes all three. Desktop Hover supports the Windows desktop and File Explorer only.
 
-**v2.0** adds 7-Zip and WinRAR archive listings and a single switch for the corners of the preview window and image.
+The current build includes a first-run guide, independent pinned windows, per-format settings, 7-Zip and WinRAR listings, and matching image and window corners.
 
 The download button points to the latest published release. The older [v1.6 download](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) displays **1.5.2** in its file properties.
 
@@ -67,6 +67,23 @@ Updates request a normal exit and wait for settings saves and preview/Explorer h
 </details>
 
 ## Screenshots
+
+### Compare files side by side
+
+Hover over a file and press <kbd>Ctrl+Alt+P</kbd>. Repeat on another file to open a second window. Drag the title bars to arrange them. Each window keeps its own zoom, search and playback position. Pin the same file again to bring its existing window forward. Close one with <kbd>Esc</kbd> after dismissing any active search or page field.
+
+### Personalize your previews
+
+Open **Settings → Personalize**. On a new installation, **Quick guide** opens automatically. You can reopen it here at any time.
+
+| Appearance | File types |
+| :---: | :---: |
+| ![A custom blue accent, 18 px corners and 20% transparency.](docs/assets/preferences/appearance-en.png) | ![An MP4 rule uses a 1080 px preview, 250 ms delay and 40% volume, starting paused.](docs/assets/preferences/formats-en.png) |
+
+- **Appearance** lets you choose a color, follow Windows or reset to pink. Adjust the radius from 4 to 32 px or turn off rounding. Transparency ranges from 0 to 60%. Translucent mode adjusts the background tint. In other themes audio and video windows stay opaque.
+- **File types** lets you search for an extension and override the hover width and delay. For audio and video you can also set volume and autoplay. A dot marks edited formats. **Reset** returns that extension to global settings. Use **Advanced settings** to disable formats entirely.
+- **App** checks GitHub for a new stable release daily by default. You can switch checks off or choose **Check now**. Only release metadata is requested. Your files stay local. Open **GitHub Releases** to download an update yourself.
+- **Export settings** saves an INI backup, including shortcuts, format rules and excluded folder paths. **Import settings** validates a complete backup before asking to replace your preferences. Windows startup is kept on the current PC.
 
 ### Look inside a 7-Zip or WinRAR archive
 
@@ -285,7 +302,7 @@ Open **Preview rules** at the bottom of Settings. Press **F4** to open a focused
 | Loop videos | Restart videos after playback ends. Enabled by default; available in Settings and the tray menu. Pausing or leaving a hover preview stops playback. Audio is not looped. |
 | Enabled file types | Independently enable images/GIFs, documents/design projects, text/code, audio and video. |
 | Windows file tooltips | Off by default. Turn this on to allow Windows file descriptions in Explorer and on the desktop, including while hover previews are paused. |
-| Appearance | Dark, light or translucent. In the Theme menu, enable **Use Windows accent color** to follow your system color, or turn it off to restore the pink accent. |
+| Appearance | Dark, light or translucent. Turn off **Use Windows accent color** to restore your custom color or the default pink. |
 | Animations | Enable or disable interface motion in Settings or the tray menu. Enabled by default. |
 | Enlarge small images | Allow an image smaller than the preview limit to be enlarged. |
 | Start with Windows | Run automatically after you sign in. |

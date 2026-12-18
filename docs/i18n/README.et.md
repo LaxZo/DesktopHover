@@ -18,6 +18,14 @@ Käivita **DesktopHover.exe**. Liiguta kursor töölaual või File Exploreris fo
 
 ![Desktop Hover · Fjord.png](../assets/showcase/hover.webp)
 
+## Sätted → Kohanda
+
+- **Välimus** · Rõhuvärv · Nurga raadius (4–32 px) · Eelvaate läbipaistvus (0–60%)
+- **Failitüübid** · Eelvaate suurus · Eelvaate viivitus · Taasesituse helitugevus
+- **Rakendus → Otsi automaatselt värskendusi** · Kontrollib GitHubi kord päevas. Paigaldusaja valid ise.
+- **Rakendus → Ekspordi sätted / Impordi sätted** · Koopia sisaldab välistatud kaustade asukohti. Windowsiga käivitamine ei muutu.
+- **Kiirjuhend** · <kbd>Ctrl+Alt+P</kbd> · Kinnita otseteega iga fail oma aknasse. Esc sulgeb aktiivse eelvaate.
+
 ## 7-Zip · WinRAR · ZIP
 
 Liiguta kursor **.7z**, **.rar** või **.zip** arhiivi kohale. Näed kaustu, failiteid ja failide algseid suurusi. Foto leidmiseks ilma arhiivi lahti pakkimata kinnita aken, vajuta **Ctrl+F** ja sisesta **.png**.

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.Collections.Generic;
 using System.IO;
@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace DesktopHover
 {
-    internal sealed class AppSettings
+    internal sealed partial class AppSettings
     {
         public int MaxWidth=720;
         public int MaxHeight=540;
@@ -19,6 +19,10 @@ namespace DesktopHover
         public bool AutoPlayMedia=true;
         internal bool QuietHover;
         internal bool RoundedCorners = true;
+        internal int CornerRadius = 12;
+        internal int Transparency;
+        internal string AccentHex = "";
+        internal bool CheckUpdates = true;
         internal Keys HoldKey = Keys.None;
         internal string PinnedDisplay = "";
         private SortedSet<string> excludedFolders = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -137,6 +141,7 @@ namespace DesktopHover
         public AppSettings Clone()
         {
             var copy = (AppSettings)MemberwiseClone();
+            copy.formats = new SortedDictionary<string, FormatOptions>(formats, StringComparer.OrdinalIgnoreCase);
             copy.disabledExtensions = new HashSet<string>(disabledExtensions, StringComparer.OrdinalIgnoreCase);
             copy.excludedFolders = new SortedSet<string>(excludedFolders, StringComparer.OrdinalIgnoreCase);
             return copy;
@@ -146,6 +151,12 @@ namespace DesktopHover
             MaxWidth=Math.Max(320,Math.Min(1600,MaxWidth));
             MaxHeight=Math.Max(240,Math.Min(1200,MaxHeight));
             DelayMs=Math.Max(0,Math.Min(2000,DelayMs));
+            CornerRadius=Math.Max(4,Math.Min(32,CornerRadius));
+            Transparency=Math.Max(0,Math.Min(60,Transparency));
+            int rgb;
+            AccentHex = AccentHex != null && AccentHex.Length == 6 &&
+                Int32.TryParse(AccentHex, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out rgb)
+                ? AccentHex.ToUpperInvariant() : "";
             VolumePercent=Math.Max(0,Math.Min(100,VolumePercent));
             SlideIntervalSeconds=Math.Max(1,Math.Min(10,SlideIntervalSeconds));
             Language=L10n.Normalize(Language);
@@ -162,82 +173,103 @@ namespace DesktopHover
         internal static AppSettings Load() { return Load(DefaultPath); }
         internal static AppSettings Load(string path)
         {
-            var settings=new AppSettings();
             try
             {
-                if(File.Exists(path))
-                    foreach(string line in File.ReadAllLines(path))
-                    {
-                        int split=line.IndexOf('=');
-                        if(split<1) continue;
-                        string name=line.Substring(0,split).Trim();
-                        string value=line.Substring(split+1).Trim();
-                        int n; bool b;
-                        if(name=="width" && int.TryParse(value,NumberStyles.Integer,CultureInfo.InvariantCulture,out n)) settings.MaxWidth=n;
-                        if(name=="height" && int.TryParse(value,NumberStyles.Integer,CultureInfo.InvariantCulture,out n)) settings.MaxHeight=n;
-                        if(name=="delay_ms" && int.TryParse(value,NumberStyles.Integer,CultureInfo.InvariantCulture,out n)) settings.DelayMs=n;
-                        if(name=="volume_percent" && int.TryParse(value,NumberStyles.Integer,CultureInfo.InvariantCulture,out n)) settings.VolumePercent=n;
-                        if(name=="slide_interval_seconds" && int.TryParse(value,NumberStyles.Integer,CultureInfo.InvariantCulture,out n)) settings.SlideIntervalSeconds=n;
-                        if(name=="upscale" && bool.TryParse(value,out b)) settings.Upscale=b;
-                        if(name=="animations_enabled" && bool.TryParse(value,out b)) settings.AnimationsEnabled=b;
-                        if(name=="autoplay_media" && bool.TryParse(value,out b)) settings.AutoPlayMedia=b;
-                        if(name=="quiet_hover" && bool.TryParse(value,out b)) settings.QuietHover=b;
-                        if(name=="rounded_corners" && bool.TryParse(value,out b)) settings.RoundedCorners=b;
-                        if(name=="hold_key") settings.HoldKey = value=="shift" ? Keys.Shift :
-                            value=="ctrl" ? Keys.Control : value=="alt" ? Keys.Alt : Keys.None;
-                        if(name=="pinned_display") settings.PinnedDisplay=value;
-                        if(name=="exclude_folder") settings.SetFolderExcluded(value, true);
-                        if(name=="loop_video" && bool.TryParse(value,out b)) settings.LoopVideo=b;
-                        if(name=="show_windows_infotips" && bool.TryParse(value,out b)) settings.ShowWindowsInfoTips=b;
-                        if(name=="preview_images" && bool.TryParse(value,out b)) settings.PreviewImages=b;
-                        if(name=="preview_documents" && bool.TryParse(value,out b)) settings.PreviewDocuments=b;
-                        if(name=="preview_text" && bool.TryParse(value,out b)) settings.PreviewText=b;
-                        if(name=="preview_audio" && bool.TryParse(value,out b)) settings.PreviewAudio=b;
-                        if(name=="preview_video" && bool.TryParse(value,out b)) settings.PreviewVideo=b;
-                        if(name=="disabled_extensions") settings.DisabledExtensions=value;
-                        if(name=="language") settings.Language=value;
-                        if(name=="theme") settings.Theme=value;
-                        if(name=="use_windows_accent" && bool.TryParse(value,out b)) settings.UseWindowsAccent=b;
-                        if(name=="shortcut_toggle") settings.ToggleShortcut=Shortcut.Parse(value, Shortcut.ToggleDefault);
-                        if(name=="shortcut_pin") settings.PinShortcut=Shortcut.Parse(value, Shortcut.PinDefault);
-                    }
+                if(File.Exists(path)) return Parse(File.ReadAllLines(path));
             }
             catch(IOException) { }
             catch(UnauthorizedAccessException) { }
+            return new AppSettings();
+        }
+
+        private static AppSettings Parse(string[] lines)
+        {
+            var settings=new AppSettings();
+            foreach(string line in lines)
+            {
+                int split=line.IndexOf('=');
+                if(split<1) continue;
+                string name=line.Substring(0,split).Trim();
+                string value=line.Substring(split+1).Trim();
+                int n; bool b;
+                if(name=="width" && int.TryParse(value,NumberStyles.Integer,CultureInfo.InvariantCulture,out n)) settings.MaxWidth=n;
+                if(name=="height" && int.TryParse(value,NumberStyles.Integer,CultureInfo.InvariantCulture,out n)) settings.MaxHeight=n;
+                if(name=="delay_ms" && int.TryParse(value,NumberStyles.Integer,CultureInfo.InvariantCulture,out n)) settings.DelayMs=n;
+                if(name=="volume_percent" && int.TryParse(value,NumberStyles.Integer,CultureInfo.InvariantCulture,out n)) settings.VolumePercent=n;
+                if(name=="slide_interval_seconds" && int.TryParse(value,NumberStyles.Integer,CultureInfo.InvariantCulture,out n)) settings.SlideIntervalSeconds=n;
+                if(name=="upscale" && bool.TryParse(value,out b)) settings.Upscale=b;
+                if(name=="animations_enabled" && bool.TryParse(value,out b)) settings.AnimationsEnabled=b;
+                if(name=="autoplay_media" && bool.TryParse(value,out b)) settings.AutoPlayMedia=b;
+                if(name=="quiet_hover" && bool.TryParse(value,out b)) settings.QuietHover=b;
+                if(name=="rounded_corners" && bool.TryParse(value,out b)) settings.RoundedCorners=b;
+                if(name=="corner_radius" && int.TryParse(value, out n)) settings.CornerRadius=n;
+                if(name=="transparency" && int.TryParse(value, out n)) settings.Transparency=n;
+                if(name=="accent_hex") settings.AccentHex=value;
+                if(name=="check_updates" && bool.TryParse(value, out b)) settings.CheckUpdates=b;
+                if(name.StartsWith("format.", StringComparison.Ordinal)) settings.ReadFormat(name.Substring(6), value);
+                if(name=="hold_key") settings.HoldKey = value=="shift" ? Keys.Shift :
+                    value=="ctrl" ? Keys.Control : value=="alt" ? Keys.Alt : Keys.None;
+                if(name=="pinned_display") settings.PinnedDisplay=value;
+                if(name=="exclude_folder") settings.SetFolderExcluded(value, true);
+                if(name=="loop_video" && bool.TryParse(value,out b)) settings.LoopVideo=b;
+                if(name=="show_windows_infotips" && bool.TryParse(value,out b)) settings.ShowWindowsInfoTips=b;
+                if(name=="preview_images" && bool.TryParse(value,out b)) settings.PreviewImages=b;
+                if(name=="preview_documents" && bool.TryParse(value,out b)) settings.PreviewDocuments=b;
+                if(name=="preview_text" && bool.TryParse(value,out b)) settings.PreviewText=b;
+                if(name=="preview_audio" && bool.TryParse(value,out b)) settings.PreviewAudio=b;
+                if(name=="preview_video" && bool.TryParse(value,out b)) settings.PreviewVideo=b;
+                if(name=="disabled_extensions") settings.DisabledExtensions=value;
+                if(name=="language") settings.Language=value;
+                if(name=="theme") settings.Theme=value;
+                if(name=="use_windows_accent" && bool.TryParse(value,out b)) settings.UseWindowsAccent=b;
+                if(name=="shortcut_toggle") settings.ToggleShortcut=Shortcut.Parse(value, Shortcut.ToggleDefault);
+                if(name=="shortcut_pin") settings.PinShortcut=Shortcut.Parse(value, Shortcut.PinDefault);
+            }
             if (settings.ToggleShortcut == settings.PinShortcut)
             { settings.ToggleShortcut = Shortcut.ToggleDefault; settings.PinShortcut = Shortcut.PinDefault; }
             settings.Validate();
             return settings;
         }
+        private string Serialize()
+        {
+            Validate();
+            string text=string.Format(CultureInfo.InvariantCulture,
+                "# Desktop Hover\r\nwidth={0}\r\nheight={1}\r\ndelay_ms={2}\r\nupscale={3}\r\nlanguage={4}\r\nvolume_percent={5}\r\ntheme={6}\r\nslide_interval_seconds={7}\r\nanimations_enabled={8}\r\n",
+                MaxWidth,MaxHeight,DelayMs,Upscale.ToString().ToLowerInvariant(),Language,VolumePercent,Theme,SlideIntervalSeconds,AnimationsEnabled.ToString().ToLowerInvariant());
+            text += "autoplay_media=" + AutoPlayMedia.ToString().ToLowerInvariant() + "\r\n";
+            text += "quiet_hover=" + QuietHover.ToString().ToLowerInvariant() + "\r\n";
+            text += "rounded_corners=" + RoundedCorners.ToString().ToLowerInvariant() + "\r\n";
+            text += "corner_radius=" + CornerRadius.ToString(CultureInfo.InvariantCulture) + "\r\n";
+            text += "transparency=" + Transparency.ToString(CultureInfo.InvariantCulture) + "\r\n";
+            text += "accent_hex=" + AccentHex + "\r\n";
+            text += "check_updates=" + CheckUpdates.ToString().ToLowerInvariant() + "\r\n";
+            foreach (var item in formats) text += "format" + item.Key + "=" + item.Value + "\r\n";
+            text += "hold_key=" + (HoldKey == Keys.Shift ? "shift" : HoldKey == Keys.Control ? "ctrl" :
+                HoldKey == Keys.Alt ? "alt" : "none") + "\r\n";
+            text += "pinned_display=" + PinnedDisplay + "\r\n";
+            foreach (string folder in excludedFolders) text += "exclude_folder=" + folder + "\r\n";
+            text += "use_windows_accent=" + UseWindowsAccent.ToString().ToLowerInvariant() + "\r\n";
+            text += "loop_video=" + LoopVideo.ToString().ToLowerInvariant() + "\r\n";
+            text += "show_windows_infotips=" + ShowWindowsInfoTips.ToString().ToLowerInvariant() + "\r\n";
+            text += "shortcut_toggle=" + Shortcut.Format(ToggleShortcut) + "\r\nshortcut_pin=" + Shortcut.Format(PinShortcut) + "\r\n";
+            text += "preview_images=" + PreviewImages.ToString().ToLowerInvariant() + "\r\n";
+            text += "preview_documents=" + PreviewDocuments.ToString().ToLowerInvariant() + "\r\n";
+            text += "preview_text=" + PreviewText.ToString().ToLowerInvariant() + "\r\n";
+            text += "preview_audio=" + PreviewAudio.ToString().ToLowerInvariant() + "\r\n";
+            text += "preview_video=" + PreviewVideo.ToString().ToLowerInvariant() + "\r\n";
+            text += "disabled_extensions=" + DisabledExtensions + "\r\n";
+            return text;
+        }
+
         internal void Save() { Save(DefaultPath); }
         internal void Save(string path)
         {
-            Validate();
+            string text = Serialize();
             string directory=Path.GetDirectoryName(Path.GetFullPath(path));
             Directory.CreateDirectory(directory);
             string temporary=Path.Combine(directory,"settings-"+Guid.NewGuid().ToString("N")+".tmp");
             try
             {
-                string text=string.Format(CultureInfo.InvariantCulture,
-                    "# Desktop Hover\r\nwidth={0}\r\nheight={1}\r\ndelay_ms={2}\r\nupscale={3}\r\nlanguage={4}\r\nvolume_percent={5}\r\ntheme={6}\r\nslide_interval_seconds={7}\r\nanimations_enabled={8}\r\n",
-                    MaxWidth,MaxHeight,DelayMs,Upscale.ToString().ToLowerInvariant(),Language,VolumePercent,Theme,SlideIntervalSeconds,AnimationsEnabled.ToString().ToLowerInvariant());
-                text += "autoplay_media=" + AutoPlayMedia.ToString().ToLowerInvariant() + "\r\n";
-                text += "quiet_hover=" + QuietHover.ToString().ToLowerInvariant() + "\r\n";
-                text += "rounded_corners=" + RoundedCorners.ToString().ToLowerInvariant() + "\r\n";
-                text += "hold_key=" + (HoldKey == Keys.Shift ? "shift" : HoldKey == Keys.Control ? "ctrl" :
-                    HoldKey == Keys.Alt ? "alt" : "none") + "\r\n";
-                text += "pinned_display=" + PinnedDisplay + "\r\n";
-                foreach (string folder in excludedFolders) text += "exclude_folder=" + folder + "\r\n";
-                text += "use_windows_accent=" + UseWindowsAccent.ToString().ToLowerInvariant() + "\r\n";
-                text += "loop_video=" + LoopVideo.ToString().ToLowerInvariant() + "\r\n";
-                text += "show_windows_infotips=" + ShowWindowsInfoTips.ToString().ToLowerInvariant() + "\r\n";
-                text += "shortcut_toggle=" + Shortcut.Format(ToggleShortcut) + "\r\nshortcut_pin=" + Shortcut.Format(PinShortcut) + "\r\n";
-                text += "preview_images=" + PreviewImages.ToString().ToLowerInvariant() + "\r\n";
-                text += "preview_documents=" + PreviewDocuments.ToString().ToLowerInvariant() + "\r\n";
-                text += "preview_text=" + PreviewText.ToString().ToLowerInvariant() + "\r\n";
-                text += "preview_audio=" + PreviewAudio.ToString().ToLowerInvariant() + "\r\n";
-                text += "preview_video=" + PreviewVideo.ToString().ToLowerInvariant() + "\r\n";
-                text += "disabled_extensions=" + DisabledExtensions + "\r\n";
                 File.WriteAllText(temporary,text,new UTF8Encoding(false));
                 if(File.Exists(path)) File.Replace(temporary,path,null);
                 else File.Move(temporary,path);

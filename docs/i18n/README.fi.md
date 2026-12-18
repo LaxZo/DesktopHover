@@ -18,6 +18,14 @@ Käynnistä **DesktopHover.exe**. Vie osoitin kuvan, asiakirjan tai videon pää
 
 ![Desktop Hover · Fjord.png](../assets/showcase/hover.webp)
 
+## Asetukset → Mukauta
+
+- **Ulkoasu** · Korostusväri · Kulman säde (4–32 px) · Esikatselun läpinäkyvyys (0–60%)
+- **Tiedostotyypit** · Esikatselun koko · Esikatselun viive · Toiston äänenvoimakkuus
+- **Sovellus → Tarkista päivitykset automaattisesti** · GitHub tarkistetaan päivittäin. Päätät itse, milloin asennat.
+- **Sovellus → Vie asetukset / Tuo asetukset** · Kopio sisältää ohitettujen kansioiden polut. Käynnistys Windowsin mukana ei muutu.
+- **Pikaopas** · <kbd>Ctrl+Alt+P</kbd> · Kiinnitä jokainen tiedosto omaan ikkunaansa pikanäppäimellä. Esc sulkee aktiivisen esikatselun.
+
 ## 7-Zip · WinRAR · ZIP
 
 Vie osoitin **.7z**-, **.rar**- tai **.zip**-arkiston päälle. Näet kansiot, tiedostopolut ja alkuperäiset koot. Voit etsiä kuvan purkamatta arkistoa kiinnittämällä ikkunan, painamalla **Ctrl+F** ja kirjoittamalla **.png**.

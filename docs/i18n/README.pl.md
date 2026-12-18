@@ -18,6 +18,14 @@ Uruchom **DesktopHover.exe**. Najedź kursorem na zdjęcie, dokument lub film na
 
 ![Desktop Hover · Fjord.png](../assets/showcase/hover.webp)
 
+## Ustawienia → Dostosuj
+
+- **Wygląd** · Kolor akcentu · Promień narożników (4–32 px) · Przezroczystość podglądu (0–60%)
+- **Typy plików** · Rozmiar podglądu · Opóźnienie podglądu · Głośność odtwarzania
+- **Aplikacja → Automatycznie sprawdzaj aktualizacje** · Codziennie sprawdza GitHub. Ty decydujesz, kiedy zainstalować.
+- **Aplikacja → Eksportuj ustawienia / Importuj ustawienia** · Kopia zawiera ścieżki wykluczonych folderów. Uruchamianie z Windows pozostaje bez zmian.
+- **Poradnik** · <kbd>Ctrl+Alt+P</kbd> · Przypnij każdy plik w osobnym oknie skrótem. Esc zamyka aktywny podgląd.
+
 ## 7-Zip · WinRAR · ZIP
 
 Najedź na archiwum **.7z**, **.rar** lub **.zip**, aby zobaczyć foldery, ścieżki i rozmiary plików przed kompresją. Aby znaleźć zdjęcie bez rozpakowywania archiwum, przypnij okno, naciśnij **Ctrl+F** i wpisz **.png**.

@@ -1,5 +1,7 @@
 # README artwork and screenshots
 
+The [appearance and file type screenshots](preferences) use the v2.0 Windows Forms controls rendered by the `personalization` regression test. The blue accent and MP4 values are examples. The test stores its own preferences in a temporary directory.
+
 ## Illustrated walkthrough
 
 The [English](../../README.md) and [Latvian](../../README.lv.md) walkthroughs use the files in [showcase](showcase). The application windows and settings controls come from the Windows Forms UI rendered from the v1.6 source with `DrawToBitmap`. The desktop icons, pointer, shadows and shortcut labels are illustrations. The ribbon wallpaper and the sample landscape in `Fjord.png` were created with OpenAI image generation. No personal desktop or files appear in the illustrations.

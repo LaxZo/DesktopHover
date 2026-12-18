@@ -24,11 +24,11 @@ namespace DesktopHover
             window.Disposed += Disposed;
             if (window.IsHandleCreated) AssignHandle(window.Handle);
         }
-        internal static void Apply(Form window, string theme, bool? rounded = null)
+        internal static void Apply(Form window, string theme, bool? rounded = null, int transparency = 0)
         {
             WindowBackdrop backdrop = windows.GetValue(window, form => new WindowBackdrop(form));
             bool glass = AppSettings.NormalizeTheme(theme) == "glass";
-            int tint = unchecked((int)0xB8000000) | ColorTranslator.ToWin32(Brand.AcrylicTint);
+            int tint = (184 * (100 - transparency) / 100 << 24) | ColorTranslator.ToWin32(Brand.AcrylicTint);
             if (backdrop.configured && backdrop.requested == glass && backdrop.rounded == rounded &&
                 (!glass || backdrop.acrylicTint == tint)) return;
             backdrop.rounded = rounded;
@@ -91,7 +91,7 @@ namespace DesktopHover
                 {
                     int dark = 1;
                     DwmSetWindowAttribute(Handle, 20, ref dark, 4);
-                    // WCA_ACCENT_POLICY: Acrylic with the current tint (~72% opacity).
+                    // WCA_ACCENT_POLICY: Acrylic with the current tint.
                     // This is the same native accent mechanism used by translucent
                     // window customizers, with a solid fallback if it is unavailable.
                     var margins = new Margins { Left = -1, Right = -1, Top = -1, Bottom = -1 };
