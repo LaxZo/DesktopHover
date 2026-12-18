@@ -71,6 +71,10 @@ namespace DesktopHover
                 {
                     Stability(); Console.WriteLine("PASS: " + assertions + " assertions"); return 0;
                 }
+                if (args.Length > 1 && args[1] == "file-picker")
+                {
+                    FolderSelection(); Console.WriteLine("PASS: " + assertions + " assertions"); return 0;
+                }
                 if (args.Length > 1 && args[1] == "pickers")
                 {
                     PickerMotion(); TrayRules(); Console.WriteLine("PASS: " + assertions + " assertions"); return 0;
@@ -179,6 +183,7 @@ namespace DesktopHover
                 PreviewRules();
                 PickerMotion();
                 TrayRules();
+                FolderSelection();
                 Images();
                 PreviewZOrder();
                 VideoZOrder();

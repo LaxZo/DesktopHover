@@ -11,6 +11,8 @@ namespace DesktopHover
         private ToolStripButton previousFile, nextFile;
         private ToolStripLabel filePosition;
         private ToolStripSeparator fileSeparator;
+        private FolderPicker filePicker;
+        private string pendingPickerQuery;
         private HoverItem folderOrigin;
         private CancellationTokenSource folderCancellation;
         private Task<string[]> folderTask;
@@ -37,7 +39,9 @@ namespace DesktopHover
         private void InitializeFileButtons()
         {
             previousFile = AddAction("←", "previous_file", () => BrowseFile(-1));
-            filePosition = new ToolStripLabel();
+            filePosition = new ToolStripLabel { Name = "choose-file", IsLink = true,
+                LinkBehavior = LinkBehavior.HoverUnderline, AccessibleRole = AccessibleRole.PushButton };
+            filePosition.Click += delegate { ShowFilePicker(); };
             toolbar.Items.Add(filePosition);
             nextFile = AddAction("→", "next_file", () => BrowseFile(1));
             fileSeparator = new ToolStripSeparator();
@@ -78,6 +82,8 @@ namespace DesktopHover
 
         private void ClearFolder()
         {
+            pendingPickerQuery = null;
+            CloseFilePicker();
             if (folderCancellation != null)
             {
                 folderCancellation.Cancel();
@@ -131,6 +137,12 @@ namespace DesktopHover
             UpdateFileButtons();
             int steps = pendingSteps; pendingSteps = 0;
             if (steps != 0) BrowseFile(steps);
+            if (pendingPickerQuery != null)
+            {
+                string query = pendingPickerQuery;
+                pendingPickerQuery = null;
+                if (ContainsFocus) ShowFilePicker(query);
+            }
         }
 
         private void UpdateFileButtons()
@@ -143,12 +155,65 @@ namespace DesktopHover
             previousFile.AccessibleName = previousFile.ToolTipText = L10n.Text(language, "previous_file") + " (Alt+←)";
             nextFile.AccessibleName = nextFile.ToolTipText = L10n.Text(language, "next_file") + " (Alt+→)";
             filePosition.Text = (folderIndex + 1) + " / " + folderFiles.Length;
+            filePosition.LinkColor = Brand.Text; filePosition.ActiveLinkColor = Brand.Accent;
             filePosition.AccessibleName = filePosition.ToolTipText = String.Format(L10n.Text(language, "file_position"),
-                folderIndex + 1, folderFiles.Length);
+                folderIndex + 1, folderFiles.Length) + "  ·  " + L10n.Text(language, "choose_file") + " (Ctrl+K)";
+        }
+
+        private void CloseFilePicker()
+        {
+            if (filePicker != null) filePicker.Close();
+        }
+
+        private void ShowFilePicker(string query = "")
+        {
+            if (filePicker != null) { CloseFilePicker(); return; }
+            if (folderTask != null) { pendingPickerQuery = query; return; }
+            if (folderIndex < 0 || folderFiles == null || folderFiles.Length < 2 || !Visible) return;
+            if (pageInput.Available) EndPageJump();
+            if (sheetPicker.DroppedDown) sheetPicker.DroppedDown = false;
+            var files = folderFiles;
+            var picker = new FolderPicker(files, folderIndex, language, scale, delegate(int index)
+            {
+                // A direct choice must never silently open a neighbour if the file disappeared.
+                if (folderFiles != files || index == folderIndex || CurrentPath == null) return;
+                if (!TryBrowseFile(index))
+                {
+                    ReadFolder();
+                    if (Visible) contentTip.Show(L10n.Text(language, "file_unavailable"), this, Px(14), Px(88), 2400);
+                }
+            }, delegate(string filter)
+            {
+                if (folderFiles != files || CurrentPath == null) return;
+                Focus();
+                ReadFolder();
+                pendingPickerQuery = filter;
+            });
+            filePicker = picker;
+            picker.Closed += delegate
+            {
+                filePicker = null;
+                // WinForms still reparents the popup handle after raising Closed.
+                picker.BeginInvoke((MethodInvoker)picker.Dispose);
+            };
+            picker.ShowAt(toolbar, filePosition.Bounds, query);
+        }
+
+        private bool TryBrowseFile(int index)
+        {
+            string path = folderFiles[index];
+            if (!previewSettings.Allows(path) || !ShellResolver.IsLocalFile(path)) return false;
+            if (pageInput.Available) EndPageJump();
+            Focus();
+            if (!ShowFile(path, Location, Rectangle.Empty)) return false;
+            folderIndex = index;
+            UpdateFileButtons();
+            return true;
         }
 
         private void BrowseFile(int steps)
         {
+            CloseFilePicker();
             if (folderTask != null) { pendingSteps += steps; return; }
             if (folderIndex < 0 || folderFiles == null || steps == 0) return;
             int direction = Math.Sign(steps);
@@ -158,18 +223,7 @@ namespace DesktopHover
             // Opening a file can clear the preview and its folder on failure.
             while (folderFiles != null && index >= 0 && index < folderFiles.Length)
             {
-                string path = folderFiles[index];
-                if (previewSettings.Allows(path) && ShellResolver.IsLocalFile(path))
-                {
-                    if (pageInput.Available) EndPageJump();
-                    Focus();
-                    if (ShowFile(path, Location, Rectangle.Empty))
-                    {
-                        folderIndex = index;
-                        UpdateFileButtons();
-                        break;
-                    }
-                }
+                if (TryBrowseFile(index)) break;
                 stale = true;
                 index += direction;
             }

@@ -156,6 +156,7 @@ namespace DesktopHover
                 toolbar.Padding = new Padding(Px(10), Px(6), Px(10), Px(6));
                 foreach (ToolStripItem item in toolbar.Items)
                     if (item is ToolStripButton) item.Size = new Size(Px(34), Px(30));
+                filePosition.Padding = new Padding(Px(2), 0, Px(15), 0);
                 pageLabel.Size = new Size(Px(80), Px(30));
                 pageInput.Size = new Size(pageLabel.Width, pageNumber.PreferredHeight);
                 zoomLabel.Size = new Size(Px(62), Px(30));
@@ -464,6 +465,9 @@ namespace DesktopHover
         {
             if (interactive)
             {
+                if (keyData == (Keys.Control | Keys.K)) { ShowFilePicker(); return true; }
+                if (keyData == Keys.Escape && (pendingPickerQuery != null || filePicker != null))
+                { pendingPickerQuery = null; CloseFilePicker(); return true; }
                 if (keyData == (Keys.Alt | Keys.Left) || keyData == (Keys.Alt | Keys.Right))
                 {
                     BrowseFile(keyData == (Keys.Alt | Keys.Left) ? -1 : 1);
@@ -578,6 +582,20 @@ namespace DesktopHover
         { using (var pen = new Pen(Brand.Border)) e.Graphics.DrawLine(pen, e.Item.Width / 2, 7, e.Item.Width / 2, e.Item.Height - 7); }
         protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
         {
+            if (e.Item.Name == "choose-file")
+            {
+                e.TextColor = e.Item.Selected ? Brand.AccentHover : Brand.Text;
+                base.OnRenderItemText(e);
+                var labelState = e.Graphics.Save();
+                float unit = Math.Max(.5f, e.Item.Padding.Right / 15f);
+                e.Graphics.TranslateTransform(e.Item.Width - 8 * unit, e.Item.Height / 2f);
+                e.Graphics.ScaleTransform(unit, unit);
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                using (var arrow = new Pen(e.TextColor, 1.5f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+                    e.Graphics.DrawLines(arrow, new[] { new PointF(-3, -1.5f), new PointF(0, 1.5f), new PointF(3, -1.5f) });
+                e.Graphics.Restore(labelState);
+                return;
+            }
             var button = e.Item as ToolStripButton;
             if (button == null)
             {

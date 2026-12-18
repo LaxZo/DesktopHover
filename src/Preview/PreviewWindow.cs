@@ -90,6 +90,7 @@ namespace DesktopHover
         internal TimeSpan PlaybackPosition { get { return media == null ? TimeSpan.Zero : media.Position; } }
         internal void Configure(AppSettings settings)
         {
+            CloseFilePicker();
             int targetWidth = interactive ? Math.Max(640, settings.MaxWidth) : settings.MaxWidth;
             int targetHeight = interactive ? Math.Max(480, settings.MaxHeight) : settings.MaxHeight;
             bool resize = maximumPreviewWidth != targetWidth || maximumPreviewHeight != targetHeight || upscale != settings.Upscale;

@@ -45,7 +45,7 @@ Requires **64-bit Windows**, .NET Framework 4.x with Windows Forms and WPF, and 
 
 For a portable copy, keep `DesktopHover.exe`, [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) together. The [repository ZIP](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip) includes all three. Desktop Hover supports the Windows desktop and File Explorer only.
 
-**v1.10** brings **Preview rules** to the tray menu. Right-click the tray icon to change when sound plays, which key to hold or where pinned windows open. The key, monitor and Excel worksheet lists now fade in together with their borders.
+**v1.11** adds a searchable file list to pinned previews. Click the file counter or press <kbd>Ctrl+K</kbd> to find a file by name, extension or position in the folder.
 
 The download button points to the latest published release. The older [v1.6 download](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) displays **1.5.2** in its file properties.
 
@@ -64,6 +64,12 @@ Updates request a normal exit and wait for settings saves and preview/Explorer h
 </details>
 
 ## Screenshots
+
+### Jump to another file
+
+Pin a preview with <kbd>Ctrl+Alt+P</kbd>. Click the **3 / 7** counter or press <kbd>Ctrl+K</kbd>. The checkmark shows the current file. Type `.png` to see both images in this example, or `#2` to go straight to `Fjord.png`. Press <kbd>Enter</kbd> to preview the highlighted file or <kbd>Esc</kbd> to keep reading `gallery.js`.
+
+![The file list shows seven available previews. The current file is gallery.js at position 3, with Coast.png and Fjord.png above it.](docs/assets/folder-en.png)
 
 ### Find a line of code
 
@@ -202,6 +208,8 @@ In Settings, select either shortcut, choose its modifier keys and key, then sele
 | Open, reveal or copy a file path | Click **…** or press **Shift+F10**. Open the file, select it in File Explorer or copy its full path. Text, code, Markdown and CSV files open in Notepad so scripts stay readable without running. Other formats use the Windows default app. |
 | Copy the rendered image | Choose **Copy preview image** from **…** when an image is available, including a rendered PDF page. |
 | Browse files in the same folder | Press **Alt+←** or **Alt+→**, or click the arrows beside the file counter. **2 / 7** means the second of seven available files. |
+| Find a file by name or number | Press **Ctrl+K** or click the counter. Type one or more parts of the filename, such as `fjord .png`. Use `#12` for the twelfth file in the original list. The numbers stay the same while filtering. |
+| Select a search result | Click a file or move with **↑ / ↓** and **Page Up / Page Down**, then press **Enter**. **Esc** cancels. **F5** inside the list refreshes the folder and keeps the query. |
 | Browse PDF or TIFF pages and PowerPoint slides | Use **← / →**, the mouse wheel or the buttons beside the page counter. To jump directly, press **Ctrl+G** or click the page counter, enter a number and press **Enter**. Choosing a slide pauses the slideshow. |
 | Scroll text, code, Markdown or tables | **↑ / ↓** scroll one row. **Page Up / Page Down** scroll one screen. |
 | Read long lines | Press **Alt+Z** or click **Wrap lines**. Plain text and Markdown wrap automatically. Code starts unwrapped. Use **Shift+wheel**, **← / →** or the horizontal scrollbar to read across a wide line. |
@@ -393,6 +401,8 @@ Run `.\.verification\Regression.exe .\.verification\reader reader` to check wrap
 Run `.\.verification\Regression.exe .\.verification\rules rules` to check preview rules, pinned window controls and file actions. The tests capture clipboard writes and launch requests in memory.
 
 Run `.\.verification\Regression.exe .\.verification\pickers pickers` to check dropdown animation, keyboard selection, display edges, scrolling and the tray shortcuts for preview rules.
+
+Run `.\.verification\Regression.exe .\.verification\file-picker file-picker` to check filename filtering, number jumps, missing files, live settings changes and a virtual list of 10,000 sample names at 150% scaling.
 
 ### Repository layout
 

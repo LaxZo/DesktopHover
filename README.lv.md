@@ -45,7 +45,7 @@ Nepieciešama **64 bitu Windows** sistēma, .NET Framework 4.x ar Windows Forms 
 
 Ja vēlies lietotni izmantot bez instalēšanas, glabā `DesktopHover.exe`, [LICENSE](LICENSE) un [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) vienā mapē. Visi trīs faili ir [repozitorija ZIP arhīvā](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip). Priekšskatījumi darbojas Windows darbvirsmā un failu pārlūkā File Explorer.
 
-**v1.10** sadaļa **Priekšskatījuma noteikumi** pieejama arī teknes izvēlnē. Ar labo peles pogu noklikšķini uz ikonas, lai mainītu skaņas režīmu, aktivizēšanas taustiņu vai piespraustā loga monitoru. Taustiņu, monitoru un Excel darblapu saraksti tagad parādās vienlaikus ar apmali.
+**v1.11** piespraustajā logā vari meklēt failus. Noklikšķini uz failu skaitītāja vai nospied <kbd>Ctrl+K</kbd>, lai atrastu failu pēc nosaukuma, paplašinājuma vai kārtas numura mapē.
 
 Lejupielādes poga ved uz jaunāko publicēto laidienu. Vecākā [v1.6 laidiena](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) izpildfaila rekvizītos norādīta versija **1.5.2**.
 
@@ -64,6 +64,12 @@ Atjauninot skripts pieprasa parastu aizvēršanos un sagaida iestatījumu saglab
 </details>
 
 ## Ekrānattēli
+
+### Pārej uz citu failu
+
+Piespraud priekšskatījumu ar <kbd>Ctrl+Alt+P</kbd>. Noklikšķini uz skaitītāja **3 / 7** vai nospied <kbd>Ctrl+K</kbd>. Ķeksītis rāda pašreizējo failu. Ieraksti `.png`, lai redzētu abus piemērā esošos attēlus, vai `#2`, lai uzreiz atlasītu `Fjord.png`. Ar <kbd>Enter</kbd> priekšskati atlasīto failu, ar <kbd>Esc</kbd> turpini lasīt `gallery.js`.
+
+![Sarakstā ir septiņi priekšskatāmi faili. Ar ķeksīti atzīmēts trešais fails gallery.js. Virs tā ir Coast.png un Fjord.png.](docs/assets/folder-lv.png)
 
 ### Atrodi vajadzīgo koda rindu
 
@@ -202,6 +208,8 @@ Iestatījumos nospied uz attiecīgās saīsnes, izvēlies taustiņu kombināciju
 | Atvērt failu, parādīt to mapē vai kopēt ceļu | Klikšķini uz **…** vai nospied **Shift+F10**. Vari atvērt failu, atlasīt to pārlūkā Explorer vai kopēt pilnu ceļu. Tekstu, kodu, Markdown un CSV failus atver Notepad, lai skriptus varētu lasīt, tos nepalaižot. Pārējos formātus atver Windows noklusējuma lietotnē. |
 | Kopēt priekšskatījuma attēlu | Izvēlnē **…** vari kopēt attēlu, arī atveidotu PDF lapu. Šī darbība ir pieejama, kad attēls ir ielādēts. |
 | Pāršķirt tās pašas mapes failus | Nospied **Alt+←** vai **Alt+→** vai klikšķini uz bultiņām blakus failu skaitītājam. **2 / 7** apzīmē otro no septiņiem pieejamajiem failiem. |
+| Atrast failu pēc nosaukuma vai numura | Nospied **Ctrl+K** vai klikšķini uz skaitītāja. Ievadi vienu vai vairākas nosaukuma daļas, piemēram, `fjord .png`. Ar `#12` atlasi sākotnējā saraksta divpadsmito failu. Filtrējot numuri nemainās. |
+| Izvēlēties atrasto failu | Noklikšķini uz faila vai pārvietojies ar **↑ / ↓** un **Page Up / Page Down**, tad nospied **Enter**. Ar **Esc** atcel izvēli. Nospiežot **F5** sarakstā, mapes saturs atjaunojas un meklējums saglabājas. |
 | Pāršķirt PDF vai TIFF lapas un PowerPoint slaidus | Izmanto **← / →**, peles ritenīti vai pogas blakus lapu skaitītājam. Lai pārietu uz konkrētu lapu vai slaidu, nospied **Ctrl+G** vai noklikšķini uz lapu skaitītāja, ievadi numuru un nospied **Enter**. Izvēloties slaidu, automātiskā pārslēgšana apstājas. |
 | Ritināt tekstu, kodu, Markdown vai tabulu | **↑ / ↓** ritina par vienu rindu, **Page Up / Page Down** — par vienu ekrānu. |
 | Lasīt garas rindas | Nospied **Alt+Z** vai noklikšķini uz **Aplauzt rindas**. Tekstam un Markdown aplaušana ir ieslēgta pēc noklusējuma. Kodam tā sākotnēji ir izslēgta. Horizontāli ritini ar **Shift** un peles ritenīti, **← / →** vai ritjoslu. |
@@ -393,6 +401,8 @@ Lai pārbaudītu rindu aplaušanu, ritināšanu, atlasi, kopēšanu un meklēša
 Lai pārbaudītu priekšskatījuma noteikumus, piespraustā loga vadību un darbības ar failiem, palaid `.\.verification\Regression.exe .\.verification\rules rules`. Pārbaudes saglabā kopējamos datus un palaišanas pieprasījumus testa atmiņā.
 
 Lai pārbaudītu nolaižamo sarakstu animāciju, tastatūras vadību, novietojumu pie ekrāna malām, ritināšanu un noteikumu maiņu teknes izvēlnē, palaid `.\.verification\Regression.exe .\.verification\pickers pickers`.
+
+Lai pārbaudītu meklēšanu pēc faila nosaukuma vai numura, pazudušus failus, iestatījumu maiņu un 10 000 parauga nosaukumu sarakstu pie 150 % mēroga, palaid `.\.verification\Regression.exe .\.verification\file-picker file-picker`.
 
 ### Repozitorija struktūra
 

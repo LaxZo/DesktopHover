@@ -18,11 +18,11 @@ The `-en` and `-lv` variants pair localized controls with matching captions. The
 
 ## Standalone screenshots
 
-The [English](reader-en.png) and [Latvian](reader-lv.png) pinned code screenshots were captured from the Windows x64 v1.9 portable build using a sample JavaScript file. Both show the file actions and pushpin buttons above a selection spanning a wrapped line. The selected title copies as a single line. The screenshot generator below leaves these files intact.
+The [English](reader-en.png) and [Latvian](reader-lv.png) pinned code screenshots and the [English](folder-en.png) and [Latvian](folder-lv.png) file lists were captured from the Windows x64 v1.11 portable build. The sample folder contains seven files with `gallery.js` in third place. The code screenshots show a selection spanning a wrapped line. The selected title copies as a single line. The screenshot generator below leaves these files intact.
 
 The hover-preview interaction shown in these screenshots is similar to QTTabBar's preview feature and the Hover Zoom+ browser extension: content appears when you rest the pointer over a file.
 
-The Settings, Preview rules and tray menu screenshots use Desktop Hover **1.10**. The other eight screenshots in the table are from **2026-11-01**. The samples use a 720 × 540 preview limit, a 0.45-second delay and 65% playback volume. Interface animations are disabled for stable captures. The Settings window has a 1000 × 780 content area at 100% scaling.
+The Settings and Preview rules screenshots use Desktop Hover **1.11**. The tray menu screenshot uses **1.10**. The other eight screenshots in the table are from **2026-11-01**. The samples use a 720 × 540 preview limit, a 0.45-second delay and 65% playback volume. Interface animations are disabled for stable captures. The Settings window has a 1000 × 780 content area at 100% scaling.
 
 | File | Content |
 | --- | --- |
