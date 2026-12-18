@@ -23,6 +23,7 @@ Uruchom **DesktopHover.exe**. Najedź kursorem na zdjęcie, dokument lub film na
 - **Wygląd** · Kolor akcentu · Promień narożników (4–32 px) · Przezroczystość podglądu (0–60%)
 - **Typy plików** · Rozmiar podglądu · Opóźnienie podglądu · Głośność odtwarzania
 - **Aplikacja → Automatycznie sprawdzaj aktualizacje** · Codziennie sprawdza GitHub. Ty decydujesz, kiedy zainstalować.
+- **Aplikacja → Aktualizuj** · Dostępna aktualizacja · Aktualizacja zamknie podglądy i uruchomi Desktop Hover ponownie. Ustawienia zostaną zachowane.
 - **Aplikacja → Eksportuj ustawienia / Importuj ustawienia** · Kopia zawiera ścieżki wykluczonych folderów. Uruchamianie z Windows pozostaje bez zmian.
 - **Poradnik** · <kbd>Ctrl+Alt+P</kbd> · Przypnij każdy plik w osobnym oknie skrótem. Esc zamyka aktywny podgląd.
 

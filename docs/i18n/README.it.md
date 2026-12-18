@@ -23,6 +23,7 @@ Avvia **DesktopHover.exe**. Passa il puntatore su una foto, un documento o un vi
 - **Aspetto** · Colore principale · Raggio degli angoli (4–32 px) · Trasparenza anteprima (0–60%)
 - **Tipi di file** · Dimensione anteprima · Ritardo al passaggio · Volume di riproduzione
 - **App → Controlla aggiornamenti automaticamente** · Controlla GitHub ogni giorno. Decidi tu quando installare.
+- **App → Aggiorna** · Aggiornamento disponibile · L’aggiornamento chiude le anteprime e riavvia Desktop Hover. Le impostazioni restano salvate.
 - **App → Esporta impostazioni / Importa impostazioni** · La copia include i percorsi delle cartelle escluse. L’avvio con Windows resta invariato.
 - **Guida rapida** · <kbd>Ctrl+Alt+P</kbd> · Fissa ogni file in una finestra con la scorciatoia. Esc chiude l’anteprima attiva.
 

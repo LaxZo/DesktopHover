@@ -71,6 +71,11 @@ namespace DesktopHover
                 {
                     Stability(); Console.WriteLine("PASS: " + assertions + " assertions"); return 0;
                 }
+                if (args.Length > 1 && args[1] == "updater")
+                {
+                    UpdateWorkflow();
+                    Console.WriteLine("PASS: " + assertions + " assertions"); return 0;
+                }
                 if (args.Length > 1 && args[1] == "personalization")
                 {
                     Personalization();
@@ -203,6 +208,7 @@ namespace DesktopHover
                 ImageView();
                 Version20();
                 Personalization();
+                UpdateWorkflow();
                 Images();
                 PreviewZOrder();
                 VideoZOrder();

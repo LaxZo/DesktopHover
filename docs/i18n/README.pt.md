@@ -23,6 +23,7 @@ Execute **DesktopHover.exe**. Passe o ponteiro sobre uma foto, um documento ou u
 - **Aparência** · Cor de destaque · Raio dos cantos (4–32 px) · Transparência da prévia (0–60%)
 - **Formatos** · Tamanho da prévia · Atraso ao passar o cursor · Volume de reprodução
 - **Aplicativo → Verificar atualizações automaticamente** · Consulta o GitHub diariamente. Você escolhe quando instalar.
+- **Aplicativo → Atualizar** · Atualização disponível · A atualização fecha as prévias e reinicia o Desktop Hover. Suas configurações serão mantidas.
 - **Aplicativo → Exportar configurações / Importar configurações** · A cópia inclui caminhos de pastas excluídas. A inicialização com o Windows não muda.
 - **Guia rápido** · <kbd>Ctrl+Alt+P</kbd> · Use o atalho para fixar cada arquivo em sua janela. Esc fecha a prévia ativa.
 

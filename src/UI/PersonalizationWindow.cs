@@ -285,13 +285,16 @@ namespace DesktopHover
         }
 
         private HoverToggle updates;
-        private HoverButton check, releasePage, export, import;
+        private HoverButton check, releasePage, export, import, updateButton;
         private Label status, backupTitle, backupHint;
 
         private void BuildApp(Panel page)
         {
             updates = Toggle(page, "auto_updates", 6, s => s.CheckUpdates = !s.CheckUpdates);
             status = Caption(page, 0, 60, WidthUnits, 32);
+            updateButton = ButtonFor(page, "update-app", 400, 58, 180, () => releases.UpdateNow());
+            updateButton.UpdateAction = true;
+            updateButton.Selected = true;
             check = ButtonFor(page, "check-now", 0, 104, 285, () => releases.CheckNow());
             releasePage = ButtonFor(page, "release-page", 295, 104, 285, () => SettingsWindow.OpenReleases(settings.Language));
             backupTitle = Caption(page, 0, 182, WidthUnits, 32, true);
@@ -303,6 +306,17 @@ namespace DesktopHover
         private void SyncRelease()
         {
             check.Enabled = releases != null && !releases.Busy;
+            bool show = releases != null && releases.Available != null;
+            updateButton.Visible = show;
+            status.Width = Px(show ? 390 : WidthUnits);
+            if (show)
+            {
+                updateButton.Enabled = !releases.Busy;
+                updateButton.Text = releases.ButtonText(settings.Language);
+                updateButton.AccessibleName = T("update_now") + " " + releases.Available;
+                updateButton.AccessibleDescription = T("update_restart");
+            }
+            updates.Detail = updates.AccessibleDescription = T(show ? "update_restart" : "update_hint");
             string state = releases == null || releases.Status == null ? "" : T(releases.Status);
             status.ForeColor = Brand.Accent;
             status.Text = "v" + AppInfo.Version + (state == "" ? "" : "    ·    " + state);

@@ -30,7 +30,20 @@ namespace DesktopHover
         private PreviewRulesWindow rulesWindow;
         private readonly HoverButton personalizeButton;
         private PersonalizationWindow personalization;
-        internal ReleaseChecker Releases;
+        private readonly HoverButton updateButton;
+        private ReleaseChecker releases;
+        internal ReleaseChecker Releases
+        {
+            get { return releases; }
+            set
+            {
+                if (releases != null) releases.Changed -= SyncUpdate;
+                releases = value;
+                if (releases != null) releases.Changed += SyncUpdate;
+                SyncUpdate();
+            }
+        }
+        private bool UpdateAvailable { get { return releases != null && releases.Available != null; } }
         private ContextMenuStrip shortcutMenu;
         private bool toggleRegistered = true, pinRegistered = true;
         private AdvancedSettingsWindow advancedWindow;
@@ -88,6 +101,10 @@ namespace DesktopHover
             };
             autosavedLabel.SetBounds(24, 1158, 162, 32);
             Controls.Add(autosavedLabel);
+
+            updateButton = new HoverButton { Name = "update-app", Compact = true, UpdateAction = true, Visible = false };
+            updateButton.Click += delegate { if (releases != null) releases.UpdateNow(); };
+            Controls.Add(updateButton);
 
             githubProject = new HoverButton { Name = "github-project", Compact = true, ProjectLink = true };
             githubProject.SetBounds(194, 1158, 40, 32);
@@ -489,6 +506,11 @@ namespace DesktopHover
                 presets[i].Selected = settings.MaxWidth == SizeWidths[i] && settings.MaxHeight == SizeHeights[i];
             if (content != null) content.Invalidate();
         }
+        internal bool SaveBeforeUpdate()
+        {
+            return !pendingSave || Apply();
+        }
+
         private void FlushSettings()
         {
             saveTimer.Stop();
@@ -570,6 +592,26 @@ namespace DesktopHover
             if (shortcutMenu != null && shortcutMenu.Visible) shortcutMenu.Invalidate(true);
         }
 
+        private void SyncUpdate()
+        {
+            if (releasingSettings) return;
+            bool show = UpdateAvailable;
+            if (show)
+            {
+                updateButton.Text = releases.ButtonText(settings.Language);
+                updateButton.AccessibleName = T("update_now") + " " + releases.Available;
+                updateButton.AccessibleDescription = T("update_restart");
+                windowToolTip.SetToolTip(updateButton, updateButton.AccessibleName + "\r\n" + updateButton.AccessibleDescription);
+                updateButton.Enabled = !releases.Busy;
+                updateButton.Selected = true;
+            }
+            if (updateButton.Visible != show || !Visible)
+            {
+                updateButton.Visible = show;
+                ArrangeSettings();
+            }
+        }
+
         private void SyncControls()
         {
             syncing = true;
@@ -591,6 +633,7 @@ namespace DesktopHover
             autosavedLabel.Text = T(pendingSave ? "saving" : "autosaved");
             autosavedLabel.ForeColor = Brand.Muted;
             windowToolTip.SetToolTip(autosavedLabel, autosavedLabel.Text);
+            SyncUpdate();
             githubProject.AccessibleName = T("project_link");
             advancedButton.Text = advancedButton.AccessibleName = T("advanced_settings");
             rulesButton.Text = rulesButton.AccessibleName = T("preview_rules");
@@ -776,7 +819,10 @@ namespace DesktopHover
             }
             if (control == toggleShortcutButton || control == pinShortcutButton)
                 return Rectangle.Round(new RectangleF(24, (wideLayout ? 644 : 1174) + (control == pinShortcutButton ? 31 : 0), columnWidth, 28));
-            if (control == autosavedLabel) return Rectangle.Round(new RectangleF(24, footerY, canvasWidth - 280, 32));
+            bool stacked = UpdateAvailable && canvasWidth < 610;
+            if (control == autosavedLabel) return Rectangle.Round(new RectangleF(24, stacked ? footerY - 34 : footerY,
+                stacked ? canvasWidth - 48 : canvasWidth - (UpdateAvailable ? 436 : 280), 32));
+            if (control == updateButton) return Rectangle.Round(new RectangleF(canvasWidth - 386, footerY, 148, 32));
             if (control == githubProject) return Rectangle.Round(new RectangleF(canvasWidth - 230, footerY, 40, 32));
             if (control == themeToggle) return Rectangle.Round(new RectangleF(canvasWidth - 182, footerY, 40, 32));
             if (control == languagePicker) return Rectangle.Round(new RectangleF(canvasWidth - 134, footerY, 110, 32));
@@ -797,6 +843,7 @@ namespace DesktopHover
                 wideLayout = canvasWidth >= 860;
                 columnWidth = wideLayout ? (canvasWidth - 80) / 2 : canvasWidth - 48;
                 footerY = Math.Max(wideLayout ? 764 : 1332, content.ClientSize.Height / uiScale + 80 - 54);
+                if (UpdateAvailable && canvasWidth < 610) footerY = Math.Max(footerY, 1366);
                 foreach (var item in designBounds)
                 {
                     Rectangle rect = ControlBounds(item.Key, item.Value);
@@ -894,7 +941,8 @@ namespace DesktopHover
                 Font, Brand.Accent, new Rectangle(302, 530, 98, 24), TextFormatFlags.Right);
             DrawText(g, T("slide_interval_detail"), smallFont, Brand.Muted, new Rectangle(24, 590, 376, 20));
             DrawText(g, T("file_types"), headingFont, Brand.Text, new Rectangle(24, 840, 376, 25));
-            using (var pen = new Pen(Brand.Border)) g.DrawLine(pen, 24, footerY - 12, canvasWidth - 24, footerY - 12);
+            float divider = footerY - (UpdateAvailable && canvasWidth < 610 ? 46 : 12);
+            using (var pen = new Pen(Brand.Border)) g.DrawLine(pen, 24, divider, canvasWidth - 24, divider);
         }
 
         private void DrawText(Graphics g, string text, Font font, Color color, Rectangle rectangle)
@@ -922,6 +970,7 @@ namespace DesktopHover
             if (disposing)
             {
                 releasingSettings = true;
+                if (releases != null) releases.Changed -= SyncUpdate;
                 FlushSettings(); saveTimer.Dispose();
                 if (shortcutMenu != null) shortcutMenu.Dispose();
                 if (advancedWindow != null) advancedWindow.Dispose();
@@ -1055,6 +1104,7 @@ namespace DesktopHover
         public bool LanguageSelector { get; set; }
         public bool ThemeSelector { get; set; }
         public bool ProjectLink { get; set; }
+        internal bool UpdateAction { get; set; }
         public bool Selected
         {
             get { return selected; }
@@ -1152,6 +1202,19 @@ namespace DesktopHover
             else if (ProjectLink)
             {
                 DrawGitHubIcon(g, textColor);
+            }
+            else if (UpdateAction)
+            {
+                int middle = LogicalHeight / 2;
+                using (var pen = new Pen(textColor, 1.6f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+                {
+                    g.DrawLine(pen, 19, middle - 7, 19, middle + 2);
+                    g.DrawLines(pen, new[] { new Point(15, middle - 1), new Point(19, middle + 3), new Point(23, middle - 1) });
+                    g.DrawLine(pen, 13, middle + 7, 25, middle + 7);
+                }
+                UiDrawing.Text(g, Text, Font, new Rectangle(31, 0, LogicalWidth - 40, LogicalHeight), textColor,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding |
+                    TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
             }
             else if (Compact)
             {

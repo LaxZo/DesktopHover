@@ -80,6 +80,7 @@ namespace DesktopHover
                 }
                 return;
             }
+            AppUpdate update;
             bool created;
             using(var mutex=new Mutex(true,SignalPrefix + "Nauri",out created))
             {
@@ -89,6 +90,17 @@ namespace DesktopHover
                     context.StartServices(AppSettings.DefaultPath);
                     if(args.Length==1 && args[0]=="--settings") OpenSettingsEvent.Set();
                     Application.Run(context);
+                    update = context.PendingRestart;
+                }
+            }
+            if (update != null)
+            {
+                try { update.Restart(AppUpdate.Launch); }
+                catch (Exception error)
+                {
+                    AppLog.Write("Restarting Desktop Hover", error);
+                    AppNotice.Show(null, L10n.Text(AppSettings.Load().Language, "update_failed"),
+                        "Desktop Hover", MessageBoxIcon.Warning);
                 }
             }
         }
@@ -123,6 +135,7 @@ namespace DesktopHover
         private DateTime moved=DateTime.UtcNow, lastCheck=DateTime.MinValue;
         private int delay=450;
         private ReleaseChecker releases;
+        internal AppUpdate PendingRestart { get; private set; }
         private string welcomePath;
         internal HoverContext()
         {
@@ -161,11 +174,25 @@ namespace DesktopHover
         {
             if (!File.Exists(path)) welcomePath = path;
             releases = new ReleaseChecker(Path.Combine(Path.GetDirectoryName(path), "release-cache.txt"));
+            releases.Install += delegate(AppUpdate update)
+            {
+                if (settingsWindow != null && !settingsWindow.IsDisposed && !settingsWindow.SaveBeforeUpdate())
+                    throw new IOException("Unable to save settings before updating.");
+                update.Install(Application.ExecutablePath);
+                PendingRestart = update;
+            };
+            releases.UpdateFailed += delegate
+            {
+                string message = L10n.Text(settings.Language, "update_failed");
+                if (settingsWindow != null && settingsWindow.Visible)
+                    AppNotice.Show(Form.ActiveForm ?? settingsWindow, message, "Desktop Hover", MessageBoxIcon.Warning);
+                else tray.ShowBalloonTip(8000, "Desktop Hover", message, ToolTipIcon.Warning);
+            };
             releases.Notification += delegate(string tag)
             {
                 tray.ShowBalloonTip(8000, "Desktop Hover " + tag, L10n.Text(settings.Language, "update_ready"), ToolTipIcon.Info);
             };
-            tray.BalloonTipClicked += delegate { SettingsWindow.OpenReleases(settings.Language); };
+            tray.BalloonTipClicked += delegate { ShowSettings(); settingsWindow.ShowPersonalization(2); };
         }
 
         private void ShowSettings()
@@ -313,6 +340,7 @@ namespace DesktopHover
             bool open = Program.OpenSettingsEvent.WaitOne(0);
             if (open || welcomePath != null) ShowSettings();
             if (releases != null) releases.Tick(settings.CheckUpdates, DateTime.UtcNow);
+            if (PendingRestart != null) { ExitThread(); return; }
             Native.POINT p; if(!Native.GetCursorPos(out p)) return;
             Point now=new Point(p.X,p.Y);
             IntPtr surface=Native.WindowFromPoint(p);

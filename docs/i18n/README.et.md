@@ -23,6 +23,7 @@ Käivita **DesktopHover.exe**. Liiguta kursor töölaual või File Exploreris fo
 - **Välimus** · Rõhuvärv · Nurga raadius (4–32 px) · Eelvaate läbipaistvus (0–60%)
 - **Failitüübid** · Eelvaate suurus · Eelvaate viivitus · Taasesituse helitugevus
 - **Rakendus → Otsi automaatselt värskendusi** · Kontrollib GitHubi kord päevas. Paigaldusaja valid ise.
+- **Rakendus → Uuenda** · Saadaval on värskendus · Uuendus sulgeb eelvaated ja taaskäivitab Desktop Hoveri. Sätted säilivad.
 - **Rakendus → Ekspordi sätted / Impordi sätted** · Koopia sisaldab välistatud kaustade asukohti. Windowsiga käivitamine ei muutu.
 - **Kiirjuhend** · <kbd>Ctrl+Alt+P</kbd> · Kinnita otseteega iga fail oma aknasse. Esc sulgeb aktiivse eelvaate.
 

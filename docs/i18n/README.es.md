@@ -23,6 +23,7 @@ Ejecuta **DesktopHover.exe**. Coloca el puntero sobre una foto, un documento o u
 - **Aspecto** · Color de énfasis · Radio de esquina (4–32 px) · Transparencia de la vista previa (0–60%)
 - **Tipos de archivo** · Tamaño de vista previa · Espera al pasar el cursor · Volumen de reproducción
 - **Aplicación → Buscar actualizaciones automáticamente** · Consulta GitHub a diario. Tú decides cuándo instalar.
+- **Aplicación → Actualizar** · Actualización disponible · La actualización cierra las vistas previas y reinicia Desktop Hover. Se guardan tus ajustes.
 - **Aplicación → Exportar ajustes / Importar ajustes** · La copia incluye rutas de carpetas excluidas. El inicio con Windows no cambia.
 - **Guía rápida** · <kbd>Ctrl+Alt+P</kbd> · Fija cada archivo en su propia ventana con el atajo. Esc cierra la vista activa.
 

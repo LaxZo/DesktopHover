@@ -23,6 +23,7 @@ Käynnistä **DesktopHover.exe**. Vie osoitin kuvan, asiakirjan tai videon pää
 - **Ulkoasu** · Korostusväri · Kulman säde (4–32 px) · Esikatselun läpinäkyvyys (0–60%)
 - **Tiedostotyypit** · Esikatselun koko · Esikatselun viive · Toiston äänenvoimakkuus
 - **Sovellus → Tarkista päivitykset automaattisesti** · GitHub tarkistetaan päivittäin. Päätät itse, milloin asennat.
+- **Sovellus → Päivitä** · Päivitys saatavilla · Päivitys sulkee esikatselut ja käynnistää Desktop Hoverin uudelleen. Asetukset säilyvät.
 - **Sovellus → Vie asetukset / Tuo asetukset** · Kopio sisältää ohitettujen kansioiden polut. Käynnistys Windowsin mukana ei muutu.
 - **Pikaopas** · <kbd>Ctrl+Alt+P</kbd> · Kiinnitä jokainen tiedosto omaan ikkunaansa pikanäppäimellä. Esc sulkee aktiivisen esikatselun.
 

@@ -23,6 +23,7 @@
 - **Görünüm** · Vurgu rengi · Köşe yarıçapı (4–32 px) · Önizleme saydamlığı (0–60%)
 - **Dosya türleri** · Önizleme boyutu · Önizleme gecikmesi · Oynatma ses düzeyi
 - **Uygulama → Güncellemeleri otomatik denetle** · GitHub günlük kontrol edilir. Ne zaman kuracağınızı siz seçersiniz.
+- **Uygulama → Güncelle** · Güncelleme mevcut · Güncelleme önizlemeleri kapatıp Desktop Hover’ı yeniden başlatır. Ayarlar korunur.
 - **Uygulama → Ayarları dışa aktar / Ayarları içe aktar** · Yedek, hariç tutulan klasör yollarını içerir. Windows ile başlatma değişmez.
 - **Hızlı rehber** · <kbd>Ctrl+Alt+P</kbd> · Kısayolla her dosyayı ayrı bir pencereye sabitleyin. Esc etkin önizlemeyi kapatır.
 

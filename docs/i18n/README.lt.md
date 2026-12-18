@@ -23,6 +23,7 @@ Paleiskite **DesktopHover.exe**. Darbalaukyje arba failų naršyklėje užveskit
 - **Išvaizda** · Akcento spalva · Kampų spindulys (4–32 px) · Peržiūros skaidrumas (0–60%)
 - **Failų tipai** · Peržiūros dydis · Peržiūros delsa · Atkūrimo garsumas
 - **Programa → Automatiškai tikrinti naujinius** · „GitHub“ tikrinama kasdien. Patys renkatės, kada įdiegti.
+- **Programa → Atnaujinti** · Yra naujinys · Naujinimas užvers peržiūras ir paleis „Desktop Hover“ iš naujo. Nustatymai išliks.
 - **Programa → Eksportuoti nustatymus / Importuoti nustatymus** · Kopijoje yra neįtrauktų aplankų keliai. Paleidimas su „Windows“ nesikeičia.
 - **Trumpas gidas** · <kbd>Ctrl+Alt+P</kbd> · Šiuo deriniu prisekite failus atskiruose languose. Esc užveria aktyvią peržiūrą.
 

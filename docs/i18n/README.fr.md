@@ -23,6 +23,7 @@ Lancez **DesktopHover.exe**. Sur le bureau ou dans l’Explorateur de fichiers, 
 - **Apparence** · Couleur d’accent · Rayon des coins (4–32 px) · Transparence de l’aperçu (0–60%)
 - **Types de fichier** · Taille de l’aperçu · Délai au survol · Volume de lecture
 - **Application → Vérifier automatiquement les mises à jour** · Vérification quotidienne sur GitHub. Vous choisissez quand installer.
+- **Application → Mettre à jour** · Mise à jour disponible · La mise à jour ferme les aperçus et redémarre Desktop Hover. Vos réglages sont conservés.
 - **Application → Exporter les paramètres / Importer les paramètres** · La copie contient les chemins des dossiers exclus. Le démarrage avec Windows reste inchangé.
 - **Guide rapide** · <kbd>Ctrl+Alt+P</kbd> · Épinglez chaque fichier dans sa propre fenêtre avec le raccourci. Échap ferme l’aperçu actif.
 

@@ -1,6 +1,6 @@
 # README artwork and screenshots
 
-The [appearance and file type screenshots](preferences) use the v2.0.1 Windows Forms controls rendered by the `personalization` regression test. The blue accent and MP4 values are examples. The test stores its own preferences in a temporary directory.
+The [preferences screenshots](preferences) show the v2.1 Windows Forms controls. The `personalization` regression test renders the blue accent and MP4 examples. The `updater` test uses a simulated newer release to show both Update buttons. The tests store their own preferences in temporary directories.
 
 ## Illustrated walkthrough
 

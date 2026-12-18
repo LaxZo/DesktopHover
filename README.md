@@ -48,7 +48,7 @@ Requires **64-bit Windows**, .NET Framework 4.x with Windows Forms and WPF, and 
 
 For a portable copy, keep `DesktopHover.exe`, [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) together. The [repository ZIP](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip) includes all three. Desktop Hover supports the Windows desktop and File Explorer only.
 
-**Desktop Hover v2.0.1** includes a first-run guide, independent pinned windows, per-format settings, 7-Zip and WinRAR listings, and matching image and window corners.
+**Desktop Hover v2.1** adds an **Update** button. If you're on v2.0.1 or earlier, quit Desktop Hover from the tray, replace the EXE with the v2.1 build and launch it once. Future updates can run from Settings.
 
 The download button points to the latest published release. The older [v1.6 download](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) displays **1.5.2** in its file properties.
 
@@ -82,8 +82,18 @@ Open **Settings → Personalize**. On a new installation, **Quick guide** opens 
 
 - **Appearance** lets you choose a color, follow Windows or reset to pink. Adjust the radius from 4 to 32 px or turn off rounding. Transparency ranges from 0 to 60%. Translucent mode adjusts the background tint. In other themes audio and video windows stay opaque.
 - **File types** lets you search for an extension and override the hover width and delay. For audio and video you can also set volume and autoplay. A dot marks edited formats. **Reset** returns that extension to global settings. Use **Advanced settings** to disable formats entirely.
-- **App** checks GitHub for a new stable release daily by default. You can switch checks off or choose **Check now**. Only release metadata is requested. Your files stay local. Open **GitHub Releases** to download an update yourself.
+- **App** checks GitHub for a new stable release daily by default. You can turn off automatic checks and still use **Check now**. The download starts only when you click **Update**.
 - **Export settings** saves an INI backup, including shortcuts, format rules and excluded folder paths. **Import settings** validates a complete backup before asking to replace your preferences. Windows startup is kept on the current PC.
+
+### Update Desktop Hover
+
+When a newer stable version is available, click **Update** next to the GitHub, theme and language buttons in Settings, or open **Personalize → App → Update**. Both buttons show the same download progress. The example below uses a simulated release.
+
+| Settings | Personalize → App |
+| :---: | :---: |
+| ![Update appears to the left of the GitHub button in the Settings footer.](docs/assets/preferences/update-settings-en.png) | ![The App tab shows the available version and an Update button.](docs/assets/preferences/update-app-en.png) |
+
+Desktop Hover checks the downloaded EXE against the release's SHA-256 digest and version, saves settings, closes previews and restarts. The previous executable stays beside the new one as `DesktopHover.exe.previous`. If Windows cannot launch the new file, Desktop Hover restores the previous one. If the folder is read-only, use **GitHub Releases** and install in a writable folder.
 
 ### Look inside a 7-Zip or WinRAR archive
 
@@ -486,6 +496,7 @@ Start with `src/App/Program.cs` for the application lifecycle or `src/Preview/Pr
 | --- | --- |
 | [scripts/build.ps1](scripts/build.ps1), [scripts/Install.ps1](scripts/Install.ps1) | Build and installation; the root scripts forward their parameters here. |
 | [Program.cs](src/App/Program.cs) | App lifecycle, tray icon, hover timing and startup registration. |
+| [ReleaseChecker.cs](src/App/ReleaseChecker.cs) and [AppUpdate.cs](src/App/AppUpdate.cs) | GitHub release checks, update progress, verification, installation and restart. |
 | [ShellResolver.cs](src/Windows/ShellResolver.cs) | Resolve the file beneath the pointer in Explorer or on the desktop. |
 | [ShellInfoTipSuppressor.cs](src/Windows/ShellInfoTipSuppressor.cs), [InfoTipRestoreGuard.cs](src/Windows/InfoTipRestoreGuard.cs) | Hide Windows file tooltips in the active file view, including during a preview pause. Restore them when the pointer leaves the view, the user enables tooltips, or the app exits or terminates unexpectedly. |
 | [PreviewWindow.cs](src/Preview/PreviewWindow.cs) | Preview layout, rendering and content switching. |

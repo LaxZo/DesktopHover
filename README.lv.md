@@ -48,7 +48,7 @@ Nepieciešama **64 bitu Windows** sistēma, .NET Framework 4.x ar Windows Forms 
 
 Ja vēlies lietotni izmantot bez instalēšanas, glabā `DesktopHover.exe`, [LICENSE](LICENSE) un [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) vienā mapē. Visi trīs faili ir [repozitorija ZIP arhīvā](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip). Priekšskatījumi darbojas Windows darbvirsmā un failu pārlūkā File Explorer.
 
-**Desktop Hover v2.0.1** ietver pirmās palaišanas pamācību, vairākus piespraustus logus, atsevišķus iestatījumus katram formātam, 7-Zip un WinRAR arhīvu satura priekšskatījumu un vienādus attēla un loga stūrus.
+**Desktop Hover v2.1** pievieno pogu **Atjaunināt**. Ja izmanto v2.0.1 vai vecāku versiju, aizver Desktop Hover teknes izvēlnē, aizstāj EXE ar v2.1 failu un palaid lietotni. Turpmāk atjauninājumus varēsi instalēt iestatījumos.
 
 Lejupielādes poga ved uz jaunāko publicēto laidienu. Vecākā [v1.6 laidiena](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) izpildfaila rekvizītos norādīta versija **1.5.2**.
 
@@ -82,8 +82,18 @@ Atver **Iestatījumi → Pielāgot**. Pirmajā palaišanas reizē automātiski a
 
 - **Izskats** ļauj izvēlēties krāsu, lietot Windows akcentu vai atjaunot rozā krāsu. Stūru rādiusu var mainīt no 4 līdz 32 px vai izslēgt noapaļošanu. Caurspīdīgumu var mainīt no 0 līdz 60%. Caurspīdīgajā tēmā mainās fona tonējums. Citās tēmās audio un video logi paliek necaurspīdīgi.
 - **Failu tipi** ļauj atrast paplašinājumu un izvēlēties priekšskatījuma platumu un aizturi. Audio un video var mainīt arī skaļumu un automātisko atskaņošanu. Punkts iezīmē mainītos formātus. **Atiestatīt** atjauno kopējos iestatījumus tikai izvēlētajam formātam. Lai izslēgtu formātu, izmanto papildu iestatījumus.
-- **Lietotne** pēc noklusējuma reizi dienā pārbauda jaunāko stabilo laidienu GitHub. Pārbaudi var izslēgt vai nospiest **Pārbaudīt tagad**. Tiek pieprasītas tikai ziņas par laidienu. Tavi faili paliek datorā. Lai lejupielādētu jauno versiju, atver **GitHub Releases**.
+- **Lietotne** pēc noklusējuma reizi dienā pārbauda jaunāko stabilo laidienu GitHub. Arī pēc automātiskās pārbaudes izslēgšanas vari nospiest **Pārbaudīt tagad**. Lejupielāde sākas tikai pēc klikšķa uz **Atjaunināt**.
 - **Eksportēt iestatījumus** saglabā INI kopiju ar īsinājumtaustiņiem, formātu iestatījumiem un izslēgto mapju ceļiem. **Importēt iestatījumus** pārbauda kopijas saturu un prasa apstiprinājumu pirms aizstāšanas. Palaišana kopā ar Windows šajā datorā nemainās.
+
+### Atjaunini Desktop Hover
+
+Kad pieejama jaunāka stabilā versija, spied **Atjaunināt** iestatījumu loga apakšā blakus GitHub, tēmas un valodas pogām vai atver **Pielāgot → Lietotne → Atjaunināt**. Abas pogas rāda vienu un to pašu lejupielādes progresu. Piemērā redzams simulēts laidiens.
+
+| Iestatījumi | Pielāgot → Lietotne |
+| :---: | :---: |
+| ![Poga Atjaunināt atrodas pa kreisi no GitHub pogas.](docs/assets/preferences/update-settings-lv.png) | ![Cilnē Lietotne redzama pieejamā versija un poga Atjaunināt.](docs/assets/preferences/update-app-lv.png) |
+
+Desktop Hover salīdzina lejupielādētā EXE versiju un SHA-256 kontrolsummu ar laidiena datiem, saglabā iestatījumus, aizver priekšskatījumus un restartējas. Iepriekšējā versija paliek tajā pašā mapē kā `DesktopHover.exe.previous`. Ja Windows nevar palaist jauno failu, lietotne atjauno iepriekšējo. Ja mapē nav rakstīšanas tiesību, lejupielādē failu no **GitHub Releases** un saglabā to mapē, kurā vari veikt izmaiņas.
 
 ### Ieskaties 7-Zip vai WinRAR arhīvā
 
@@ -486,6 +496,7 @@ Programmas dzīves ciklam sāc ar `src/App/Program.cs`, priekšskatījumiem — 
 | --- | --- |
 | [scripts/build.ps1](scripts/build.ps1), [scripts/Install.ps1](scripts/Install.ps1) | Būvēšana un uzstādīšana; saknes skripti nodod tiem parametrus. |
 | [Program.cs](src/App/Program.cs) | Programmas dzīves cikls, teknes ikona, aizture un automātiskā palaišana. |
+| [ReleaseChecker.cs](src/App/ReleaseChecker.cs) un [AppUpdate.cs](src/App/AppUpdate.cs) | GitHub laidienu pārbaude, lejupielādes progress, faila pārbaude, instalēšana un restartēšana. |
 | [ShellResolver.cs](src/Windows/ShellResolver.cs) | Faila noteikšana zem peles darbvirsmā vai Explorer. |
 | [ShellInfoTipSuppressor.cs](src/Windows/ShellInfoTipSuppressor.cs), [InfoTipRestoreGuard.cs](src/Windows/InfoTipRestoreGuard.cs) | Slēpj Windows failu aprakstus aktīvajā failu skatā arī tad, kad priekšskatījumi ir apturēti. Aprakstus atjauno, kad pele atstāj skatu, lietotājs tos ieslēdz vai lietotne beidz darbu, arī pēc negaidītas aizvēršanās. |
 | [PreviewWindow.cs](src/Preview/PreviewWindow.cs) | Priekšskatījuma izkārtojums, zīmēšana un satura pārslēgšana. |

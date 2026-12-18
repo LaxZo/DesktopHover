@@ -23,6 +23,7 @@ Jalankan **DesktopHover.exe**. Arahkan penunjuk ke foto, dokumen, atau video di 
 - **Tampilan** · Warna aksen · Radius sudut (4–32 px) · Transparansi pratinjau (0–60%)
 - **Jenis berkas** · Ukuran pratinjau · Jeda pratinjau · Volume pemutaran
 - **Aplikasi → Periksa pembaruan otomatis** · Memeriksa GitHub setiap hari. Anda memilih kapan menginstal.
+- **Aplikasi → Perbarui** · Pembaruan tersedia · Pembaruan menutup pratinjau dan memulai ulang Desktop Hover. Pengaturan disimpan.
 - **Aplikasi → Ekspor pengaturan / Impor pengaturan** · Cadangan menyertakan jalur folder yang dikecualikan. Opsi mulai bersama Windows tidak berubah.
 - **Panduan** · <kbd>Ctrl+Alt+P</kbd> · Gunakan pintasan untuk menyematkan tiap berkas di jendela sendiri. Esc menutup pratinjau aktif.
 
