@@ -1,15 +1,36 @@
 using System;
-using System.Collections.Generic;
 using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace DesktopHover
 {
+    internal static class PreviewRuleChoices
+    {
+        internal static readonly Keys[] Modifiers = { Keys.None, Keys.Shift, Keys.Control, Keys.Alt };
+        internal static string[] ModifierLabels(string language)
+        { return new[] { L10n.Text(language, "automatic_hover"), "Shift", "Ctrl", "Alt" }; }
+
+        internal static string[] DisplayLabels(string language, Screen[] screens)
+        {
+            var labels = new string[screens.Length + 1];
+            labels[0] = L10n.Text(language, "cursor_display");
+            for (int i = 0; i < screens.Length; i++)
+            {
+                var screen = screens[i];
+                labels[i + 1] = screen.DeviceName.Replace(@"\\.\", "") + "   ·   " +
+                    screen.Bounds.Width + " × " + screen.Bounds.Height;
+            }
+            return labels;
+        }
+
+        internal static int DisplayIndex(string name, Screen[] screens)
+        { return 1 + Array.FindIndex(screens, s => String.Equals(s.DeviceName, name, StringComparison.OrdinalIgnoreCase)); }
+    }
+
     internal sealed class PreviewRulesWindow : Form
     {
-        private static readonly Keys[] keys = { Keys.None, Keys.Shift, Keys.Control, Keys.Alt };
-        private readonly List<string> displays = new List<string>();
+        private Screen[] displays;
         private readonly Action<Action<AppSettings>> change;
         private readonly float scale;
         private readonly Font body, heading, small;
@@ -62,13 +83,13 @@ namespace DesktopHover
             hold.SelectedIndexChanged += delegate
             {
                 if (syncing || hold.SelectedIndex < 0) return;
-                Keys selected = keys[hold.SelectedIndex];
+                Keys selected = PreviewRuleChoices.Modifiers[hold.SelectedIndex];
                 change(s => s.HoldKey = selected);
             };
             display.SelectedIndexChanged += delegate
             {
                 if (syncing || display.SelectedIndex < 0) return;
-                string selected = displays[display.SelectedIndex];
+                string selected = display.SelectedIndex == 0 ? "" : displays[display.SelectedIndex - 1].DeviceName;
                 change(s => s.PinnedDisplay = selected);
             };
             folders.SelectedIndexChanged += delegate { remove.Enabled = folders.SelectedIndex >= 0; };
@@ -125,18 +146,12 @@ namespace DesktopHover
                 quiet.Detail = quiet.AccessibleDescription = T("quiet_detail");
                 quiet.DefaultActionText = T("toggle"); quiet.Checked = settings.QuietHover;
                 keyLabel.Text = hold.AccessibleName = T("hold_key");
-                hold.Items.Clear(); hold.Items.AddRange(new object[] { T("automatic_hover"), "Shift", "Ctrl", "Alt" });
-                hold.SelectedIndex = Math.Max(0, Array.IndexOf(keys, settings.HoldKey));
+                hold.SetChoices(PreviewRuleChoices.ModifierLabels(settings.Language),
+                    Math.Max(0, Array.IndexOf(PreviewRuleChoices.Modifiers, settings.HoldKey)));
                 screenLabel.Text = display.AccessibleName = T("pin_display");
-                displays.Clear(); displays.Add("");
-                display.Items.Clear(); display.Items.Add(T("cursor_display"));
-                foreach (var screen in Screen.AllScreens)
-                {
-                    displays.Add(screen.DeviceName);
-                    display.Items.Add(screen.DeviceName.Replace(@"\\.\", "") + "   ·   " +
-                        screen.Bounds.Width + " × " + screen.Bounds.Height);
-                }
-                display.SelectedIndex = Math.Max(0, displays.IndexOf(settings.PinnedDisplay));
+                displays = Screen.AllScreens;
+                display.SetChoices(PreviewRuleChoices.DisplayLabels(settings.Language, displays),
+                    PreviewRuleChoices.DisplayIndex(settings.PinnedDisplay, displays));
                 hold.RefreshTheme(); display.RefreshTheme();
                 folderLabel.Text = folders.AccessibleName = T("excluded_folders");
                 hint.Text = folders.AccessibleDescription = T("excluded_detail");

@@ -71,6 +71,10 @@ namespace DesktopHover
                 {
                     Stability(); Console.WriteLine("PASS: " + assertions + " assertions"); return 0;
                 }
+                if (args.Length > 1 && args[1] == "pickers")
+                {
+                    PickerMotion(); TrayRules(); Console.WriteLine("PASS: " + assertions + " assertions"); return 0;
+                }
                 if (args.Length > 1 && args[1] == "rules")
                 {
                     PreviewRules(); Console.WriteLine("PASS: " + assertions + " assertions"); return 0;
@@ -173,6 +177,8 @@ namespace DesktopHover
                 Version17();
                 ReaderPreview();
                 PreviewRules();
+                PickerMotion();
+                TrayRules();
                 Images();
                 PreviewZOrder();
                 VideoZOrder();
@@ -1561,9 +1567,9 @@ namespace DesktopHover
                     window.Configure(new AppSettings { Theme = theme, Language = "lv", AnimationsEnabled = false, UseWindowsAccent = true });
                     Until(() => !Field<bool>(window, "documentLoading"), 5000);
                     picker.Focus(); picker.DroppedDown = true; Pump(60);
-                    Check(picker.DroppedDown && picker.DrawMode == DrawMode.OwnerDrawFixed &&
+                    Check(picker.DroppedDown && Field<ListBox>(picker, "list").DrawMode == DrawMode.OwnerDrawFixed &&
                         picker.BackColor == (SystemInformation.HighContrast ? SystemColors.Window : Brand.Surface) &&
-                        picker.DropDownWidth >= picker.Width && picker.AccessibleName == L10n.Text("lv", "worksheet"),
+                        Field<ToolStripDropDown>(picker, "popup").Width >= picker.Width && picker.AccessibleName == L10n.Text("lv", "worksheet"),
                         "worksheet menu opens with the " + theme + " palette and localized name");
                     CaptureScreen(window, "worksheet-menu-" + theme + ".png");
                     picker.DroppedDown = false;

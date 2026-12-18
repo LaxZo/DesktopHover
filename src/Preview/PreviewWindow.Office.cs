@@ -81,13 +81,7 @@ namespace DesktopHover
                 string[] names = result.SheetNames ?? Array.Empty<string>();
                 if (!sheetPicker.Items.Cast<string>().SequenceEqual(names))
                 {
-                    sheetPicker.BeginUpdate();
-                    try
-                    {
-                        sheetPicker.Items.Clear();
-                        sheetPicker.Items.AddRange(names);
-                    }
-                    finally { sheetPicker.EndUpdate(); }
+                    sheetPicker.SetChoices(names, names.Length == 0 ? -1 : result.SheetIndex);
                 }
                 if (names.Length > 0)
                 {
@@ -146,7 +140,7 @@ namespace DesktopHover
             officeHorizontalScroll.Value = 0; officeHorizontalScroll.Visible = false;
             officeScroll.Value = 0; officeScroll.Visible = false;
             if (sheetPicker.IsHandleCreated && sheetPicker.DroppedDown) sheetPicker.DroppedDown = false;
-            sheetPicker.Items.Clear(); sheetHost.Visible = false; updatingOffice = false;
+            sheetPicker.SetChoices(Array.Empty<string>(), -1); sheetHost.Visible = false; updatingOffice = false;
         }
     }
 }

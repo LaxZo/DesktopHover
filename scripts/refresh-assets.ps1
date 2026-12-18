@@ -1,4 +1,4 @@
-param([string]$PythonPath = 'python', [switch]$TrayOnly, [switch]$OfficeOnly, [switch]$SettingsOnly, [string]$SettingsDisplay)
+param([string]$PythonPath = 'python', [switch]$TrayOnly, [switch]$OfficeOnly, [switch]$SettingsOnly, [Alias('SettingsDisplay')][string]$DisplayName)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $outputDirectory = Join-Path $projectRoot '.verification\readme-assets'
@@ -22,7 +22,7 @@ $compilerArgs = @(
 & "$framework\csc.exe" @compilerArgs
 if ($LASTEXITCODE -ne 0) { throw 'Asset renderer compilation failed.' }
 if ($SettingsOnly) {
-    & $renderer $projectRoot settings $SettingsDisplay
+    & $renderer $projectRoot settings $DisplayName
     if ($LASTEXITCODE -ne 0) { throw 'Settings screenshot rendering failed.' }
     return
 }
@@ -32,7 +32,7 @@ if ($OfficeOnly) {
     return
 }
 if ($TrayOnly) {
-    & $renderer $projectRoot tray
+    & $renderer $projectRoot tray $DisplayName
     if ($LASTEXITCODE -ne 0) { throw 'Tray screenshot rendering failed.' }
     return
 }

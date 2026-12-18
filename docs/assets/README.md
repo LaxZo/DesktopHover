@@ -22,7 +22,7 @@ The [English](reader-en.png) and [Latvian](reader-lv.png) pinned code screenshot
 
 The hover-preview interaction shown in these screenshots is similar to QTTabBar's preview feature and the Hover Zoom+ browser extension: content appears when you rest the pointer over a file.
 
-The Settings and Preview rules screenshots use Desktop Hover **1.9**. The other nine screenshots in the table are from **2026-11-01**. The samples use a 720 × 540 preview limit, a 0.45-second delay and 65% playback volume. Interface animations are disabled for stable captures. The Settings window has a 1000 × 780 content area at 100% scaling.
+The Settings, Preview rules and tray menu screenshots use Desktop Hover **1.10**. The other eight screenshots in the table are from **2026-11-01**. The samples use a 720 × 540 preview limit, a 0.45-second delay and 65% playback volume. Interface animations are disabled for stable captures. The Settings window has a 1000 × 780 content area at 100% scaling.
 
 | File | Content |
 | --- | --- |
@@ -35,7 +35,7 @@ The Settings and Preview rules screenshots use Desktop Hover **1.9**. The other 
 | `excel-preview.png` | A generated XLSX launch budget with demonstration values, dark cells and burgundy headers. |
 | `powerpoint-preview.png` | A generated PPTX with native text, shapes, the new logo and landscape sample. |
 | `audio-preview.png` | A silent 30-second WAV sample opened by the real audio player. |
-| `tray-menu.png` | The compact quick-settings menu, including keyboard shortcuts. |
+| `tray-menu.png` | The compact tray menu with Preview rules and keyboard shortcuts. |
 
 These screenshots use demonstration data. The renderer calls `DrawToBitmap` after the application loads each file. Word and Excel excerpts follow the application theme. Pictures and PowerPoint slides retain their source colors. The generator draws the logo and sample artwork in code and creates the Office fixtures with python-docx, openpyxl and python-pptx.
 
@@ -50,7 +50,7 @@ On Windows, with .NET Framework 4.8, Microsoft PowerPoint for native slide rende
 
 The generator lives in [scripts/assets](../../scripts/assets), and temporary sample files and its executable go into the ignored `.verification/readme-assets` folder. It does not save or change the user's application preferences.
 
-Run `.\scripts\refresh-assets.ps1 -SettingsOnly` for the four Settings and Preview rules screenshots. Add `-SettingsDisplay '\\.\DISPLAY1'` to select a specific Windows display. Run `.\scripts\refresh-assets.ps1 -TrayOnly` for the tray menu. Both commands use only the Windows build tools.
+Run `.\scripts\refresh-assets.ps1 -SettingsOnly` for the four Settings and Preview rules screenshots or `.\scripts\refresh-assets.ps1 -TrayOnly` for the tray menu. Add `-DisplayName '\\.\DISPLAY1'` to either command to select a specific Windows display. Both commands use only the Windows build tools.
 
 To refresh only Word and Excel screenshots using existing demonstration fixtures, run `.\scripts\refresh-assets.ps1 -OfficeOnly`.
 

@@ -28,7 +28,7 @@ namespace DesktopHover
                 UiMotion.Enabled = false; Brand.SetTheme("dark");
                 if (args[1] == "artwork") { IconAssets(); SampleArtwork(); }
                 else if (args[1] == "settings") SettingsScreenshots(args.Length > 2 ? args[2] : null);
-                else if (args[1] == "tray") TrayScreenshot();
+                else if (args[1] == "tray") TrayScreenshot(args.Length > 2 ? args[2] : null);
                 else if (args[1] == "office") OfficeScreenshots();
                 else Screenshots();
                 return 0;
@@ -155,11 +155,16 @@ namespace DesktopHover
 
         private static AppSettings Settings(string theme)
         { return new AppSettings { Theme = theme, Language = "en", MaxWidth = 720, MaxHeight = 540, DelayMs = 450, VolumePercent = 65, AnimationsEnabled = false }; }
-        private static void SettingsScreenshots(string displayName = null)
+        private static Screen CaptureDisplay(string displayName)
         {
             Screen screen = String.IsNullOrEmpty(displayName) ? Screen.PrimaryScreen :
                 Array.Find(Screen.AllScreens, s => String.Equals(s.DeviceName, displayName, StringComparison.OrdinalIgnoreCase));
             if (screen == null) throw new InvalidOperationException("Display unavailable: " + displayName);
+            return screen;
+        }
+        private static void SettingsScreenshots(string displayName = null)
+        {
+            Screen screen = CaptureDisplay(displayName);
             foreach (string theme in new[] { "dark", "light" })
             {
                 using (var settings = new SettingsWindow(Settings(theme), false, null, null))
@@ -203,13 +208,15 @@ namespace DesktopHover
             Preview("Project brief.docx", "word-preview.png", "dark");
             Preview("Launch budget.xlsx", "excel-preview.png", "dark");
         }
-        private static void TrayScreenshot()
+        private static void TrayScreenshot(string displayName = null)
         {
+            Rectangle work = CaptureDisplay(displayName).WorkingArea;
             AppSettings current = Settings("dark");
             using (var menu = new TrayMenu(() => current, () => false, value => current = value, value => { }, () => { }, () => { }))
             {
                 menu.SetHotkeyState(true, true);
-                menu.Show(new Point(100, 100)); Pump(100); Snapshot(menu, "tray-menu.png"); menu.Close();
+                menu.Show(new Point(work.Left + 100, work.Top + 100)); Pump(100);
+                Snapshot(menu, "tray-menu.png"); menu.Close();
             }
         }
         private static T Field<T>(object value, string name)

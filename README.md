@@ -45,7 +45,7 @@ Requires **64-bit Windows**, .NET Framework 4.x with Windows Forms and WPF, and 
 
 For a portable copy, keep `DesktopHover.exe`, [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) together. The [repository ZIP](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip) includes all three. Desktop Hover supports the Windows desktop and File Explorer only.
 
-**v1.9** adds **Preview rules** for sound, keyboard activation, display choice and folder exclusions. In a pinned preview, open **…** for file actions or press <kbd>Ctrl+T</kbd> to keep the window on top.
+**v1.10** brings **Preview rules** to the tray menu. Right-click the tray icon to change when sound plays, which key to hold or where pinned windows open. The key, monitor and Excel worksheet lists now fade in together with their borders.
 
 The download button points to the latest published release. The older [v1.6 download](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) displays **1.5.2** in its file properties.
 
@@ -178,7 +178,7 @@ Turn **Windows file tooltips** off in Settings to suppress Windows file descript
 | Hover over a supported file | Show its preview after the selected delay. |
 | Move off the file | Close the preview and stop playback. |
 | Left-click the tray icon | Open Settings, or restore the existing window. New windows open on the pointer's monitor. |
-| Right-click the tray icon | Open quick settings for previews, size, delay, volume, theme and startup. |
+| Right-click the tray icon | Open quick settings for previews, size, delay, volume, theme and startup. Choose **Preview rules** to change sound, the hold key or the pinned display. Folder exclusions stay in Settings. |
 | Click the **down-chevron** in Settings | Minimize Settings to the Windows taskbar. Click its taskbar button to restore it. |
 | Click the **up-chevron** or drag a window edge | Maximize/restore Settings or choose its size; controls reflow with the available width. The caption buttons stay visible while scrolling. |
 | Click **×** in Settings | Close the settings window and keep Desktop Hover running in the system tray. |
@@ -224,7 +224,7 @@ Wheel zoom is centered on the pointer, and the toolbar shows the current scale. 
 
 ### Available settings
 
-Open **Preview rules** at the bottom of Settings. The defaults preserve the previous behavior.
+Open **Preview rules** at the bottom of Settings. Press **F4** to open a focused list, use the arrows to highlight a choice, then press **Enter** to save or **Esc** to cancel. The same keys work in the Excel worksheet list. **Page Up** and **Page Down** move through longer lists.
 
 | Preview rule | Effect |
 | --- | --- |
@@ -391,6 +391,8 @@ To check folder navigation, Markdown resizing and playback continuity separately
 Run `.\.verification\Regression.exe .\.verification\reader reader` to check wrapping, scrolling, selection, copying and search. These checks use a test buffer and leave your clipboard untouched.
 
 Run `.\.verification\Regression.exe .\.verification\rules rules` to check preview rules, pinned window controls and file actions. The tests capture clipboard writes and launch requests in memory.
+
+Run `.\.verification\Regression.exe .\.verification\pickers pickers` to check dropdown animation, keyboard selection, display edges, scrolling and the tray shortcuts for preview rules.
 
 ### Repository layout
 

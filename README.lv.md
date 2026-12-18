@@ -45,7 +45,7 @@ Nepieciešama **64 bitu Windows** sistēma, .NET Framework 4.x ar Windows Forms 
 
 Ja vēlies lietotni izmantot bez instalēšanas, glabā `DesktopHover.exe`, [LICENSE](LICENSE) un [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) vienā mapē. Visi trīs faili ir [repozitorija ZIP arhīvā](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip). Priekšskatījumi darbojas Windows darbvirsmā un failu pārlūkā File Explorer.
 
-**v1.9** sadaļā **Priekšskatījuma noteikumi** vari iestatīt skaņu, aktivizēšanas taustiņu, monitoru un mapju izņēmumus. Piespraustajā logā atver **…**, lai veiktu darbības ar failu, vai nospied <kbd>Ctrl+T</kbd>, lai logs paliktu virs citiem.
+**v1.10** sadaļa **Priekšskatījuma noteikumi** pieejama arī teknes izvēlnē. Ar labo peles pogu noklikšķini uz ikonas, lai mainītu skaņas režīmu, aktivizēšanas taustiņu vai piespraustā loga monitoru. Taustiņu, monitoru un Excel darblapu saraksti tagad parādās vienlaikus ar apmali.
 
 Lejupielādes poga ved uz jaunāko publicēto laidienu. Vecākā [v1.6 laidiena](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) izpildfaila rekvizītos norādīta versija **1.5.2**.
 
@@ -178,7 +178,7 @@ Izslēdz **Windows failu apraksti** iestatījumos, lai paslēptu Windows failu i
 | Uzved peli uz atbalstīta faila | Pēc izvēlētās aiztures parādās priekšskatījums. |
 | Aizvirzi peli no faila | Priekšskatījums aizveras un atskaņošana apstājas. |
 | Kreisais klikšķis uz teknes ikonas | Atver vai atjauno esošo iestatījumu logu. Jauns logs atveras peles kursora monitorā. |
-| Labais klikšķis uz teknes ikonas | Atveras ātrie iestatījumi: priekšskatījumi, lielums, aizture, skaļums, tēma un palaišana. |
+| Labais klikšķis uz teknes ikonas | Vari mainīt priekšskatījuma lielumu, aizturi, skaļumu, tēmu un palaišanu. Sadaļā **Priekšskatījuma noteikumi** maini skaņas režīmu, aktivizēšanas taustiņu vai monitoru. Mapju izņēmumus pārvaldi iestatījumos. |
 | **Lejupvērstā bultiņa** | Samazina iestatījumus uz Windows uzdevumjoslu. Nospied loga pogu uzdevumjoslā, lai to atjaunotu. |
 | **Augšupvērstā bultiņa** vai loga malas vilkšana | Maksimizē/atjauno logu vai pielāgo tā izmēru; iestatījumu kolonnas pielāgojas platumam. Loga pogas paliek redzamas arī ritinot. |
 | Poga **×** | Aizver iestatījumu logu; Desktop Hover turpina darboties sistēmas teknē. |
@@ -224,7 +224,7 @@ Ar peles ritenīti attēlu pietuvina kursora vietā, un rīkjoslā redzams pašr
 
 ### Iestatījumi
 
-Iestatījumu loga apakšā atver **Priekšskatījuma noteikumi**. Sākotnēji priekšskatījumi darbojas tāpat kā iepriekš.
+Iestatījumu loga apakšā atver **Priekšskatījuma noteikumi**. Nospied **F4**, lai atvērtu izvēlēto sarakstu. Ar bulttaustiņiem iezīmē vērtību, ar **Enter** apstiprini izvēli vai ar **Esc** to atcel. Šie taustiņi darbojas arī Excel darblapu sarakstā. Garākus sarakstus vari pāršķirt ar **Page Up** un **Page Down**.
 
 | Noteikums | Darbība |
 | --- | --- |
@@ -391,6 +391,8 @@ Lai atsevišķi pārbaudītu failu pāršķiršanu, Markdown izkārtojumu un ats
 Lai pārbaudītu rindu aplaušanu, ritināšanu, atlasi, kopēšanu un meklēšanu, palaid `.\.verification\Regression.exe .\.verification\reader reader`. Šīs pārbaudes izmanto testa buferi un saglabā Windows starpliktuves saturu.
 
 Lai pārbaudītu priekšskatījuma noteikumus, piespraustā loga vadību un darbības ar failiem, palaid `.\.verification\Regression.exe .\.verification\rules rules`. Pārbaudes saglabā kopējamos datus un palaišanas pieprasījumus testa atmiņā.
+
+Lai pārbaudītu nolaižamo sarakstu animāciju, tastatūras vadību, novietojumu pie ekrāna malām, ritināšanu un noteikumu maiņu teknes izvēlnē, palaid `.\.verification\Regression.exe .\.verification\pickers pickers`.
 
 ### Repozitorija struktūra
 
