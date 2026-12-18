@@ -51,12 +51,15 @@ namespace DesktopHover
             if (DateTime.UtcNow < detailDue) return;
             detailTimer.Stop();
             if (preview == null || IsPreviewLoading || CurrentPath == null || animatedGif != null) return;
-            double width = imageArea.Width * zoom, height = imageArea.Height * zoom;
+            Size target = Orient(DisplaySize);
+            double width = target.Width, height = target.Height;
             if (mediaKind == MediaKind.Image && !SvgPreview.Supports(CurrentPath))
             { width = Math.Min(sourceWidth, width); height = Math.Min(sourceHeight, height); }
             double cap = Math.Min(1, Math.Min(4096 / Math.Max(1, width), 4096 / Math.Max(1, height)));
             Size size = new Size(Math.Max(1, (int)Math.Ceiling(width * cap)), Math.Max(1, (int)Math.Ceiling(height * cap)));
-            if (size.Width <= preview.Width * 1.1 && size.Height <= preview.Height * 1.1) return;
+            // At 100% even a one-pixel shortfall forces resampling.
+            double threshold = actualSize ? 1 : 1.1;
+            if (size.Width <= preview.Width * threshold && size.Height <= preview.Height * threshold) return;
             if (size.Width <= detailRequested.Width && size.Height <= detailRequested.Height) return;
             detailRequested = size; detailSlide = documentSlideIndex; detailPage = pageIndex;
             string path = CurrentPath;

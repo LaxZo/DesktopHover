@@ -15,7 +15,8 @@ namespace DesktopHover
         private sealed class PinnedViewState
         {
             internal float Zoom;
-            internal bool Fit, Paused;
+            internal bool Fit, Paused, ActualSize;
+            internal int QuarterTurns;
             internal Point Pan;
             internal int Page, Slide, TextOffset, TextLeft, TableColumn;
             internal char? CsvSeparator;
@@ -27,6 +28,7 @@ namespace DesktopHover
         {
             return reloadView ?? new PinnedViewState { Zoom = zoom, Fit = fitMode, Pan = pan,
                 Paused = playbackPaused, Page = pageIndex, Slide = documentSlideIndex,
+                ActualSize = actualSize, QuarterTurns = quarterTurns,
                 TextOffset = textOffset, TextLeft = textLeft, TableColumn = tableColumn, CsvSeparator = csvSeparator,
                 Office = officeView.Copy(), Position = PlaybackPosition };
         }
@@ -149,6 +151,8 @@ namespace DesktopHover
             if (reloadView == null) return;
             PinnedViewState view = reloadView; reloadView = null;
             fitMode = view.Fit; zoom = view.Zoom; pan = view.Pan; textOffset = view.TextOffset; tableColumn = view.TableColumn;
+            quarterTurns = CanRotate ? view.QuarterTurns : 0;
+            actualSize = CanShowActualSize && view.ActualSize;
             textLeft = view.TextLeft;
             playbackPaused = view.Paused;
             if (media != null && media.IsOpen)

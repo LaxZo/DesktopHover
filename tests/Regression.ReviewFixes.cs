@@ -184,7 +184,7 @@ namespace DesktopHover
                 Set(window, "detailTask", Task.FromResult(new ImagePreviewResult { Image = new Bitmap(3200, 2400) }));
                 Call(window, "CompleteImageDetail");
                 Check(Field<Bitmap>(window, "preview").Width == 3200 && label.Text == "100%", "actual detail completion preserves document zoom percentage");
-                Call(window, "ClearImage"); Check(Field<int>(window, "documentReferenceWidth") == 0, "new files reset the document zoom reference");
+                Call(window, "ClearImage"); Check(Field<Size>(window, "documentReference").IsEmpty, "new files reset the document zoom reference");
             }
         }
 

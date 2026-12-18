@@ -18,6 +18,8 @@ The `-en` and `-lv` variants pair localized controls with matching captions. The
 
 ## Standalone screenshots
 
+The [fitted image](fit.png) and [100% view](actual.png) show the same 1586 × 992 landscape in the Windows x64 v1.12 portable build. Both captures use a 780 × 530 pinned window. The second view is panned toward the cabin. Both languages use the same pair because the toolbar uses icons and a numeric scale.
+
 The [English](reader-en.png) and [Latvian](reader-lv.png) pinned code screenshots and the [English](folder-en.png) and [Latvian](folder-lv.png) file lists were captured from the Windows x64 v1.11 portable build. The sample folder contains seven files with `gallery.js` in third place. The code screenshots show a selection spanning a wrapped line. The selected title copies as a single line. The screenshot generator below leaves these files intact.
 
 The hover-preview interaction shown in these screenshots is similar to QTTabBar's preview feature and the Hover Zoom+ browser extension: content appears when you rest the pointer over a file.

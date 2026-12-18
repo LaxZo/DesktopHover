@@ -45,7 +45,7 @@ Requires **64-bit Windows**, .NET Framework 4.x with Windows Forms and WPF, and 
 
 For a portable copy, keep `DesktopHover.exe`, [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) together. The [repository ZIP](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip) includes all three. Desktop Hover supports the Windows desktop and File Explorer only.
 
-**v1.11** adds a searchable file list to pinned previews. Click the file counter or press <kbd>Ctrl+K</kbd> to find a file by name, extension or position in the folder.
+**v1.12** lets you rotate a pinned preview without changing the file. Click the zoom percentage to switch between the whole image and a 100% view.
 
 The download button points to the latest published release. The older [v1.6 download](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) displays **1.5.2** in its file properties.
 
@@ -64,6 +64,16 @@ Updates request a normal exit and wait for settings saves and preview/Explorer h
 </details>
 
 ## Screenshots
+
+### Inspect an image at 100%
+
+Pin a photo with <kbd>Ctrl+Alt+P</kbd>. Click **38%** in this example or press <kbd>1</kbd>, then drag the photo to inspect the cabin. Click **100%** or press <kbd>0</kbd> to see the whole scene again.
+
+| Fit to window · 38% | Actual size · 100% |
+| :---: | :---: |
+| ![Fjord.png fitted to the pinned window, showing a cabin beside a lake at sunset.](docs/assets/fit.png) | ![The same photo at 100%, panned to the cabin and its reflection.](docs/assets/actual.png) |
+
+If a scan is sideways, use the two curved arrows next to the fit button. <kbd>Ctrl+R</kbd> turns the preview right and <kbd>Ctrl+Shift+R</kbd> turns it left. The original file stays unchanged.
 
 ### Jump to another file
 
@@ -206,7 +216,7 @@ In Settings, select either shortcut, choose its modifier keys and key, then sele
 | --- | --- |
 | Keep the window on top | Press **Ctrl+T** or click the pushpin in the title bar. The choice stays active as you browse files until you toggle it off or close the window. |
 | Open, reveal or copy a file path | Click **…** or press **Shift+F10**. Open the file, select it in File Explorer or copy its full path. Text, code, Markdown and CSV files open in Notepad so scripts stay readable without running. Other formats use the Windows default app. |
-| Copy the rendered image | Choose **Copy preview image** from **…** when an image is available, including a rendered PDF page. |
+| Copy the rendered image | Choose **Copy preview image** from **…** to copy the whole rendered image or PDF page in its current orientation, including areas outside the window. |
 | Browse files in the same folder | Press **Alt+←** or **Alt+→**, or click the arrows beside the file counter. **2 / 7** means the second of seven available files. |
 | Find a file by name or number | Press **Ctrl+K** or click the counter. Type one or more parts of the filename, such as `fjord .png`. Use `#12` for the twelfth file in the original list. The numbers stay the same while filtering. |
 | Select a search result | Click a file or move with **↑ / ↓** and **Page Up / Page Down**, then press **Enter**. **Esc** cancels. **F5** inside the list refreshes the folder and keeps the query. |
@@ -216,6 +226,8 @@ In Settings, select either shortcut, choose its modifier keys and key, then sele
 | Select and copy text, code or Markdown | Drag to select, double-click a word or extend the selection with **Shift+arrows**. **Ctrl+A** selects the loaded text. **Ctrl+C** or the Copy button copies the selection. |
 | Search the loaded text or table | **Ctrl+F** opens search. Select part of a line first to search for it. **Enter** or **F3** selects the next match. **Shift+F3** selects the previous match. |
 | Zoom or pan | Use **+ / −** or **Ctrl+wheel** to zoom. Drag to pan. Press **0** or double-click the image to fit it to the window. |
+| Inspect an image at 100% | Press **1** or click the percentage. Click it again to fit. Available for images up to 32,767 pixels per side. Background detail rendering is limited to 4,096 pixels per side. |
+| Rotate a preview | **Ctrl+R** turns right by 90°, **Ctrl+Shift+R** turns left. Rotation survives **F5** and page changes in PDFs and TIFFs. Switching files resets it. |
 | Play or pause | Press **Space** for audio, video, animated GIFs or a slideshow. |
 | Close | **Esc** dismisses the page-number field or search first. Otherwise it closes the pinned window. |
 

@@ -71,6 +71,12 @@ namespace DesktopHover
                 {
                     Stability(); Console.WriteLine("PASS: " + assertions + " assertions"); return 0;
                 }
+                if (args.Length > 1 && args[1] == "image-view")
+                {
+                    ImageView();
+                    if (args.Length > 2) NativeSlides(args[2]);
+                    Console.WriteLine("PASS: " + assertions + " assertions"); return 0;
+                }
                 if (args.Length > 1 && args[1] == "file-picker")
                 {
                     FolderSelection(); Console.WriteLine("PASS: " + assertions + " assertions"); return 0;
@@ -184,6 +190,7 @@ namespace DesktopHover
                 PickerMotion();
                 TrayRules();
                 FolderSelection();
+                ImageView();
                 Images();
                 PreviewZOrder();
                 VideoZOrder();
@@ -389,12 +396,15 @@ namespace DesktopHover
                 Check(Field<int>(pinned, "documentSlideIndex") == 4 && Field<bool>(pinned, "cachedSlideshow"),
                     "pin resumes the hover slide while the larger export runs");
                 int warmWidth = Field<Image>(pinned, "preview").Width;
+                PreviewKey(pinned, Keys.Control | Keys.R);
                 PreviewKey(pinned, Keys.Right);
                 Check(Field<int>(pinned, "documentSlideIndex") == 5, "cached slides support navigation immediately");
                 Until(() => !Field<bool>(pinned, "documentLoading"), 65000);
                 Check(Field<byte[][]>(pinned, "documentSlides").Length == 63, "pinned native rendering completes all 63 slides");
                 Check(Field<Image>(pinned, "preview").Width > warmWidth && Field<int>(pinned, "documentSlideIndex") == 5 &&
                     Field<bool>(pinned, "playbackPaused"), "larger slides replace cached images without losing position or pause");
+                Check(Field<int>(pinned, "quarterTurns") == 1 && ViewBounds(pinned).Height > ViewBounds(pinned).Width,
+                    "navigation and the higher resolution slide export keep the rotation");
                 Console.WriteLine("TIMING first pinned slide " + firstSlide + " ms; full export " + elapsed.ElapsedMilliseconds + " ms");
                 pinned.ClearPreview();
                 pinned.ShowFile(path, new Point(200, 200), Rectangle.Empty);

@@ -463,7 +463,7 @@ namespace DesktopHover
             {
                 if (preview != null) preview.Dispose();
                 preview = result.Image; result.Image = null;
-                documentReferenceWidth = preview == null ? 0 : preview.Width;
+                documentReference = preview == null ? DrawingSize.Empty : preview.Size;
                 documentSlideIndex = 0;
             }
             if (result.Slides != null)
@@ -518,7 +518,7 @@ namespace DesktopHover
                     replacement = DocumentPreviewWorker.CopyImage(image, interactive ? new DrawingSize(1600, 1200) : new DrawingSize(maximumPreviewWidth, maximumPreviewHeight));
                 Bitmap previous = preview;
                 preview = replacement;
-                documentReferenceWidth = replacement.Width;
+                documentReference = replacement.Size;
                 if (previous != null) previous.Dispose();
                 documentSlideIndex = next;
                 UpdateToolbar();
@@ -1018,6 +1018,7 @@ namespace DesktopHover
                 if (refreshing) SuspendFind();
                 else ResetFind();
             }
+            quarterTurns = 0; actualSize = false;
             pageIndex = pageCount = textOffset = tableColumn = wheelRemainder = 0; playbackPaused = false; fitMode = true; zoom = 1; pan = DrawingPoint.Empty;
             if (interactive && !String.IsNullOrEmpty(contentTip.GetToolTip(this))) contentTip.SetToolTip(this, null);
             if (interactive) StopPanning();
@@ -1039,7 +1040,7 @@ namespace DesktopHover
             documentSlideIndex = 0;
             Bitmap previous = preview;
             preview = null;
-            documentReferenceWidth = 0;
+            documentReference = DrawingSize.Empty;
             if (animatedGif != null)
             {
                 animatedGif.Dispose();
@@ -1112,7 +1113,7 @@ namespace DesktopHover
             graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
             GraphicsState imageState = graphics.Save();
             graphics.SetClip(interactive ? viewport : imageArea, CombineMode.Intersect);
-            graphics.DrawImage(preview, ZoomedImageArea());
+            DrawPreviewImage(graphics, ZoomedImageArea());
             graphics.Restore(imageState);
 
             PaintFooter(graphics);

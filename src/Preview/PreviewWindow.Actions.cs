@@ -48,7 +48,11 @@ namespace DesktopHover
                 if (action == "copy_preview")
                 {
                     if (preview != null)
-                        using (var snapshot = new Bitmap(preview)) writeImage(snapshot);
+                        using (var snapshot = new Bitmap(preview))
+                        {
+                            if (quarterTurns != 0) snapshot.RotateFlip((RotateFlipType)quarterTurns);
+                            writeImage(snapshot);
+                        }
                     return;
                 }
                 if (!ShellResolver.IsLocalFile(path)) throw new FileNotFoundException();

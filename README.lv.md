@@ -45,7 +45,7 @@ Nepieciešama **64 bitu Windows** sistēma, .NET Framework 4.x ar Windows Forms 
 
 Ja vēlies lietotni izmantot bez instalēšanas, glabā `DesktopHover.exe`, [LICENSE](LICENSE) un [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) vienā mapē. Visi trīs faili ir [repozitorija ZIP arhīvā](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip). Priekšskatījumi darbojas Windows darbvirsmā un failu pārlūkā File Explorer.
 
-**v1.11** piespraustajā logā vari meklēt failus. Noklikšķini uz failu skaitītāja vai nospied <kbd>Ctrl+K</kbd>, lai atrastu failu pēc nosaukuma, paplašinājuma vai kārtas numura mapē.
+**v1.12** piesprausto priekšskatījumu vari pagriezt, nemainot failu. Noklikšķini uz mēroga procentiem, lai pārslēgtos starp pilnu attēlu un 100% skatu.
 
 Lejupielādes poga ved uz jaunāko publicēto laidienu. Vecākā [v1.6 laidiena](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) izpildfaila rekvizītos norādīta versija **1.5.2**.
 
@@ -64,6 +64,16 @@ Atjauninot skripts pieprasa parastu aizvēršanos un sagaida iestatījumu saglab
 </details>
 
 ## Ekrānattēli
+
+### Aplūko attēlu 100% mērogā
+
+Piespraud fotoattēlu ar <kbd>Ctrl+Alt+P</kbd>. Šajā piemērā noklikšķini uz **38%** vai nospied <kbd>1</kbd>, tad pavelc attēlu, lai tuvāk apskatītu mājiņu. Noklikšķini uz **100%** vai nospied <kbd>0</kbd>, lai atkal redzētu visu ainavu.
+
+| Ietilpst logā · 38% | Faktiskais izmērs · 100% |
+| :---: | :---: |
+| ![Piespraustajā logā redzams viss Fjord.png attēls ar mājiņu ezera krastā saulrietā.](docs/assets/fit.png) | ![Tas pats attēls 100% mērogā. Tuvplānā redzama mājiņa un tās atspulgs.](docs/assets/actual.png) |
+
+Ja ieskenēta lapa ir pagriezta sāniski, izmanto abas izliektās bultiņas rīkjoslā. Ar <kbd>Ctrl+R</kbd> pagriez priekšskatījumu pa labi, ar <kbd>Ctrl+Shift+R</kbd> pa kreisi. Sākotnējais fails paliek nemainīgs.
 
 ### Pārej uz citu failu
 
@@ -206,7 +216,7 @@ Iestatījumos nospied uz attiecīgās saīsnes, izvēlies taustiņu kombināciju
 | --- | --- |
 | Turēt logu virs citiem | Nospied **Ctrl+T** vai klikšķini uz piespraudes virsrakstjoslā. Izvēle saglabājas, pāršķirot failus, līdz izslēdz šo režīmu vai aizver logu. |
 | Atvērt failu, parādīt to mapē vai kopēt ceļu | Klikšķini uz **…** vai nospied **Shift+F10**. Vari atvērt failu, atlasīt to pārlūkā Explorer vai kopēt pilnu ceļu. Tekstu, kodu, Markdown un CSV failus atver Notepad, lai skriptus varētu lasīt, tos nepalaižot. Pārējos formātus atver Windows noklusējuma lietotnē. |
-| Kopēt priekšskatījuma attēlu | Izvēlnē **…** vari kopēt attēlu, arī atveidotu PDF lapu. Šī darbība ir pieejama, kad attēls ir ielādēts. |
+| Kopēt priekšskatījuma attēlu | Izvēlies **… → Kopēt priekšskatījuma attēlu**, lai nokopētu visu attēlu vai PDF lapu pašreizējā orientācijā, arī daļu ārpus loga. |
 | Pāršķirt tās pašas mapes failus | Nospied **Alt+←** vai **Alt+→** vai klikšķini uz bultiņām blakus failu skaitītājam. **2 / 7** apzīmē otro no septiņiem pieejamajiem failiem. |
 | Atrast failu pēc nosaukuma vai numura | Nospied **Ctrl+K** vai klikšķini uz skaitītāja. Ievadi vienu vai vairākas nosaukuma daļas, piemēram, `fjord .png`. Ar `#12` atlasi sākotnējā saraksta divpadsmito failu. Filtrējot numuri nemainās. |
 | Izvēlēties atrasto failu | Noklikšķini uz faila vai pārvietojies ar **↑ / ↓** un **Page Up / Page Down**, tad nospied **Enter**. Ar **Esc** atcel izvēli. Nospiežot **F5** sarakstā, mapes saturs atjaunojas un meklējums saglabājas. |
@@ -216,6 +226,8 @@ Iestatījumos nospied uz attiecīgās saīsnes, izvēlies taustiņu kombināciju
 | Atlasīt un kopēt tekstu, kodu vai Markdown | Velc ar peli, veic dubultklikšķi uz vārda vai paplašini atlasi ar **Shift** un bulttaustiņiem. **Ctrl+A** atlasa ielādēto tekstu. Kopē ar **Ctrl+C** vai rīkjoslas pogu. |
 | Meklēt ielādētajā tekstā vai tabulā | **Ctrl+F** atver meklēšanu. Ja vispirms atlasi vienas rindas fragmentu, meklēšanas laukā parādās atlasītais teksts. **Enter** vai **F3** pāriet uz nākamo atbilstību, **Shift+F3** — uz iepriekšējo. |
 | Mainīt mērogu vai pārvietot attēlu | Izmanto **+ / −** vai **Ctrl+peles ritenīti**, lai mainītu mērogu. Palielinātu attēlu pārvieto velkot. Nospied **0** vai veic dubultklikšķi uz attēla, lai tas ietilptu logā. |
+| Apskatīt attēlu 100% mērogā | Nospied **1** vai noklikšķini uz procentiem. Klikšķini vēlreiz, lai attēls ietilptu logā. Pieejams attēliem, kuru garākā mala nepārsniedz 32 767 pikseļus. Detalizētāku priekšskatījumu fonā ielādē līdz 4096 pikseļiem katrā malā. |
+| Pagriezt priekšskatījumu | Ar **Ctrl+R** pagriez par 90° pa labi, ar **Ctrl+Shift+R** pa kreisi. Pagrieziens saglabājas, atsvaidzinot ar **F5** un šķirot PDF vai TIFF lapas. Cits fails atveras sākotnējā orientācijā. |
 | Atskaņot vai apturēt | Nospied **atstarpes taustiņu** audio, video, animēta GIF vai slaidrādes priekšskatījumā. |
 | Aizvērt | **Esc** vispirms aizver atvērto lapas numura lauku vai meklēšanu. Citādi tas aizver piesprausto logu. |
 
