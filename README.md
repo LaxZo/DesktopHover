@@ -48,7 +48,7 @@ Requires **64-bit Windows**, .NET Framework 4.x with Windows Forms and WPF, and 
 
 For a portable copy, keep `DesktopHover.exe`, [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) together. The [repository ZIP](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip) includes all three. Desktop Hover supports the Windows desktop and File Explorer only.
 
-The current build includes a first-run guide, independent pinned windows, per-format settings, 7-Zip and WinRAR listings, and matching image and window corners.
+**Desktop Hover v2.0.1** includes a first-run guide, independent pinned windows, per-format settings, 7-Zip and WinRAR listings, and matching image and window corners.
 
 The download button points to the latest published release. The older [v1.6 download](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) displays **1.5.2** in its file properties.
 

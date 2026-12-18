@@ -48,7 +48,7 @@ Nepieciešama **64 bitu Windows** sistēma, .NET Framework 4.x ar Windows Forms 
 
 Ja vēlies lietotni izmantot bez instalēšanas, glabā `DesktopHover.exe`, [LICENSE](LICENSE) un [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) vienā mapē. Visi trīs faili ir [repozitorija ZIP arhīvā](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip). Priekšskatījumi darbojas Windows darbvirsmā un failu pārlūkā File Explorer.
 
-Šajā versijā ir pirmās palaišanas pamācība, vairāki piesprausti logi, atsevišķi iestatījumi katram formātam, 7-Zip un WinRAR arhīvu satura priekšskatījums un vienādi attēla un loga stūri.
+**Desktop Hover v2.0.1** ietver pirmās palaišanas pamācību, vairākus piespraustus logus, atsevišķus iestatījumus katram formātam, 7-Zip un WinRAR arhīvu satura priekšskatījumu un vienādus attēla un loga stūrus.
 
 Lejupielādes poga ved uz jaunāko publicēto laidienu. Vecākā [v1.6 laidiena](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) izpildfaila rekvizītos norādīta versija **1.5.2**.
 
