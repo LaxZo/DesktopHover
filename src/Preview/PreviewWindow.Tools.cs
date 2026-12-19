@@ -14,7 +14,7 @@ namespace DesktopHover
     public sealed partial class PreviewWindow
     {
         private SheetGrid sheetGrid;
-        private string Extension { get { return (Path.GetExtension(CurrentPath) ?? "").ToLowerInvariant(); } }
+        private string Extension { get { return showingFolder ? "" : (Path.GetExtension(CurrentPath) ?? "").ToLowerInvariant(); } }
         private string LabelFor(string en,string lv)
         { return L10n.Culture(language).TwoLetterISOLanguageName == "lv" ? lv : en; }
 
@@ -52,14 +52,13 @@ namespace DesktopHover
             if (media != null && media.IsOpen) AddPlaybackTools(menu, add);
         }
 
-        private Form ToolWindow(string title, int width = 932, int height = 646)
+        private ToolDialog ToolWindow(string title, int width = 932, int height = 646)
         {
             Rectangle work = Screen.FromControl(this).WorkingArea;
-            var form = new Form { Text = title + "   ·   " + fileName, StartPosition = FormStartPosition.Manual,
+            var form = new ToolDialog { Text = title + "   ·   " + fileName, StartPosition = FormStartPosition.Manual,
                 KeyPreview = true, Icon = Icon, Font = toolbarFont, BackColor = Brand.Background, ForeColor = Brand.Text,
                 Size = new Size(Math.Min(Px(width),work.Width),Math.Min(Px(height),work.Height)), ShowInTaskbar = false };
             form.Location = new Point(work.Left + (work.Width-form.Width)/2, work.Top + (work.Height-form.Height)/2);
-            form.KeyDown += delegate(object sender, KeyEventArgs e) { if (e.KeyCode == Keys.Escape) form.Close(); };
             form.Shown += delegate { WindowBackdrop.ApplyCaption(form); };
             return form;
         }
@@ -70,6 +69,17 @@ namespace DesktopHover
                 BackColor = Brand.Surface, ForeColor = Brand.Text, Font = codeFont, BorderStyle = BorderStyle.None, WordWrap = false };
             UiDrawing.BindNativeTheme(box);
             return box;
+        }
+
+        private Panel ReaderPanel(TextBox box)
+        {
+            box.Name = "document-reader";
+            box.WordWrap = true;
+            box.ScrollBars = ScrollBars.Vertical;
+            var panel = new Panel { Dock = DockStyle.Fill, BackColor = Brand.Surface,
+                Padding = new Padding(Px(16), Px(12), 0, Px(12)) };
+            panel.Controls.Add(box);
+            return panel;
         }
 
         private void FolderSize()

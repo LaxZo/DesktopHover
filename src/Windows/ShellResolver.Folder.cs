@@ -42,6 +42,7 @@ namespace DesktopHover
 
         [DllImport("shlwapi.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
         private static extern int StrCmpLogicalW(string first, string second);
+        internal static readonly IComparer<string> NameOrder = Comparer<string>.Create(StrCmpLogicalW);
 
         private static List<string> ViewOrder(IShellBrowserWindow browser, CancellationToken token)
         {

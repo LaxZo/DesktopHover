@@ -48,7 +48,7 @@ Nepieciešama **64 bitu Windows** sistēma, .NET Framework 4.x ar Windows Forms 
 
 Ja vēlies lietotni izmantot bez instalēšanas, glabā `DesktopHover.exe`, [LICENSE](LICENSE) un [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) vienā mapē. Visi trīs faili ir [repozitorija ZIP arhīvā](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip). Priekšskatījumi darbojas Windows darbvirsmā un failu pārlūkā File Explorer.
 
-**[Desktop Hover v2.2.2](docs/releases/v2.2.2.md)** ļauj rediģēt mapju noteikumus un automātiski atjauno piespraustos priekšskatījumus, mainot filtrus. Mapes izmēra logā tagad redzams arī failu un apakšmapju skaits. Sākot ar v2.1, iestatījumos vari izvēlēties **Atjaunināt**, kad poga ir pieejama. Vecākām versijām aizver lietotni teknes izvēlnē, aizstāj EXE un palaid lietotni vēlreiz.
+**[Desktop Hover v2.2.3](docs/releases/v2.2.3.md)** PDF un EPUB meklēšanā rāda rezultātu skaitu un ļauj ar īsinājumtaustiņiem pāriet starp atbilstībām. EPUB nodaļas tagad seko grāmatas lasīšanas secībai. Uzlabota arī arhīvu filtrēšana un kārtošana. Sākot ar v2.1, iestatījumos vari izvēlēties **Atjaunināt**, kad poga ir pieejama. Vecākām versijām aizver lietotni teknes izvēlnē, aizstāj EXE un palaid lietotni vēlreiz.
 
 Lejupielādes poga ved uz jaunāko publicēto laidienu. Vecākā [v1.6 laidiena](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) izpildfaila rekvizītos norādīta versija **1.5.2**.
 
@@ -103,13 +103,15 @@ Sadaļā **Darbvieta** ieslēdz **Quick Look**, lai ar atstarpes taustiņu atvē
 
 | Faila veids | Ko izmēģināt piespraustā logā |
 | --- | --- |
-| PDF | Ar **Ctrl+F** atver lapu sīktēlus, meklē un kopē Windows PDF filtra nolasīto tekstu. Skenētam dokumentam bez teksta slāņa meklēšana nav pieejama. |
+| PDF | Ar **Ctrl+F** atver lapu sīktēlus, meklē un kopē Windows PDF filtra nolasīto tekstu. Skaitītājs rāda pašreizējās atbilstības numuru un kopējo skaitu. Skenētam dokumentam bez teksta slāņa meklēšana nav pieejama. |
 | Excel, CSV un TSV | Izvēlies **Atlasīt šūnas**, maini kolonnu platumu, fiksē pirmo rindu un kopē apgabalu ar **Ctrl+C**. |
-| Arhīvi | Izvēlies **Pārlūkot arhīvu**, atlasi mapi, filtrē pēc ceļa vai kārto pēc izmēra. |
+| Arhīvi | Izvēlies **Pārlūkot arhīvu** un nospied **Ctrl+F**, lai filtrētu pēc ceļa. Atlasi mapi vai noklikšķini uz kolonnas virsraksta, lai mainītu kārtošanas secību. Ar **Notīrīt filtrus** atkal redzēsi visu arhīvu. |
 | Video un audio | Ar **J** vai **L** pārtin par piecām sekundēm. Ar **Shift** pārtin par desmit. **F11** ieslēdz pilnekrāna video. Uzved peli uz laika joslas, lai apskatītu kadru, ja to ļauj kodeks. Viļņu forma ir pieejama 8 un 16 bitu PCM WAV failiem. |
 | Kods un žurnāli | Izmanto **Ctrl+G**, lai pārietu uz rindu. Izvēlnē **…** atver JSON un XML koku vai seko žurnāla beigām. |
-| EPUB, CBZ un CBR | EPUB nodaļām un CBZ attēliem izmanto **… → Pārlūkot saturu**. CBR rāda arhīva saturu sarakstā. |
+| EPUB, CBZ un CBR | Atver **… → Pārlūkot saturu**, lai lasītu EPUB nodaļas grāmatā norādītajā secībā vai skatītu CBZ lapas numuru secībā. Ar **Ctrl+F** meklē atvērtajā EPUB nodaļā. Pārejot uz citu nodaļu, meklētais teksts paliek laukā. CBR rāda arhīva saturu sarakstā. |
 | RAW un multivide | CR2, CR3, NEF, ARW, OGG, OPUS un M4B pieejamība ir atkarīga no Windows kodekiem. BLEND failā jābūt saderīgam iegultam sīktēlam. |
+
+PDF un EPUB meklēšanā ar **F3** pārej uz nākamo atbilstību, ar **Shift+F3** uz iepriekšējo. Meklēšanas laukā vari lietot arī **Enter** un **Shift+Enter**. Ar **Esc** vispirms notīri meklēšanas lauku. Kad lauks ir tukšs, **Esc** aizver logu.
 
 Visas 44 izmaiņas apkopotas [v2.2 pārbaudes sarakstā](docs/v2.2-checklist.md). Pilno testu komplektu uz izvēlētā monitora palaiž ar `./scripts/test.ps1 -DisplayName 'LG ULTRAWIDE'`. Laidiena failus lokāli sagatavo ar `./scripts/release.ps1 -FullSuite -DisplayName 'LG ULTRAWIDE'`. Skripts sagatavo ZIP, EXE, kontrolsummas un aprakstu angļu valodā. Publicēšana paliek manuāla.
 

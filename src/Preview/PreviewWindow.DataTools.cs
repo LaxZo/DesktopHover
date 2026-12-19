@@ -57,14 +57,22 @@ namespace DesktopHover
                 grid.ColumnHeadersDefaultCellStyle.Padding = new Padding(Px(6),0,Px(6),0);
                 grid.RowHeadersDefaultCellStyle = grid.ColumnHeadersDefaultCellStyle;
                 grid.RowTemplate.Height = Px(27);
-                var strip = new FlowLayoutPanel { Dock = DockStyle.Top, Height = Px(54), Padding = new Padding(Px(7)) };
+                var strip = SearchStrip();
                 var freeze = archive ? null : new HoverCheckBox { UiScale = scale, Text = LabelFor("Freeze first row","Fiksēt pirmo rindu"),
                     Height = Px(34), Width = Px(186), Checked = true };
-                var search = archive ? new HoverSearchBox(scale) { Width = Px(290), Height = Px(34) } : null;
+                string filter = LabelFor("Filter","Filtrs");
+                var search = archive ? ToolSearch(form, 290, filter) : null;
+                var count = archive ? new Label { Name = "archive-count", Width = Px(208), Height = Px(34),
+                    TextAlign = ContentAlignment.MiddleCenter, ForeColor = Brand.Muted, AutoEllipsis = true } : null;
+                var reset = archive ? new HoverButton { Name = "reset-filters", Text = LabelFor("Clear filters","Notīrīt filtrus"),
+                    Compact = true, UiScale = scale, Width = Px(142), Height = Px(34) } : null;
                 int offset = 0;
                 string startLabel = LabelFor("Start column","Sākuma kolonna");
                 var start = !archive && model.Columns > 128 ? new HoverNumberBox(scale, startLabel, 1, model.Columns, 1) : null;
                 int[] order = Enumerable.Range(0,model.Rows).ToArray();
+                // Sort once per column, then filter the ordered indices on each keystroke.
+                int[] byName = archive ? order.OrderBy(i => rows[i][0], ShellResolver.NameOrder).ToArray() : null;
+                int[] bySize = null;
                 string prefix = "";
                 int sortColumn = 0;
                 bool ascending = true;
@@ -72,11 +80,18 @@ namespace DesktopHover
                 {
                     if (archive)
                     {
-                        var indices = Enumerable.Range(0,rows.Length).Where(i => rows[i][0].StartsWith(prefix,StringComparison.OrdinalIgnoreCase) &&
-                            rows[i][0].IndexOf(search.Editor.Text,StringComparison.OrdinalIgnoreCase) >= 0);
-                        if (sortColumn == 1) indices = indices.OrderBy(i => { long n; return Int64.TryParse(rows[i][1].Split(' ')[0],out n) ? n : -1; });
-                        else indices = indices.OrderBy(i => rows[i][0],StringComparer.OrdinalIgnoreCase);
+                        if (sortColumn == 1 && bySize == null)
+                            bySize = byName.OrderBy(i => { long n; return Int64.TryParse(rows[i][1].Split(' ')[0],out n) ? n : -1; }).ToArray();
+                        string term = search.Editor.Text.Trim().Replace('\\','/');
+                        var indices = (sortColumn == 0 ? byName : bySize).Where(i =>
+                            rows[i][0].StartsWith(prefix,StringComparison.OrdinalIgnoreCase) &&
+                            rows[i][0].IndexOf(term,StringComparison.OrdinalIgnoreCase) >= 0);
                         order = (ascending ? indices : indices.Reverse()).ToArray();
+                        count.Text = order.Length == 0 ? L10n.Text(language, "no_files_found") : order.Length + " / " + rows.Length;
+                        reset.Enabled = prefix.Length != 0 || search.Editor.TextLength != 0;
+                        foreach (DataGridViewColumn column in grid.Columns)
+                            column.HeaderCell.SortGlyphDirection = column.Index != sortColumn ? SortOrder.None :
+                                ascending ? SortOrder.Ascending : SortOrder.Descending;
                     }
                     grid.RowCount = order.Length;
                     if (order.Length > 0) grid.Rows[0].Frozen = freeze != null && freeze.Checked;
@@ -98,7 +113,7 @@ namespace DesktopHover
                         string header = "";
                         while (n > 0) { n--; header = (char)('A'+n%26) + header; n /= 26; }
                         grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = archive ?
-                            (i == 0 ? LabelFor("Path","Ceļš") : LabelFor("Size","Izmērs")) : header,
+                            L10n.Text(language, i == 0 ? "archive_path" : "archive_size") : header,
                             Width = Px(archive && i == 0 ? 406 : 128), SortMode = DataGridViewColumnSortMode.Programmatic });
                     }
                     if (archive && grid.ColumnCount > 0) grid.Columns[0].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
@@ -125,12 +140,17 @@ namespace DesktopHover
                     }
                     root.Expand();
                     tree.AfterSelect += (s,e) => { prefix = (string)e.Node.Tag ?? ""; fill(); };
-                    search.Editor.AccessibleName = LabelFor("Filter","Filtrs");
-                    search.ClearButton.AccessibleName = L10n.Text(language, "clear_search");
                     search.Editor.TextChanged += delegate { fill(); };
-                    grid.ColumnHeaderMouseClick += (s,e) => { ascending = sortColumn != e.ColumnIndex || !ascending; sortColumn=e.ColumnIndex; fill(); };
-                    strip.Controls.Add(new Label { Text=search.Editor.AccessibleName, Width=Px(64), Height=Px(34), TextAlign=ContentAlignment.MiddleLeft });
-                    strip.Controls.Add(search);
+                    reset.Click += delegate { tree.SelectedNode = root; search.Editor.Clear(); search.Editor.Focus(); };
+                    grid.ColumnHeaderMouseClick += (s,e) =>
+                    {
+                        if (e.ColumnIndex < 0 || e.Button != MouseButtons.Left) return;
+                        ascending = sortColumn != e.ColumnIndex || !ascending;
+                        sortColumn = e.ColumnIndex;
+                        fill();
+                    };
+                    strip.Controls.Add(new Label { Text=filter, Width=Px(64), Height=Px(34), TextAlign=ContentAlignment.MiddleLeft });
+                    strip.Controls.AddRange(new Control[] {search, count, reset});
                     form.Controls.Add(tree);
                 }
                 else
@@ -146,7 +166,9 @@ namespace DesktopHover
                     freeze.CheckedChanged += delegate { fill(); };
                 }
                 form.Controls.Add(grid); grid.BringToFront(); form.Controls.Add(strip);
-                columns(); form.ShowDialog(this);
+                columns();
+                if (archive) form.Shown += delegate { search.Editor.Focus(); };
+                form.ShowDialog(this);
             }
         }
 
@@ -163,21 +185,37 @@ namespace DesktopHover
                         using (var archive = new ZipArchive(stream,ZipArchiveMode.Read))
                         {
                             bool comic = Extension == ".cbz";
-                            var items = archive.Entries.Where(x => x.Length > 0 && x.Length < (comic ? 16*1024*1024 : 1024*1024) &&
-                                (comic ? new[] { ".jpg",".jpeg",".png" } : new[] { ".xhtml",".html",".htm" }).Contains(Path.GetExtension(x.Name).ToLowerInvariant()))
-                                .OrderBy(x => x.FullName).ToArray();
-                            var list = new ListBox { Dock = DockStyle.Left, Width = Px(210), BackColor = Brand.Surface, ForeColor = Brand.Text,
+                            var items = BookContents.Pages(archive, comic);
+                            var list = new ListBox { Dock = DockStyle.Left, Width = Px(210), BackColor = Brand.Background, ForeColor = Brand.Text,
+                                AccessibleName = comic ? LabelFor("Pages", "Lapas") : LabelFor("Chapters", "Nodaļas"),
                                 BorderStyle = BorderStyle.None, IntegralHeight = false };
+                            if (!SystemInformation.HighContrast)
+                            {
+                                list.DrawMode = DrawMode.OwnerDrawFixed;
+                                list.ItemHeight = Px(36);
+                                list.DrawItem += DrawBookItem;
+                            }
                             UiDrawing.BindNativeTheme(list);
-                            var box = ReaderBox(); box.WordWrap = true; box.Visible = !comic;
+                            var box = ReaderBox();
+                            var textPanel = ReaderPanel(box); textPanel.Visible = !comic;
                             var image = new PictureBox { Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.Zoom, Visible = comic };
+                            form.Controls.Add(image); form.Controls.Add(textPanel); form.Controls.Add(list);
+                            Action<string, bool> setContent = (value, searchable) => box.Text = value;
+                            if (!comic)
+                            {
+                                var toolbar = SearchStrip();
+                                toolbar.Controls.Add(new Label { Text = LabelFor("Find in chapter", "Meklēt nodaļā"),
+                                    TextAlign = ContentAlignment.MiddleLeft, Width = Px(196), Height = Px(34) });
+                                setContent = ReaderSearch(form, toolbar, box);
+                                form.Controls.Add(toolbar);
+                            }
                             image.Disposed += delegate { if (image.Image != null) image.Image.Dispose(); };
                             list.SelectedIndexChanged += delegate
                             {
                                 if (list.SelectedIndex < 0) return;
                                 try
                                 {
-                                    box.Visible = !comic; image.Visible = comic;
+                                    textPanel.Visible = !comic; image.Visible = comic;
                                     var entry = items[list.SelectedIndex];
                                     using (var input = entry.Open())
                                     using (var buffer = new MemoryStream())
@@ -206,18 +244,17 @@ namespace DesktopHover
                                         else
                                         {
                                             var xml = SafeXml(Encoding.UTF8.GetString(buffer.ToArray()));
-                                            box.Text = String.Join("\r\n\r\n",xml.SelectNodes("//*[local-name()='p' or local-name()='h1' or local-name()='h2' or local-name()='li']")
+                                            string chapter = String.Join("\r\n\r\n",xml.SelectNodes("//*[local-name()='p' or local-name()='h1' or local-name()='h2' or local-name()='li']")
                                                 .Cast<XmlNode>().Select(node => node.InnerText));
-                                            if (box.Text.Length == 0) box.Text = xml.InnerText;
+                                            setContent(chapter.Length == 0 ? xml.InnerText : chapter, true);
                                         }
                                     }
                                 }
-                                catch (Exception ex) { box.Visible=true; image.Visible=false; box.Text=ex.Message; }
+                                catch (Exception ex) { textPanel.Visible=true; image.Visible=false; setContent(ex.Message, false); }
                             };
-                            form.Controls.Add(image); form.Controls.Add(box); form.Controls.Add(list);
-                            list.Items.AddRange(items.Select(x=>x.Name).ToArray());
+                            list.Items.AddRange(items.Select(x=>x.FullName).ToArray());
                             if (items.Length > 0) list.SelectedIndex=0;
-                            else { box.Visible=true; image.Visible=false; box.Text=LabelFor("No supported pages found.","Nav atrastas atbalstītas lapas."); }
+                            else { textPanel.Visible=true; image.Visible=false; setContent(LabelFor("No supported pages found.","Nav atrastas atbalstītas lapas."),false); }
                             form.ShowDialog(this);
                         }
                     }
@@ -236,6 +273,19 @@ namespace DesktopHover
                 if (tree.Nodes.Count > 0) tree.Nodes[0].Expand();
                 form.ShowDialog(this);
             }
+        }
+
+        private void DrawBookItem(object sender, DrawItemEventArgs e)
+        {
+            var list = (ListBox)sender;
+            if (e.Index < 0 || e.Index >= list.Items.Count) return;
+            bool selected = (e.State & DrawItemState.Selected) != 0;
+            using (var brush = new SolidBrush(Brand.Background)) e.Graphics.FillRectangle(brush,e.Bounds);
+            var row = Rectangle.Inflate(e.Bounds,-Px(6),-Px(2));
+            if (selected) SettingsWindow.FillRound(e.Graphics, row, Px(7), Brand.SelectedSurface);
+            TextRenderer.DrawText(e.Graphics, list.GetItemText(list.Items[e.Index]), list.Font,
+                Rectangle.Inflate(row,-Px(8),0), selected ? Brand.Accent : Brand.Text,
+                TextFormatFlags.PathEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.VerticalCenter);
         }
 
         private static XmlDocument SafeXml(string text)

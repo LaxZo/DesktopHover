@@ -48,7 +48,7 @@ Requires **64-bit Windows**, .NET Framework 4.x with Windows Forms and WPF, and 
 
 For a portable copy, keep `DesktopHover.exe`, [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) together. The [repository ZIP](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip) includes all three. Desktop Hover supports the Windows desktop and File Explorer only.
 
-**[Desktop Hover v2.2.2](docs/releases/v2.2.2.md)** lets you edit folder rules, refreshes pinned previews when filters change and shows file and folder counts in the size dialog. On v2.1 or newer, choose **Update** in Settings when it appears. On older builds, quit from the tray, replace the EXE and start it again.
+**[Desktop Hover v2.2.3](docs/releases/v2.2.3.md)** adds match counts and keyboard shortcuts to PDF and EPUB searches, follows EPUB reading order and improves archive filtering and sorting. On v2.1 or newer, choose **Update** in Settings when it appears. On older builds, quit from the tray, replace the EXE and start it again.
 
 The download button points to the latest published release. The older [v1.6 download](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) displays **1.5.2** in its file properties.
 
@@ -103,13 +103,15 @@ Enable **Quick Look** in **Workspace** to press **Space** on a selected item in 
 
 | File | Try this in a pinned window |
 | --- | --- |
-| PDF | Press **Ctrl+F** to browse page thumbnails and search or copy the text returned by the Windows PDF filter. Scans without a text layer have no searchable text. |
+| PDF | Press **Ctrl+F** to browse page thumbnails and search or copy the text returned by the Windows PDF filter. The counter shows your position among the matches. Scans without a text layer have no searchable text. |
 | Excel, CSV and TSV | Choose **Select cells** to resize columns, freeze the first row and copy a range with **Ctrl+C**. |
-| Archives | Choose **Browse archive** to filter by path, select folders or sort by size. |
+| Archives | Choose **Browse archive** and press **Ctrl+F** to filter by path. Select a folder to narrow results or click a column heading to change the sort order. **Clear filters** returns to the entire archive. |
 | Video and audio | Press **J** or **L** to seek five seconds. Hold **Shift** to seek ten. Press **F11** for full-screen video. Hover over the seek bar for a frame when supported. Waveforms support 8-bit and 16-bit PCM WAV. |
 | Code and logs | Press **Ctrl+G** for a line number. Use **…** for JSON and XML trees or to follow the end of a log. |
-| EPUB, CBZ and CBR | Browse EPUB chapters and CBZ images through **… → Browse contents**. CBR supports directory listing. |
+| EPUB, CBZ and CBR | Open **… → Browse contents** to read EPUB chapters in the book's reading order or view CBZ pages in numerical order. **Ctrl+F** searches the current EPUB chapter and keeps your query when you switch chapters. CBR supports directory listing. |
 | RAW and media | CR2, CR3, NEF, ARW, OGG, OPUS and M4B depend on available Windows codecs. BLEND requires a compatible embedded thumbnail. |
+
+In PDF and EPUB searches, press **F3** for the next match or **Shift+F3** for the previous one. **Enter** and **Shift+Enter** work in the search field too. **Esc** clears the query first and closes the dialog when the field is empty.
 
 See the [v2.2 verification checklist](docs/v2.2-checklist.md) for all 44 changes. Run the full regression suite on a named display with `./scripts/test.ps1 -DisplayName 'LG ULTRAWIDE'`. Build local release files with `./scripts/release.ps1 -FullSuite -DisplayName 'LG ULTRAWIDE'`. The package includes a ZIP, an EXE, English notes and checksums. No release is published automatically.
 

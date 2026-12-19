@@ -42,10 +42,11 @@ namespace DesktopHover
             using (var zip=new ZipArchive(stream,ZipArchiveMode.Create))
             {
                 for (int i=0;i<300;i++) zip.CreateEntry("images/item-"+i+".png");
-                zip.CreateEntry("docs/final.pdf");
+                using (var last=zip.CreateEntry("docs/final.pdf").Open()) last.Write(new byte[2048],0,2048);
             }
             var listing=ArchiveListing.Load(new FileInfo(archive),CancellationToken.None);
             Check(listing.TableRows.Length==301 && listing.TableRows[300][0]=="docs/final.pdf","search can reach an entry after 300 rows");
+            CheckBookOrder();
             Check(PreviewWindow.HumanBytes("1048576 B")=="1 MiB","archive sizes use binary units");
             string blend=Path.Combine(root,"preview.blend");
             using (var w=new BinaryWriter(File.Create(blend)))
@@ -75,6 +76,36 @@ namespace DesktopHover
             Check(new ReleaseChecker(cache).Available==null,"four-hour snooze persists");
             foreach (string ext in new[] {"epub","cbz","cbr","cr2","cr3","nef","arw","ogg","opus","m4b","blend"})
                 Check(MediaFiles.Kind("file."+ext)!=MediaKind.None && PreviewFormats.Extensions.Contains("."+ext),"format catalog   "+ext);
+        }
+
+        private static void CheckBookOrder()
+        {
+            foreach (bool broken in new[]{false,true})
+            using (var buffer=new MemoryStream())
+            {
+                using (var book=new ZipArchive(buffer,ZipArchiveMode.Create,true))
+                {
+                    Action<string,string> add=(name,text)=>{
+                        using (var writer=new StreamWriter(book.CreateEntry(name).Open())) writer.Write(text);
+                    };
+                    add("META-INF/container.xml","<container><rootfiles><rootfile full-path='OPS/book.opf'/></rootfiles></container>");
+                    add("OPS/book.opf",broken ? "<invalid>" :
+                        "<package xmlns='http://www.idpf.org/2007/opf'><manifest>" +
+                        "<item id='two' href='../Text/part%202.xhtml#top'/><item id='ten' href='../Text/part%2010.xhtml'/>" +
+                        "<item id='extra' href='../Text/bonus.xhtml'/></manifest>" +
+                        "<spine><itemref idref='extra' linear='no'/><itemref idref='ten'/><itemref idref='two'/></spine></package>");
+                    add("Text/part 10.xhtml","Ten"); add("Text/bonus.xhtml","Other"); add("Text/part 2.xhtml","Two");
+                }
+                buffer.Position=0;
+                using (var book=new ZipArchive(buffer,ZipArchiveMode.Read))
+                {
+                    var names=BookContents.Pages(book,false).Select(p=>p.Name);
+                    if (broken) Check(names.SequenceEqual(new[]{"bonus.xhtml","part 2.xhtml","part 10.xhtml"}),
+                        "invalid EPUB metadata falls back to numeric file order");
+                    else Check(names.SequenceEqual(new[]{"part 10.xhtml","part 2.xhtml","bonus.xhtml"}),
+                        "EPUB spine order handles relative paths, escaped names, anchors and optional material");
+                }
+            }
         }
 
         private static void CheckFolderContents(string root)
@@ -380,10 +411,15 @@ namespace DesktopHover
                     string bookPath=Path.Combine(output,"book."+ext);
                     using (var stream=File.Create(bookPath))
                     using (var archive=new ZipArchive(stream,ZipArchiveMode.Create))
-                    using (var entry=archive.CreateEntry(ext=="cbz" ? "image.png" : "book.xhtml").Open())
                     {
-                        if (ext=="cbz") { using (var scene=Scene(0)) scene.Save(entry,System.Drawing.Imaging.ImageFormat.Png); }
-                        else using (var writer=new StreamWriter(entry)) writer.Write("<html><body><p>Chapter one</p></body></html>");
+                        foreach (int i in new[]{10,2})
+                        using (var entry=archive.CreateEntry(ext=="cbz" ? "page-"+i+".png" : "chapter-"+i+".xhtml").Open())
+                        {
+                            if (ext=="cbz") { using (var scene=Scene(i==2?0:1)) scene.Save(entry,System.Drawing.Imaging.ImageFormat.Png); }
+                            else using (var writer=new StreamWriter(entry)) writer.Write(i==2 ?
+                                "<html><body><h1>Chapter two</h1><p>Morning on the coast.</p><p>The coast road bends north.</p></body></html>" :
+                                "<html><body><p>Chapter ten</p></body></html>");
+                        }
                     }
                     window.ShowFile(bookPath,at,Rectangle.Empty);
                     Until(()=>Field<TextPreviewContent>(window,"textPreview")!=null,5000);
@@ -510,6 +546,54 @@ namespace DesktopHover
             }
         }
 
+        private static void CheckReaderSearch(Form dialog, bool pdf)
+        {
+            var search=dialog.Controls.Find("tool-search",true).OfType<TextBox>().Single();
+            var reader=(TextBox)dialog.Controls.Find("document-reader",true).Single();
+            var count=dialog.Controls.Find("match-count",true).Single();
+            var previous=(HoverButton)dialog.Controls.Find("match-previous",true).Single();
+            var next=(HoverButton)dialog.Controls.Find("match-next",true).Single();
+            if (pdf)
+            {
+                var pages=dialog.Controls.OfType<ListView>().Single();
+                Until(()=>reader.Text.Contains("Desktop Hover") && pages.Items.Count==2 && pages.Items[1].ImageIndex>=0,10000);
+                Check(pages.Items[0].ImageIndex==0,"PDF page numbers retain their thumbnails");
+            }
+            else Check(reader.Text.Contains("Chapter two"),"EPUB chapter 2 precedes chapter 10");
+            string term=pdf ? "O" : "COAST";
+            search.Text=term;
+            int first=reader.SelectionStart;
+            Check(count.Text=="1 / 2" && reader.SelectedText.ToUpperInvariant()==term && !reader.HideSelection,
+                "typing highlights the first case-insensitive result without moving focus");
+            previous.PerformClick();
+            Check(count.Text=="2 / 2" && reader.SelectionStart>first,"previous match wraps to the last result");
+            next.PerformClick();
+            Check(reader.SelectionStart==first && count.Text=="1 / 2","next match wraps to the first result");
+            Call(dialog,"ProcessCmdKey",new Message(),Keys.Shift | Keys.F3);
+            Check(count.Text=="2 / 2","Shift+F3 searches backwards from any control");
+            Call(dialog,"ProcessCmdKey",new Message(),Keys.F3);
+            Check(count.Text=="1 / 2","F3 searches forwards");
+            Call(dialog,"ProcessCmdKey",new Message(),Keys.Control | Keys.F);
+            Check(search.Focused && search.SelectedText==term,"Ctrl+F focuses and selects the current query");
+            Call(dialog,"ProcessCmdKey",new Message(),Keys.Enter);
+            Check(count.Text=="2 / 2" && search.Focused,"Enter steps forward without leaving the search field");
+            if (!pdf)
+            {
+                var chapters=dialog.Controls.OfType<ListBox>().Single();
+                chapters.SelectedIndex=1;
+                Check(reader.Text.Contains("Chapter ten") && search.Text==term && count.Text=="No matches",
+                    "switching chapters reuses the query and discards stale results");
+                chapters.SelectedIndex=0;
+                Check(count.Text=="1 / 2","reopening the first chapter rebuilds the match list");
+            }
+            search.Text="unmatched";
+            Check(!previous.Enabled && !next.Enabled && count.Text=="No matches" && reader.SelectionLength==0,
+                "a missing query displays a message and clears stale selection");
+            Call(dialog,"ProcessCmdKey",new Message(),Keys.Escape);
+            Check(dialog.Visible && search.TextLength==0 && count.Text=="","Escape clears a nonempty search first");
+            search.Text=pdf ? "Hover" : "coast";
+        }
+
         private static void CaptureDialog(PreviewWindow owner,string method,string file,int delay)
         {
             using (var timer=new System.Windows.Forms.Timer {Interval=delay})
@@ -526,16 +610,38 @@ namespace DesktopHover
                             dialog.Controls["total-size"].Text.Contains("B"),"compact folder size window shows bytes and counts");
                     if (file=="workspace-cbz.png")
                         Check(dialog.Controls.OfType<PictureBox>().Single().Image!=null,"CBZ shows the embedded PNG");
-                    if (file=="workspace-epub.png")
-                        Check(dialog.Controls.OfType<TextBox>().Single().Text.Contains("Chapter one"),"EPUB shows chapter text");
+                    if (file=="workspace-cbz.png")
+                        Check(dialog.Controls.OfType<ListBox>().Single().Items[0].ToString()=="page-2.png","CBZ uses numeric page order");
+                    if (file=="workspace-epub.png" || file=="workspace-pages.png")
+                        CheckReaderSearch(dialog,file=="workspace-pages.png");
                     if (file=="workspace-archive.png")
                     {
                         var search = dialog.Controls.OfType<FlowLayoutPanel>().Single().Controls.OfType<HoverSearchBox>().Single();
                         var grid = dialog.Controls.OfType<DataGridView>().Single();
+                        var count = dialog.Controls.Find("archive-count",true).Single();
+                        var reset = (HoverButton)dialog.Controls.Find("reset-filters",true).Single();
+                        Check(grid[0,3].Value.ToString()=="images/item-2.png" && grid.Columns[0].HeaderCell.SortGlyphDirection==SortOrder.Ascending,
+                            "archive paths use natural ordering and display sort direction");
                         search.Editor.Text = "final";
-                        Check(grid.Rows.Count==1 && grid[0,0].Value.ToString()=="docs/final.pdf","themed archive search filters entries");
+                        Check(grid.Rows.Count==1 && count.Text=="1 / 301" && grid[0,0].Value.ToString()=="docs/final.pdf","themed archive search filters entries");
                         search.ClearButton.PerformClick();
                         Check(grid.Rows.Count==301,"clearing the archive search restores all entries");
+                        var tree=dialog.Controls.OfType<TreeView>().Single();
+                        tree.SelectedNode=tree.Nodes[0].Nodes[0];
+                        search.Editor.Text=@"IMAGES\item-10.png";
+                        Check(grid.Rows.Count==1 && grid[0,0].Value.ToString()=="images/item-10.png","archive path search accepts Windows separators");
+                        search.Editor.Text="final";
+                        Check(grid.Rows.Count==0 && count.Text==L10n.Text("en","no_files_found"),"empty archive result is explained");
+                        Call(dialog,"ProcessCmdKey",new Message(),Keys.Escape);
+                        Check(grid.Rows.Count==300 && reset.Enabled && dialog.Visible,"Escape clears the query and retains the selected folder");
+                        reset.PerformClick();
+                        Check(grid.Rows.Count==301 && !reset.Enabled && tree.SelectedNode==tree.Nodes[0],"clear filters also resets the folder");
+                        var click=new DataGridViewCellMouseEventArgs(1,-1,2,2,new MouseEventArgs(MouseButtons.Left,1,2,2,0));
+                        Call(grid,"OnColumnHeaderMouseClick",click);
+                        Check(grid[1,300].Value.ToString()=="2 KiB","archive sizes sort numerically");
+                        Call(grid,"OnColumnHeaderMouseClick",click);
+                        Check(grid[1,0].Value.ToString()=="2 KiB" && grid.Columns[1].HeaderCell.SortGlyphDirection==SortOrder.Descending,
+                            "descending sort keeps the header and data in sync");
                     }
                     if (file=="workspace-cells.png")
                     {

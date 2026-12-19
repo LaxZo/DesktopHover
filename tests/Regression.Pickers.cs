@@ -6,6 +6,20 @@ namespace DesktopHover
 {
     internal static partial class Regression
     {
+        private static void PostPickerKey(Control target, Keys key, Func<bool> processed)
+        {
+            // Posted WM_KEYDOWN messages share the live WinForms modifier state.
+            // Dispatch one unmodified key at a time and wait for its UI effect.
+            var elapsed = System.Diagnostics.Stopwatch.StartNew();
+            while (Control.ModifierKeys != Keys.None && elapsed.ElapsedMilliseconds < 3000) Pump(15);
+            if (Control.ModifierKeys != Keys.None || !InfoTipRestoreGuard.PostMessage(target.Handle, 0x0100, (IntPtr)key, IntPtr.Zero))
+                throw new InvalidOperationException("Could not post " + key + " with modifiers " + Control.ModifierKeys);
+            elapsed.Restart();
+            do { Pump(10); } while (!processed() && elapsed.ElapsedMilliseconds < 1500);
+            if (!processed()) throw new InvalidOperationException("Picker did not process " + key +
+                " (focused=" + target.Focused + ", visible=" + target.Visible + ", modifiers=" + Control.ModifierKeys + ")");
+        }
+
         private static void PickerMotion()
         {
             var at = AtDisplay(300, 300);
@@ -50,18 +64,15 @@ namespace DesktopHover
 
                 hold.Focus(); hold.DroppedDown = true;
                 var choices = Field<ListBox>(hold, "list");
-                InfoTipRestoreGuard.PostMessage(choices.Handle, 0x0100, (IntPtr)Keys.Down, IntPtr.Zero);
-                Pump(45);
+                PostPickerKey(choices, Keys.Down, () => choices.SelectedIndex == 2);
                 Check(choices.SelectedIndex == 2 && hold.SelectedIndex == 1 && saves == 0,
                     "keyboard movement previews a new choice without saving");
-                InfoTipRestoreGuard.PostMessage(choices.Handle, 0x0100, (IntPtr)Keys.Escape, IntPtr.Zero);
-                Pump(40);
+                PostPickerKey(choices, Keys.Escape, () => !hold.DroppedDown);
                 Check(!hold.DroppedDown && rules.Visible && hold.SelectedIndex == 1 && saves == 0,
                     "Escape cancels the tentative choice without closing the rules window");
                 hold.Focus(); hold.DroppedDown = true;
-                InfoTipRestoreGuard.PostMessage(choices.Handle, 0x0100, (IntPtr)Keys.End, IntPtr.Zero);
-                InfoTipRestoreGuard.PostMessage(choices.Handle, 0x0100, (IntPtr)Keys.Enter, IntPtr.Zero);
-                Pump(80);
+                PostPickerKey(choices, Keys.End, () => choices.SelectedIndex == choices.Items.Count - 1);
+                PostPickerKey(choices, Keys.Enter, () => !hold.DroppedDown);
                 Check(!hold.DroppedDown && settings.HoldKey == Keys.Alt && saves == 1,
                     "Enter commits the selected rule exactly once (open=" + hold.DroppedDown +
                     ", index=" + choices.SelectedIndex + ", key=" + settings.HoldKey + ", saves=" + saves + ")");
@@ -73,8 +84,7 @@ namespace DesktopHover
                 InfoTipRestoreGuard.PostMessage(hold.Handle, 0x0102, (IntPtr)'s', IntPtr.Zero);
                 Pump(50);
                 Check(settings.HoldKey == Keys.Shift && !hold.DroppedDown, "typing the first letter selects a matching closed choice");
-                InfoTipRestoreGuard.PostMessage(hold.Handle, 0x0100, (IntPtr)Keys.F4, IntPtr.Zero);
-                Pump(50);
+                PostPickerKey(hold, Keys.F4, () => hold.DroppedDown);
                 Check(hold.DroppedDown && choices.SelectedIndex == 1, "F4 opens on the committed value");
                 Call(hold, "HandleChoiceKey", Keys.Shift | Keys.Down);
                 Call(hold, "HandleChoiceKey", Keys.Shift | Keys.Escape);
@@ -109,9 +119,8 @@ namespace DesktopHover
                     popup.Bounds + " picker " + picker.RectangleToScreen(picker.ClientRectangle) + " visible " + popup.Visible);
                 Check(list.ClientSize.Height == list.ItemHeight * 8 && list.TopIndex > 0 && list.TopIndex <= 45 &&
                     list.TopIndex + 8 > 45, "long worksheet list scrolls to the current choice");
-                InfoTipRestoreGuard.PostMessage(list.Handle, 0x0100, (IntPtr)Keys.PageDown, IntPtr.Zero);
-                InfoTipRestoreGuard.PostMessage(list.Handle, 0x0100, (IntPtr)Keys.Enter, IntPtr.Zero);
-                Pump(65);
+                PostPickerKey(list, Keys.PageDown, () => list.SelectedIndex == 53);
+                PostPickerKey(list, Keys.Enter, () => !picker.DroppedDown);
                 Check(picker.SelectedIndex == 53 && !picker.DroppedDown,
                     "Page Down advances one visible page and Enter accepts " + picker.SelectedIndex + " / " + list.SelectedIndex +
                     ", open=" + picker.DroppedDown + ", rows=" + list.ClientSize.Height / list.ItemHeight);

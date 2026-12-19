@@ -1582,15 +1582,20 @@ namespace DesktopHover
         private static Color[] SampleMediaBackdrop(Form background, PreviewWindow window, Color color, Point[] samples)
         {
             background.BackColor = color; background.Refresh(); Pump(350);
-            // DWM may keep the previous backdrop for a few frames after Refresh.
-            // Keep the original per-region color checks once the header has updated.
+            // A neutral desktop or a frame midway through the DWM transition
+            // can already have R > B (or vice versa). Wait for two close samples
+            // of a distinct tint before measuring all regions in the same frame.
             if (WindowBackdrop.IsActive(window))
             {
                 var elapsed = Stopwatch.StartNew();
+                Color previous = Color.Empty;
                 while (elapsed.ElapsedMilliseconds < 2000)
                 {
                     Color header = ScreenPixel(samples[0]);
-                    if (color.R > color.B ? header.R > header.B : header.B > header.R) break;
+                    int tint = color.R > color.B ? header.R - header.B : header.B - header.R;
+                    if (tint > 10 && !previous.IsEmpty && Math.Abs(header.R - previous.R) <= 2 &&
+                        Math.Abs(header.G - previous.G) <= 2 && Math.Abs(header.B - previous.B) <= 2) break;
+                    previous = tint > 10 ? header : Color.Empty;
                     Pump(50);
                 }
             }
