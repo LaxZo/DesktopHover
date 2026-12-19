@@ -26,7 +26,8 @@ namespace DesktopHover
             foreach (string key in new[] { "open_file", "show_explorer", "copy_path", "copy_preview" })
             {
                 string action = key;
-                string label = L10n.Text(language, key == "open_file" && MediaFiles.Kind(path) == MediaKind.Text ? "open_text" : key);
+                string label = key == "open_file" && showingFolder ? LabelFor("Open folder", "Atvērt mapi") :
+                    L10n.Text(language, key == "open_file" && MediaFiles.Kind(path) == MediaKind.Text ? "open_text" : key);
                 var item = new ToolStripMenuItem(label) { Name = key, AutoSize = false, Height = Px(34) };
                 if (key == "copy_preview") item.Enabled = preview != null;
                 if (key == "open_file" || key == "show_explorer") item.Enabled = mediaState != "file_unavailable";
@@ -43,7 +44,8 @@ namespace DesktopHover
 
         private void RunFileAction(string action, string path)
         {
-            if (path == null || !String.Equals(path, CurrentPath, StringComparison.OrdinalIgnoreCase) || !previewSettings.Allows(path)) return;
+            if (path == null || !String.Equals(path, CurrentPath, StringComparison.OrdinalIgnoreCase) ||
+                !previewSettings.AllowsPreview(path, showingFolder)) return;
             try
             {
                 if (action == "copy_path") { writeClipboard(path); return; }
@@ -57,7 +59,7 @@ namespace DesktopHover
                         }
                     return;
                 }
-                if (!ShellResolver.Previewable(path)) throw new FileNotFoundException();
+                if (showingFolder ? !ShellResolver.LocalDirectory(path) : !ShellResolver.Previewable(path)) throw new FileNotFoundException();
                 if (action == "show_explorer")
                 {
                     launchFile(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"),
@@ -66,7 +68,7 @@ namespace DesktopHover
                 else if (action == "open_file")
                 {
                     // A script's default Windows verb may run it. Always open source as text.
-                    if (MediaFiles.Kind(path) == MediaKind.Text)
+                    if (!showingFolder && MediaFiles.Kind(path) == MediaKind.Text)
                         launchFile(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "notepad.exe"),
                             "\"" + path + "\"") { UseShellExecute = false });
                     else launchFile(new ProcessStartInfo(path) { UseShellExecute = true, Verb = "open" });

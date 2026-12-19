@@ -252,14 +252,18 @@ namespace DesktopHover
             return (Supported(path) && IsLocalFile(path)) || LocalDirectory(path);
         }
 
+        // Skip hidden/system entries, links, offline files and placeholders
+        // marked for recall on open or on data access when scanning folders.
+        internal const FileAttributes SkipInFolder = FileAttributes.Offline | FileAttributes.ReparsePoint |
+            FileAttributes.Hidden | FileAttributes.System | (FileAttributes)(0x40000 | 0x400000);
+
         internal static bool LocalDirectory(string path)
         {
             if (String.IsNullOrEmpty(path) || path.Length < 3 || path[1] != ':' || path[2] != '\\') return false;
             try
             {
                 if (new DriveInfo(path.Substring(0, 3)).DriveType == DriveType.Network) return false;
-                const FileAttributes flags = FileAttributes.Directory | FileAttributes.Offline | FileAttributes.ReparsePoint |
-                    FileAttributes.Hidden | FileAttributes.System | (FileAttributes)(0x40000 | 0x400000);
+                const FileAttributes flags = FileAttributes.Directory | SkipInFolder;
                 return (File.GetAttributes(path) & flags) == FileAttributes.Directory;
             }
             catch (Exception) { return false; }

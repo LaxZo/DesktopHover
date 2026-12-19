@@ -10,6 +10,7 @@ namespace DesktopHover
     internal sealed class WorkspaceWindow : Form
     {
         private readonly AppSettings draft;
+        private readonly Func<AppSettings> pendingSettings;
         private readonly bool lv;
         private readonly System.Collections.Generic.List<Panel> pages = new System.Collections.Generic.List<Panel>();
         private readonly System.Collections.Generic.List<HoverButton> tabs = new System.Collections.Generic.List<HoverButton>();
@@ -22,10 +23,11 @@ namespace DesktopHover
         private string T(string en, string lat) { return lv ? lat : en; }
         private int D(int n) { return (int)Math.Round(n * scale); }
 
-        internal WorkspaceWindow(AppSettings source, float scale, Func<AppSettings,bool> apply)
+        internal WorkspaceWindow(AppSettings source, float scale, Func<AppSettings,bool> apply, Func<AppSettings> current = null)
         {
             this.scale = scale;
             draft = source.Clone();
+            pendingSettings = () => current == null ? draft.Clone() : draft.MergeWorkspace(source, current());
             lv = L10n.Culture(source.Language).TwoLetterISOLanguageName == "lv";
             Text = "Desktop Hover   ·   " + L10n.Text(source.Language, "workspace");
             AutoScaleMode = AutoScaleMode.None;
@@ -59,8 +61,9 @@ namespace DesktopHover
             close.Click += delegate { Close(); };
             var save = ButtonAt(footer, T("Apply", "Saglabāt"), 484, 12, 164, delegate
             {
-                draft.Validate();
-                if (apply(draft.Clone())) DialogResult = DialogResult.OK;
+                var pending = pendingSettings();
+                pending.Validate();
+                if (apply(pending)) DialogResult = DialogResult.OK;
             });
             save.Name = "workspace-apply";
             save.Selected = true;
@@ -204,7 +207,7 @@ namespace DesktopHover
                 status.BackColor = Brand.Surface;
                 var load = ButtonAt(row, T("Load", "Ielādēt"), 430, 19, 132, delegate
                 {
-                    if (apply(AppSettings.Import(path, draft.StartWithWindows))) DialogResult = DialogResult.OK;
+                    if (apply(AppSettings.Import(path, pendingSettings().StartWithWindows))) DialogResult = DialogResult.OK;
                 });
                 load.AccessibleName += " · " + name;
                 Action refresh = delegate
@@ -218,7 +221,7 @@ namespace DesktopHover
                 {
                     if (File.Exists(path) && MessageBox.Show(this, T("Replace profile?", "Aizstāt profilu?"), name,
                         MessageBoxButtons.YesNo) != DialogResult.Yes) return;
-                    draft.Save(path);
+                    pendingSettings().Save(path);
                     refresh();
                 });
                 save.AccessibleName += " · " + name;
@@ -253,38 +256,75 @@ namespace DesktopHover
             var d = Number(page, delay.Text, 172, 262, 0, 2000, draft.DelayMs);
             var v = Number(page, volume.Text, 320, 262, 0, 100, draft.VolumePercent);
             var key = Pick(page, 468, 262, 134, "Auto|Shift|Ctrl|Alt", 0, i => { });
+            var guide = Hint(page, "", 24, 305, 578);
             Action showList = delegate
             {
                 bool hasRules = rules.Items.Count > 0;
                 empty.Visible = help.Visible = !hasRules;
                 rules.Visible = hasRules;
+                guide.Text = hasRules ? T("Select a folder, edit its settings and click Update rule.",
+                    "Izvēlies mapi, maini iestatījumus un spied “Atjaunināt”.") :
+                    T("Subfolders inherit these settings unless they have their own rule.",
+                    "Šie iestatījumi attiecas arī uz apakšmapēm, kurām nav sava noteikuma.");
             };
-            var remove = ButtonAt(page, T("Remove", "Noņemt"), 360, 344, 242, delegate
+            Action<string> saveRule = path =>
+            {
+                var rule = new FolderRule(path, w.Value, d.Value, v.Value, PreviewRuleChoices.Modifiers[key.SelectedIndex]);
+                int index = draft.Rules.FindIndex(r => String.Equals(r.Path, rule.Path, StringComparison.OrdinalIgnoreCase));
+                if (index < 0)
+                {
+                    draft.Rules.Add(rule);
+                    index = rules.Items.Add(rule);
+                }
+                else
+                {
+                    draft.Rules[index] = rule;
+                    rules.Items[index] = rule;
+                }
+                showList();
+                rules.SelectedIndex = index;
+                rules.Invalidate();
+            };
+            ButtonAt(page, T("Add folder", "Pievienot mapi"), 24, 344, 186, delegate
+            {
+                using (var dialog = new FolderBrowserDialog { ShowNewFolderButton = false })
+                {
+                    if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                    if (dialog.SelectedPath.StartsWith(@"\\") || new DriveInfo(Path.GetPathRoot(dialog.SelectedPath)).DriveType == DriveType.Network)
+                    {
+                        AppNotice.Show(this, T("Choose a folder on a local drive.",
+                            "Izvēlies mapi lokālajā diskā."), Text, MessageBoxIcon.Information);
+                        return;
+                    }
+                    saveRule(dialog.SelectedPath);
+                }
+            });
+            var update = ButtonAt(page, T("Update rule", "Atjaunināt"), 220, 344, 186, delegate
+            {
+                if (rules.SelectedIndex >= 0) saveRule(draft.Rules[rules.SelectedIndex].Path);
+            });
+            var remove = ButtonAt(page, T("Remove", "Noņemt"), 416, 344, 186, delegate
             {
                 if (rules.SelectedIndex < 0) return;
                 draft.Rules.RemoveAt(rules.SelectedIndex);
                 rules.Items.RemoveAt(rules.SelectedIndex);
                 showList();
             });
-            rules.SelectedIndexChanged += delegate { remove.Enabled = rules.SelectedIndex >= 0; };
+            rules.SelectedIndexChanged += delegate
+            {
+                var selected = rules.SelectedItem as FolderRule;
+                update.Enabled = remove.Enabled = selected != null;
+                if (selected == null) return;
+                w.Value = selected.Width;
+                d.Value = selected.Delay;
+                v.Value = selected.Volume;
+                key.SelectedIndex = Array.IndexOf(PreviewRuleChoices.Modifiers, selected.Key);
+            };
+            update.Name = "update-rule";
             remove.Name = "remove-rule";
-            remove.Enabled = false;
+            update.Enabled = remove.Enabled = false;
             rules.Items.AddRange(draft.Rules.ToArray());
             showList();
-            ButtonAt(page, T("Choose folder and add", "Izvēlēties un pievienot mapi"), 24, 344, 320, delegate
-            {
-                using (var dialog = new FolderBrowserDialog { ShowNewFolderButton = false })
-                {
-                    if (dialog.ShowDialog(this) != DialogResult.OK || dialog.SelectedPath.StartsWith(@"\\")) return;
-                    var rule = new FolderRule(dialog.SelectedPath, w.Value, d.Value, v.Value, PreviewRuleChoices.Modifiers[key.SelectedIndex]);
-                    draft.Rules.RemoveAll(r => String.Equals(r.Path,rule.Path,StringComparison.OrdinalIgnoreCase));
-                    draft.Rules.Add(rule);
-                    rules.Items.Clear();
-                    rules.Items.AddRange(draft.Rules.ToArray());
-                    showList();
-                    rules.SelectedIndex = rules.Items.Count - 1;
-                }
-            });
         }
 
         private void DrawRule(object sender, DrawItemEventArgs e)
@@ -304,7 +344,7 @@ namespace DesktopHover
                 TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.PathEllipsis | TextFormatFlags.NoPrefix);
             bounds.Y += bounds.Height;
             string detail = rule.Width + " px    ·    " + rule.Delay + " ms    ·    " + rule.Volume + "%    ·    " +
-                (rule.Key == Keys.None ? "Auto" : rule.Key.ToString());
+                (rule.Key == Keys.None ? "Auto" : rule.Key == Keys.Control ? "Ctrl" : rule.Key.ToString());
             TextRenderer.DrawText(e.Graphics, detail, hintFont, bounds, Brand.Muted, TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
         }
 

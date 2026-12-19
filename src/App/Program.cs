@@ -281,7 +281,9 @@ namespace DesktopHover
                 try { if(previousStartup!=Startup.IsEnabled()) Startup.SetEnabled(previousStartup); } catch { }
                 throw;
             }
+            bool forgetSession = settings.RestorePins && !updated.RestorePins;
             settings=updated.Clone();
+            if (forgetSession) SaveSession();
             if (lastPreview != null && !settings.AllowsPreview(lastPreview.Path))
             { lastPreview = null; lastPlayback = null; }
             WatchWindowsAccent(settings.UseWindowsAccent || settings.Theme == "system");

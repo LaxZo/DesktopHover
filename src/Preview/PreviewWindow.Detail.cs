@@ -50,7 +50,7 @@ namespace DesktopHover
             }
             if (DateTime.UtcNow < detailDue) return;
             detailTimer.Stop();
-            if (preview == null || IsPreviewLoading || CurrentPath == null || animatedGif != null) return;
+            if (showingFolder || preview == null || IsPreviewLoading || CurrentPath == null || animatedGif != null) return;
             Size target = Orient(DisplaySize);
             double width = target.Width, height = target.Height;
             if (mediaKind == MediaKind.Image && !SvgPreview.Supports(CurrentPath))

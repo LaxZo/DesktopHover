@@ -25,16 +25,20 @@ namespace DesktopHover
                 var item = new ToolStripMenuItem(name) { AutoSize = false, Height = Px(34) };
                 item.Click += delegate
                 {
-                    if (CurrentPath != path || !previewSettings.Allows(path)) return;
+                    if (CurrentPath != path || !previewSettings.AllowsPreview(path, showingFolder)) return;
                     try { action(); }
                     catch (Exception ex) { AppNotice.Show(this, ex.Message, name, MessageBoxIcon.Warning); }
                 };
                 menu.Items.Add(item);
             };
-            add(LabelFor("File information", "Faila informācija"), Information);
-            if (folderSummary != null)
+            add(showingFolder ? LabelFor("Folder information", "Mapes informācija") :
+                LabelFor("File information", "Faila informācija"), Information);
+            if (showingFolder)
+            {
                 add(LabelFor("Calculate folder size", "Aprēķināt mapes izmēru"), FolderSize);
-            else if (mediaKind == MediaKind.Image && preview != null)
+                return;
+            }
+            if (mediaKind == MediaKind.Image && preview != null)
                 add(LabelFor("Compare with…", "Salīdzināt ar…"), Compare);
             if (Extension == ".pdf" && pageCount > 0)
                 add(LabelFor("Pages and text   Ctrl+F", "Lapas un teksts   Ctrl+F"), PdfTools);
@@ -48,12 +52,12 @@ namespace DesktopHover
             if (media != null && media.IsOpen) AddPlaybackTools(menu, add);
         }
 
-        private Form ToolWindow(string title)
+        private Form ToolWindow(string title, int width = 932, int height = 646)
         {
             Rectangle work = Screen.FromControl(this).WorkingArea;
             var form = new Form { Text = title + "   ·   " + fileName, StartPosition = FormStartPosition.Manual,
                 KeyPreview = true, Icon = Icon, Font = toolbarFont, BackColor = Brand.Background, ForeColor = Brand.Text,
-                Size = new Size(Math.Min(Px(932),work.Width),Math.Min(Px(646),work.Height)), ShowInTaskbar = false };
+                Size = new Size(Math.Min(Px(width),work.Width),Math.Min(Px(height),work.Height)), ShowInTaskbar = false };
             form.Location = new Point(work.Left + (work.Width-form.Width)/2, work.Top + (work.Height-form.Height)/2);
             form.KeyDown += delegate(object sender, KeyEventArgs e) { if (e.KeyCode == Keys.Escape) form.Close(); };
             form.Shown += delegate { WindowBackdrop.ApplyCaption(form); };
@@ -72,21 +76,51 @@ namespace DesktopHover
         {
             string target = CurrentPath;
             var snapshot = previewSettings;
-            using (var form = ToolWindow(LabelFor("Local folder size","Lokālās mapes izmērs")))
+            using (var form = ToolWindow(LabelFor("Local folder size","Lokālās mapes izmērs"), 480, 268))
+            using (var heading = new Font("Segoe UI", Px(24), FontStyle.Bold, GraphicsUnit.Pixel))
             using (var cancel = new CancellationTokenSource())
             {
-                var label = new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, Text = "…" };
-                form.Controls.Add(label);
+                var token = cancel.Token;
+                form.Name = "folder-size";
+                form.FormBorderStyle = FormBorderStyle.FixedDialog;
+                form.MaximizeBox = form.MinimizeBox = false;
+                int width = form.ClientSize.Width;
+                var size = new Label { Name = "total-size", Font = heading, ForeColor = Brand.Accent,
+                    TextAlign = ContentAlignment.MiddleCenter, Text = LabelFor("Calculating…", "Aprēķina…") };
+                size.SetBounds(0, Px(16), width, Px(42));
+                var items = new Label { Name = "item-count", TextAlign = ContentAlignment.MiddleCenter };
+                items.SetBounds(0, Px(61), width, Px(30));
+                var detail = new Label { ForeColor = Brand.Muted, TextAlign = ContentAlignment.MiddleCenter,
+                    Text = LabelFor("Counting visible local files in subfolders too.", "Ieskaita arī apakšmapēs redzamos lokālos failus.") };
+                detail.SetBounds(Px(12), Px(94), width - Px(24), Px(50));
+                var close = new HoverButton { Compact = true, UiScale = scale, Text = LabelFor("Cancel", "Atcelt"),
+                    DialogResult = DialogResult.Cancel };
+                close.SetBounds((width - Px(152)) / 2, form.ClientSize.Height - Px(58), Px(152), Px(38));
+                form.Controls.AddRange(new Control[] { size, items, detail, close });
+                form.CancelButton = close;
                 form.Shown += async delegate
                 {
                     try
                     {
-                        long bytes = await Task.Run(() => FolderCard.Size(target,snapshot,cancel.Token));
-                        if (!form.IsDisposed) label.Text = FormatBytes(bytes) + "   ·   " + bytes.ToString("N0") + " B";
+                        var result = await Task.Run(() => FolderCard.Size(target, snapshot, token), token);
+                        if (token.IsCancellationRequested || form.IsDisposed) return;
+                        size.Text = FormatBytes(result.Bytes);
+                        items.Text = result.Summary(snapshot.Language);
+                        detail.Text = result.Partial ? LabelFor("Some folders could not be read.", "Dažas mapes nevarēja nolasīt.") :
+                            result.Bytes.ToString("N0", L10n.Culture(snapshot.Language)) + " B";
                     }
-                    catch (Exception ex) { if (!form.IsDisposed) label.Text = ex.Message; }
+                    catch (OperationCanceledException) { return; }
+                    catch (Exception ex)
+                    {
+                        if (token.IsCancellationRequested || form.IsDisposed) return;
+                        AppLog.PreviewError("Folder size", target, ex);
+                        size.Text = LabelFor("Size unavailable", "Izmērs nav pieejams");
+                        detail.Text = LabelFor("Check that the folder is still accessible.", "Pārbaudi, vai mape joprojām ir pieejama.");
+                    }
+                    close.Text = LabelFor("Close", "Aizvērt");
                 };
-                form.ShowDialog(this); cancel.Cancel();
+                try { form.ShowDialog(this); }
+                finally { cancel.Cancel(); }
             }
         }
 
@@ -97,7 +131,8 @@ namespace DesktopHover
             if (info.Exists) report.AppendLine(info.Length.ToString("N0") + " B");
             report.AppendLine(LabelFor("Created","Izveidots") + "    " + File.GetCreationTime(CurrentPath));
             report.AppendLine(LabelFor("Modified","Mainīts") + "    " + File.GetLastWriteTime(CurrentPath));
-            using (var form = ToolWindow(LabelFor("File information","Faila informācija")))
+            using (var form = ToolWindow(showingFolder ? LabelFor("Folder information","Mapes informācija") :
+                LabelFor("File information","Faila informācija")))
             {
                 var box = ReaderBox(); box.Text = report.ToString();
                 form.Controls.Add(box);

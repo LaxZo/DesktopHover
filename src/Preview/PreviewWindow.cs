@@ -35,6 +35,8 @@ namespace DesktopHover
         private readonly Timer slideshowTimer;
         private readonly WindowMotion entranceMotion;
         private string folderSummary;
+        private bool showingFolder;
+        private DrawingColor appliedSurface;
         private string fileName;
         private string description;
         private Rectangle imageArea;
@@ -97,7 +99,7 @@ namespace DesktopHover
         private int configuredVolume = 100;
         private bool ApplyFormat(AppSettings settings, string path)
         {
-            FormatOptions options = settings.EffectiveOptions(path);
+            FormatOptions options = settings.EffectiveOptions(path, showingFolder);
             int width = options.Width ?? settings.MaxWidth;
             int height = options.Width.HasValue ? width * 3 / 4 : settings.MaxHeight;
             if (interactive) { width = Math.Max(640, width); height = Math.Max(480, height); }
@@ -107,7 +109,7 @@ namespace DesktopHover
             int volume = Math.Max(0, Math.Min(100, options.Volume ?? settings.VolumePercent));
             if (volume != configuredVolume) volumePercent = configuredVolume = volume;
             autoPlayMedia = options.Autoplay ?? settings.AutoPlayMedia;
-            UpdateTransparency(mediaKind == MediaKind.Video ? mediaKind : MediaFiles.Kind(path));
+            UpdateTransparency(showingFolder ? MediaKind.Image : mediaKind == MediaKind.Video ? mediaKind : MediaFiles.Kind(path));
             return resize;
         }
 
@@ -127,18 +129,17 @@ namespace DesktopHover
             bool resumeLoop = settings.LoopVideo && !previewSettings.LoopVideo && mediaState == "media_ended";
             bool movePin = interactive && interactiveSized && previewSettings.PinnedDisplay != settings.PinnedDisplay;
             bool themeChanged = !String.Equals(previewSettings.Theme, settings.Theme, StringComparison.OrdinalIgnoreCase);
-            bool refreshFolder = folderOrigin != null && (settings.PreviewImages != previewSettings.PreviewImages ||
-                settings.PreviewDocuments != previewSettings.PreviewDocuments || settings.PreviewText != previewSettings.PreviewText ||
-                settings.PreviewAudio != previewSettings.PreviewAudio || settings.PreviewVideo != previewSettings.PreviewVideo ||
-                settings.DisabledExtensions != previewSettings.DisabledExtensions);
+            bool filtersChanged = (showingFolder || folderOrigin != null) && settings.FolderKey() != previewSettings.FolderKey();
+            bool languageChanged = language != L10n.Normalize(settings.Language);
             previewSettings = settings.Clone();
             bool resize = ApplyFormat(previewSettings, CurrentPath);
             UiMotion.Enabled = settings.AnimationsEnabled;
             WindowMotion.OpenMs = settings.OpenMs; WindowMotion.CloseMs = settings.CloseMs; WindowMotion.SwitchMs = settings.SwitchMs;
             WindowMotion.OpenStyle = settings.OpenStyle; WindowMotion.CloseStyle = settings.CloseStyle; WindowMotion.SwitchStyle = settings.SwitchStyle;
             Brand.SetTheme(settings);
-            themeChanged |= appliedWindowsAccent != Brand.WindowsAccentColor;
+            themeChanged |= appliedWindowsAccent != Brand.WindowsAccentColor || appliedSurface != Brand.Surface;
             appliedWindowsAccent = Brand.WindowsAccentColor;
+            appliedSurface = Brand.Surface;
             if (themeChanged && sheetPicker != null)
             {
                 sheetPicker.RefreshTheme();
@@ -157,7 +158,8 @@ namespace DesktopHover
             UpdateLanguage();
             ApplyMediaVolume();
             if (slideshowTimer != null) slideshowTimer.Interval = slideIntervalSeconds * 1000;
-            if ((!interactive && resize) || (CurrentPath != null && !settings.AllowsPreview(CurrentPath))) ClearPreview();
+            if ((!interactive && resize) || (CurrentPath != null && !settings.AllowsPreview(CurrentPath, showingFolder))) ClearPreview();
+            else if (showingFolder && (filtersChanged || themeChanged || languageChanged)) StartImagePage(0, false);
             else Invalidate();
             if (themeChanged && mediaKind == MediaKind.Document && (OfficePreviewReader.SupportsTheming(CurrentPath) || FontPreview.Supports(CurrentPath)))
             {
@@ -167,7 +169,7 @@ namespace DesktopHover
             }
             if (movePin) MovePinToDisplay();
             if (interactive) LayoutInteractive();
-            if (refreshFolder) ReadFolder(true);
+            if (filtersChanged && !showingFolder) ReadFolder(true);
             if (resumeLoop && media != null && media.IsOpen && media.HasVideo) TogglePlayback();
             UpdateToolbar();
         }
@@ -257,17 +259,19 @@ namespace DesktopHover
         public bool ShowImage(string path, DrawingPoint cursor, Rectangle itemBounds)
         {
             if (IsDisposed || String.IsNullOrEmpty(path)) return false;
-            if (!previewSettings.AllowsPreview(path)) { ClearPreview(); return false; }
-            return ShowImageCore(path, cursor, itemBounds);
+            bool folder = ShellResolver.LocalDirectory(path);
+            if (!previewSettings.AllowsPreview(path, folder)) { ClearPreview(); return false; }
+            return ShowImageCore(path, cursor, itemBounds, folder);
         }
 
-        private bool ShowImageCore(string path, DrawingPoint cursor, Rectangle itemBounds)
+        private bool ShowImageCore(string path, DrawingPoint cursor, Rectangle itemBounds, bool folder)
         {
             if (!refreshing && String.Equals(CurrentPath, path, StringComparison.OrdinalIgnoreCase) &&
                 mediaKind == MediaKind.Image && (imageTask != null || preview != null)) return true;
             ClearPreview(false);
             try
             {
+                showingFolder = folder;
                 CurrentPath = Path.GetFullPath(path);
                 fileName = Path.GetFileName(path);
                 mediaKind = MediaKind.Image;
@@ -293,7 +297,9 @@ namespace DesktopHover
             string source = CurrentPath;
             var size = interactive ? new DrawingSize(1600, 1200) : new DrawingSize(maximumPreviewWidth, maximumPreviewHeight);
             var snapshot = previewSettings;
-            imageTask = StartFileLoad(source, () => ShellResolver.LocalDirectory(source) ?
+            bool folder = showingFolder;
+            folderSummary = null;
+            imageTask = StartFileLoad(source, () => folder ?
                 FolderCard.Load(source, snapshot, token) : ImagePreviewLoader.Load(source, size, token, refresh, page));
             mediaTimer.Interval = 40; mediaTimer.Start();
             LayoutImage(); Invalidate();
@@ -389,7 +395,8 @@ namespace DesktopHover
         {
             MediaKind kind = MediaFiles.Kind(path);
             if (IsDisposed) return false;
-            if (!previewSettings.Allows(path)) { ClearPreview(); return false; }
+            bool folder = ShellResolver.LocalDirectory(path);
+            if (!previewSettings.AllowsPreview(path, folder)) { ClearPreview(); return false; }
             if (interactive && !interactiveSized)
             {
                 var target = previewSettings.PreferredScreen();
@@ -397,12 +404,7 @@ namespace DesktopHover
             }
             if (interactive && !refreshing && String.Equals(CurrentPath, Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase))
             { CheckRepinnedFile(); ActivatePinned(); return true; }
-            if (ShellResolver.LocalDirectory(path))
-            {
-                if (!previewSettings.FolderPreview) { ClearPreview(); return false; }
-                return ShowImageCore(path, cursor, itemBounds);
-            }
-            if (kind == MediaKind.Image) return ShowImageCore(path, cursor, itemBounds);
+            if (folder || kind == MediaKind.Image) return ShowImageCore(path, cursor, itemBounds, folder);
             if (kind == MediaKind.Text || ArchiveListing.Supports(path)) return ShowText(path, cursor, itemBounds);
             if (kind == MediaKind.Document) return ShowDocument(path, cursor, itemBounds);
             if (kind == MediaKind.Audio || kind == MediaKind.Video) return ShowMedia(path, kind, cursor, itemBounds);
@@ -1077,6 +1079,7 @@ namespace DesktopHover
             if (!IsDisposed && (hide || !interactive))
                 Hide();
             CurrentPath = null;
+            showingFolder = false;
             fileName = null;
             description = folderSummary = null;
             ClearImage();
@@ -1455,6 +1458,10 @@ namespace DesktopHover
         private string FormatBytes(long bytes)
         {
             CultureInfo culture = L10n.Culture(language);
+            if (bytes >= 1024L * 1024L * 1024L * 1024L)
+                return (bytes / (1024.0 * 1024 * 1024 * 1024)).ToString("0.##", culture) + " TB";
+            if (bytes >= 1024L * 1024L * 1024L)
+                return (bytes / (1024.0 * 1024 * 1024)).ToString("0.##", culture) + " GB";
             if (bytes >= 1024L * 1024L)
                 return (bytes / (1024.0 * 1024.0)).ToString("0.#", culture) + " MB";
             if (bytes >= 1024L)

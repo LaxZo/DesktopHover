@@ -31,18 +31,40 @@ namespace DesktopHover
         internal int OpenStyle, CloseStyle, SwitchStyle;
         internal List<FolderRule> Rules = new List<FolderRule>();
 
+        // The tray can still change preferences while Workspace is open.
+        // Apply only the fields edited in this dialog to the latest settings.
+        internal AppSettings MergeWorkspace(AppSettings initial, AppSettings latest)
+        {
+            var result = latest.Clone();
+            if (FolderPreview != initial.FolderPreview) result.FolderPreview = FolderPreview;
+            if (QuickLook != initial.QuickLook) result.QuickLook = QuickLook;
+            if (RestorePins != initial.RestorePins) result.RestorePins = RestorePins;
+            if (PauseFullscreen != initial.PauseFullscreen) result.PauseFullscreen = PauseFullscreen;
+            if (PauseApps != initial.PauseApps) result.PauseApps = PauseApps;
+            if (Placement != initial.Placement) result.Placement = Placement;
+            if (OpenMs != initial.OpenMs) result.OpenMs = OpenMs;
+            if (CloseMs != initial.CloseMs) result.CloseMs = CloseMs;
+            if (SwitchMs != initial.SwitchMs) result.SwitchMs = SwitchMs;
+            if (OpenStyle != initial.OpenStyle) result.OpenStyle = OpenStyle;
+            if (CloseStyle != initial.CloseStyle) result.CloseStyle = CloseStyle;
+            if (SwitchStyle != initial.SwitchStyle) result.SwitchStyle = SwitchStyle;
+            if (!Rules.SequenceEqual(initial.Rules)) result.Rules = new List<FolderRule>(Rules);
+            return result;
+        }
+
         internal FolderRule RuleFor(string path)
         {
             FolderRule best = null;
             if (path != null) foreach (var item in Rules)
                 if ((best == null || item.Path.Length > best.Path.Length) &&
-                    path.StartsWith(item.Path, StringComparison.OrdinalIgnoreCase)) best = item;
+                    InFolder(path, item.Path)) best = item;
             return best;
         }
 
-        internal FormatOptions EffectiveOptions(string path)
+        internal FormatOptions EffectiveOptions(string path, bool? folder = null)
         {
             FormatOptions value = OptionsFor(path);
+            if (!value.Inherits && (folder ?? ShellResolver.LocalDirectory(path))) value = new FormatOptions();
             var rule = RuleFor(path);
             if (rule != null) { value.Width = rule.Width; value.Delay = rule.Delay; value.Volume = rule.Volume; }
             return value;

@@ -26,6 +26,13 @@ namespace DesktopHover
                 restore.SwitchStyle==1 && restore.OpenMs==245 && restore.Placement==4,"workspace preferences round-trip");
             Check(restore.RuleFor(file).Key==Keys.Alt && restore.EffectiveOptions(file).Width==960 &&
                 restore.EarliestDelay==180,"folder activation and size override defaults");
+            Check(restore.RuleFor(root).Key==Keys.Alt && restore.RuleFor(root+"-other")==null,
+                "rules apply to the folder itself without matching a sibling with the same prefix");
+            restore.Rules.Add(new FolderRule(Path.Combine(root,"child"),720,15,0,Keys.Control));
+            Check(restore.RuleFor(Path.Combine(root,"CHILD")).Key==Keys.Control &&
+                restore.RuleFor(Path.Combine(root,"child","image.png")).Delay==15 &&
+                restore.RuleFor(Path.Combine(root,"children")).Delay==180,"most specific matching folder wins");
+            CheckFolderContents(root);
             string backup=File.ReadAllText(file);
             File.WriteAllText(file, backup.Substring(0,backup.IndexOf("schema=2", StringComparison.Ordinal)));
             restore=AppSettings.Import(file,false);
@@ -68,6 +75,41 @@ namespace DesktopHover
             Check(new ReleaseChecker(cache).Available==null,"four-hour snooze persists");
             foreach (string ext in new[] {"epub","cbz","cbr","cr2","cr3","nef","arw","ogg","opus","m4b","blend"})
                 Check(MediaFiles.Kind("file."+ext)!=MediaKind.None && PreviewFormats.Extensions.Contains("."+ext),"format catalog   "+ext);
+        }
+
+        private static void CheckFolderContents(string root)
+        {
+            string path=Directory.CreateDirectory(Path.Combine(root,"Photos.jpg")).FullName;
+            string sub=Directory.CreateDirectory(Path.Combine(path,"Sub")).FullName;
+            string ignored=Directory.CreateDirectory(Path.Combine(path,"Ignored")).FullName;
+            File.WriteAllBytes(Path.Combine(sub,"notes.txt"),new byte[120]);
+            File.WriteAllBytes(Path.Combine(ignored,"skip.dat"),new byte[900]);
+            var settings=new AppSettings { Language="en" };
+            settings.SetFolderExcluded(ignored,true);
+            settings.SetFormat(".jpg",new FormatOptions { Width=480,Delay=20 });
+            settings.SetExtensionDisabled(".jpg",true);
+            Check(settings.AllowsPreview(path) && settings.EffectiveOptions(path).Inherits &&
+                !settings.AllowsPreview(Path.Combine(path,"test.jpg")),"folder names are independent of file extension filters and sizes");
+            for (int i=0;i<4;i++) File.WriteAllBytes(Path.Combine(path,"a"+i+".png"),new byte[] {1,2,3});
+            string good=Path.Combine(path,"z.png");
+            using (var picture=new Bitmap(24,24))
+            using (var g=Graphics.FromImage(picture))
+            {
+                g.Clear(Color.Lime);
+                picture.Save(good,System.Drawing.Imaging.ImageFormat.Png);
+            }
+            using (var card=FolderCard.Load(path,settings,CancellationToken.None))
+                Check(card.Description=="5 files   ·   1 folder" && card.Image.GetPixel(340,76).G>240 &&
+                    card.Image.GetPixel(340,76).R<10,"a readable thumbnail fills the first slot even after four broken images");
+            var total=FolderCard.Size(path,settings,CancellationToken.None);
+            Check(!total.Partial && total.Files==6 && total.Folders==1 && total.Bytes==132+new FileInfo(good).Length,
+                "recursive size counts nested local files and skips excluded trees");
+            Check(new FolderCard.Totals { Files=21,Folders=11 }.Summary("lv")=="21 fails   ·   11 mapes" &&
+                new FolderCard.Totals { Files=1,Folders=1 }.Summary("en")=="1 file   ·   1 folder","localized singular and plural counts");
+            bool cancelled=false;
+            try { FolderCard.Size(path,settings,new CancellationToken(true)); }
+            catch (OperationCanceledException) { cancelled=true; }
+            Check(cancelled,"folder size honors cancellation before accessing a directory");
         }
 
         // DrawToBitmap misses the difference between GDI and DWM alpha on real glass.
@@ -156,6 +198,30 @@ namespace DesktopHover
                 Check(!preview.Visible,"excluding a folder hides its card");
 
             }
+            using (var pin=new PreviewWindow(true))
+            {
+                var options=prefs.Clone();
+                pin.Configure(options);
+                pin.PinFile(new HoverItem { Path=root },null);
+                options.PreviewImages=false;
+                pin.Configure(options);
+                Until(()=>pin.HasImage,5000);
+                Check(Field<Bitmap>(pin,"preview").GetPixel(340,76)==Brand.Surface && Field<object>(pin,"folderTask")==null,
+                    "disabling images while a folder is opening discards old thumbnails and skips sibling file navigation");
+                options.PreviewImages=true;
+                pin.Configure(options);
+                Until(()=>pin.HasImage,5000);
+                Check(Field<Bitmap>(pin,"preview").GetPixel(340,76)!=Brand.Surface,"pinned thumbnails return when images are enabled");
+                options.SetExtensionDisabled(".png",true);
+                options.Theme="light";
+                options.Language="lv";
+                pin.Configure(options);
+                Until(()=>pin.HasImage,5000);
+                Check(Field<Bitmap>(pin,"preview").GetPixel(340,76).ToArgb()==Color.White.ToArgb() &&
+                    Field<string>(pin,"folderSummary").Contains("4 faili"),"pinned card refreshes file filters, theme and language");
+                CaptureDialog(pin,"FolderSize","workspace-folder-size.png",400);
+            }
+            Brand.SetTheme(prefs);
             TestSession(prefs,root);
             using (var news = new WhatsNewWindow(prefs,TestDisplay))
             {
@@ -170,6 +236,29 @@ namespace DesktopHover
                 {
                     dialog.SelectSection(i); Pump(60); Snapshot(dialog,"workspace-"+i+".png");
                 }
+            }
+            var initial=prefs.Clone();
+            initial.Rules.Add(new FolderRule(@"C:\Photos",960,240,50,Keys.Alt));
+            initial.Rules.Add(new FolderRule(@"C:\Photos\Exports",1280,100,20,Keys.None));
+            var latest=initial.Clone();
+            string ruleFile=Path.Combine(output,"edited-rules.ini");
+            using (var dialog=new WorkspaceWindow(initial,1,p=>{p.Save(ruleFile);return true;},()=>latest))
+            {
+                dialog.StartPosition=FormStartPosition.Manual; dialog.Location=AtDisplay(100,100); dialog.Show();
+                dialog.SelectSection(2);
+                var list=Field<ListBox>(dialog,"rules");
+                list.SelectedIndex=0;
+                Pump(60); Snapshot(dialog,"workspace-rules.png");
+                var width=dialog.Controls["workspace-page-2"].Controls.OfType<HoverNumberBox>().OrderBy(f=>f.Left).First();
+                width.Value=1150;
+                ((HoverButton)dialog.Controls.Find("update-rule",true).Single()).PerformClick();
+                list.SelectedIndex=1;
+                Check(width.Value==1280,"switching rules loads the second folder's values");
+                latest.FolderPreview=false; latest.VolumePercent=43;
+                ((HoverButton)dialog.Controls.Find("workspace-apply",true).Single()).PerformClick();
+                var saved=AppSettings.Load(ruleFile);
+                Check(saved.Rules.Count==2 && saved.Rules[0].Width==1150 && saved.Rules[1].Width==1280 &&
+                    !saved.FolderPreview && saved.VolumePercent==43,"Apply saves the edited rule without overwriting newer preferences");
             }
             var light = prefs.Clone();
             light.Theme = "light"; light.Language = "lv";
@@ -191,12 +280,26 @@ namespace DesktopHover
                 editor.Focus(); editor.Text="999";
                 Field<System.Collections.Generic.List<HoverButton>>(dialog,"tabs")[2].Focus(); dialog.SelectSection(2); Pump(50);
                 Check(Field<AppSettings>(dialog,"draft").OpenMs==800,"leaving duration commits a clamped value");
-                Field<ListBox>(dialog,"rules").SelectedIndex=0;
+                var list=Field<ListBox>(dialog,"rules");
+                var update=(HoverButton)dialog.Controls.Find("update-rule",true).Single();
+                Check(!update.Enabled,"a folder must be selected before updating its rule");
+                list.SelectedIndex=0;
                 Pump(50); Snapshot(dialog,"workspace-rules-light.png");
+                var controls=dialog.Controls["workspace-page-2"].Controls;
+                var drafts=controls.OfType<HoverNumberBox>().OrderBy(f=>f.Left).ToArray();
+                var key=controls.OfType<WorksheetPicker>().Single();
+                Check(drafts.Select(f=>f.Value).SequenceEqual(new[]{960,240,50}) && key.SelectedIndex==3 && update.Enabled,
+                    "selection loads all saved folder settings");
+                drafts[0].Value=1150; drafts[1].Value=300; drafts[2].Value=15; key.SelectedIndex=2;
+                update.PerformClick();
+                var edited=Field<AppSettings>(dialog,"draft").Rules.Single();
+                Check(list.SelectedIndex==0 && list.SelectedItem==edited && edited.Width==1150 && edited.Delay==300 &&
+                    edited.Key==Keys.Control && edited.Volume==15 && light.Rules.Single().Width==960,
+                    "editing a rule updates the draft in place and leaves the original settings intact");
                 var empty = dialog.Controls.Find("no-rules",true).Single();
                 Check(!empty.Visible,"empty message is hidden for populated folder rules");
                 ((HoverButton)dialog.Controls.Find("remove-rule",true).Single()).PerformClick();
-                Check(empty.Visible && Field<AppSettings>(dialog,"draft").Rules.Count==0 && light.Rules.Count==1,
+                Check(empty.Visible && !update.Enabled && Field<AppSettings>(dialog,"draft").Rules.Count==0 && light.Rules.Count==1,
                     "removing the last rule restores the empty message and does not change settings until Apply");
             }
             Brand.SetTheme(prefs);
@@ -245,13 +348,17 @@ namespace DesktopHover
                         var dialog = Application.OpenForms.OfType<WorkspaceWindow>().Single();
                         Check(TestDisplay.WorkingArea.Contains(dialog.Bounds),"Workspace opens on the owner's monitor");
                         ((HoverToggle)dialog.Controls.Find("type_folders",true).Single()).PerformClick();
+                        using (var tray=new TrayMenu(()=>prefs,()=>false,save,delegate{},delegate{},delegate{}))
+                            ((ToolStripMenuItem)tray.Items["autoplay"]).PerformClick();
+                        owner.UpdateSettings(prefs);
                         ((HoverButton)dialog.Controls.Find("workspace-apply",true).Single()).PerformClick();
                     };
                     timer.Start();
                     navigation.PerformClick();
                     Check(!toggle.Checked && !AppSettings.Load(prefsFile).FolderPreview,"workspace Apply updates the main folder switch");
+                    Check(!AppSettings.Load(prefsFile).AutoPlayMedia,"workspace Apply preserves an autoplay change made in the tray");
                 }
-                prefs.FolderPreview=true;
+                prefs.FolderPreview=true; prefs.AutoPlayMedia=true;
                 panel.Close();
                 owner.FitToArea(TestDisplay.WorkingArea,1.25f); Pump(60);
                 CheckToggleSpacing(owner);
@@ -414,6 +521,9 @@ namespace DesktopHover
                     if (dialog==null) return;
                     timer.Stop(); closed=true;
                     Check(TestDisplay.WorkingArea.Contains(dialog.Bounds),method+" on selected monitor");
+                    if (file=="workspace-folder-size.png")
+                        Check(dialog.Controls["item-count"].Text=="4 faili   ·   0 mapes" &&
+                            dialog.Controls["total-size"].Text.Contains("B"),"compact folder size window shows bytes and counts");
                     if (file=="workspace-cbz.png")
                         Check(dialog.Controls.OfType<PictureBox>().Single().Image!=null,"CBZ shows the embedded PNG");
                     if (file=="workspace-epub.png")

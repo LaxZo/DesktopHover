@@ -59,7 +59,7 @@ namespace DesktopHover
             workspace = ButtonFor(this, "workspace", 24, 496, WidthUnits, delegate
             {
                 var area = Screen.FromControl(this).WorkingArea;
-                using (var window = new WorkspaceWindow(settings, Math.Min(scale, area.Width / 684f), apply))
+                using (var window = new WorkspaceWindow(settings, Math.Min(scale, area.Width / 684f), apply, () => settings))
                     window.ShowDialog(this);
             });
             workspace.Navigation = true;

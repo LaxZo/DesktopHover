@@ -48,7 +48,7 @@ Nepieciešama **64 bitu Windows** sistēma, .NET Framework 4.x ar Windows Forms 
 
 Ja vēlies lietotni izmantot bez instalēšanas, glabā `DesktopHover.exe`, [LICENSE](LICENSE) un [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) vienā mapē. Visi trīs faili ir [repozitorija ZIP arhīvā](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip). Priekšskatījumi darbojas Windows darbvirsmā un failu pārlūkā File Explorer.
 
-**[Desktop Hover v2.2.1](docs/releases/v2.2.1.md)** ļauj izslēgt mapju priekšskatījumus iestatījumos un teknes izvēlnē. Darbvietā ir uzlabots izkārtojums un izlabots ievades lauku fons caurspīdīgajās tēmās. Sākot ar v2.1, iestatījumos vari izvēlēties **Atjaunināt**, kad poga ir pieejama. Vecākām versijām aizver lietotni teknes izvēlnē, aizstāj EXE un palaid lietotni vēlreiz.
+**[Desktop Hover v2.2.2](docs/releases/v2.2.2.md)** ļauj rediģēt mapju noteikumus un automātiski atjauno piespraustos priekšskatījumus, mainot filtrus. Mapes izmēra logā tagad redzams arī failu un apakšmapju skaits. Sākot ar v2.1, iestatījumos vari izvēlēties **Atjaunināt**, kad poga ir pieejama. Vecākām versijām aizver lietotni teknes izvēlnē, aizstāj EXE un palaid lietotni vēlreiz.
 
 Lejupielādes poga ved uz jaunāko publicēto laidienu. Vecākā [v1.6 laidiena](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) izpildfaila rekvizītos norādīta versija **1.5.2**.
 
@@ -76,11 +76,13 @@ Piespraud attēlu ar **Ctrl+Alt+P**, atver **… → Salīdzināt ar…** un izv
 
 ### Iekārto darbvietu
 
-Uzved kursoru uz mapes, lai redzētu failu skaitu un līdz četriem lokālo attēlu sīktēliem.
+Uzved kursoru uz mapes, lai redzētu failu un apakšmapju skaitu un līdz četriem lokālo attēlu sīktēliem. Zīme **+** nozīmē, ka priekšskatījums sasniedzis 10 000 ierakstu robežu. Lai aprēķinātu izmēru kopā ar apakšmapēm, piespraud mapi un izvēlies **… → Aprēķināt mapes izmēru**. Aprēķinā izlaiž paslēptos, izslēgtos un tikai tiešsaistē pieejamos vienumus.
 
 Lai paslēptu mapju priekšskatījumus, iestatījumos atver sadaļu **Ieslēgtie failu tipi** un izslēdz **Mapes**. Tas pats slēdzis pieejams arī sistēmas teknes izvēlnē. Izmaiņas saglabājas uzreiz. Mapēs esošo failu priekšskatījumi turpina darboties.
 
-Atver **Pielāgot → Darbvieta**, izvēlies priekšskatījuma novietojumu un spied **Saglabāt**. Ieslēdz **Quick Look**, lai ar atstarpes taustiņu atvērtu atlasītā faila priekšskatījumu darbvirsmā vai File Explorer. Sesijas atjaunošana pēc izvēles saglabā lokālos failu ceļus un logu novietojumu iestatījumu mapē. Multivides atskaņošana pēc atjaunošanas ir apturēta.
+Atver **Pielāgot → Darbvieta → Mapju noteikumi**, izvēlies mapi un pielāgo priekšskatījuma platumu, aizkavi, skaļumu vai aktivizēšanas taustiņu. Spied **Atjaunināt** un pēc tam **Saglabāt**. Noteikums attiecas arī uz apakšmapēm, kurām nav sava noteikuma.
+
+Sadaļā **Darbvieta** ieslēdz **Quick Look**, lai ar atstarpes taustiņu atvērtu atlasītā vienuma priekšskatījumu darbvirsmā vai File Explorer. Sesijas atjaunošana saglabā lokālos failu ceļus un logu novietojumu iestatījumu mapē. Pēc atjaunošanas multivides atskaņošana ir apturēta. Izslēdzot sesijas atjaunošanu, saglabātais saraksts tiek dzēsts.
 
 <details>
 <summary>Mapes priekšskatījuma un darbvietas ekrānattēli</summary>
@@ -91,6 +93,8 @@ Atver **Pielāgot → Darbvieta**, izvēlies priekšskatījuma novietojumu un sp
 | Piespraud mapi un izvēlnē **…** izvēlies **Aprēķināt mapes izmēru**. | Zem cilnes satura atver **Darbvieta**, lai pielāgotu mapju noteikumus, animācijas un profilus. |
 
 ![Mapju, Quick Look, sesijas atjaunošanas un lietotņu izņēmumu iestatījumi](docs/assets/showcase/workspace-general-lv.png)
+
+![Mapes un tās apakšmapju priekšskatījuma iestatījumu rediģēšana](docs/assets/showcase/workspace-rules-lv.png)
 
 </details>
 

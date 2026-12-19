@@ -42,12 +42,20 @@ namespace DesktopHover
             catch (IOException) { return false; }
         }
 
+        // Stored folder paths include a trailing separator. Match the folder
+        // itself and its descendants without matching similarly named siblings.
+        private static bool InFolder(string path, string folder)
+        {
+            return path.StartsWith(folder, StringComparison.OrdinalIgnoreCase) ||
+                (path.Length + 1 == folder.Length && folder.StartsWith(path, StringComparison.OrdinalIgnoreCase));
+        }
+
         internal bool IsExcluded(string path)
         {
             if (excludedFolders.Count == 0) return false;
             string full = Path.GetFullPath(path);
             foreach (string folder in excludedFolders)
-                if (full.StartsWith(folder, StringComparison.OrdinalIgnoreCase) || String.Equals(full + "\\", folder, StringComparison.OrdinalIgnoreCase)) return true;
+                if (InFolder(full, folder)) return true;
             return false;
         }
 
@@ -102,7 +110,14 @@ namespace DesktopHover
         // disable individual files inside the folder or change folder rules.
         internal bool AllowsPreview(string path)
         {
-            return Allows(path) && (FolderPreview || !ShellResolver.LocalDirectory(path));
+            bool fileAllowed = Allows(path);
+            if (FolderPreview && fileAllowed) return true;
+            return ShellResolver.LocalDirectory(path) ? AllowsPreview(path, true) : fileAllowed;
+        }
+
+        internal bool AllowsPreview(string path, bool folder)
+        {
+            return folder ? FolderPreview && !IsExcluded(path) : Allows(path);
         }
 
         internal bool Allows(string path)

@@ -10,6 +10,6 @@ namespace DesktopHover
 {
     internal static class AppInfo
     {
-        internal const string Version = "2.2.1";
+        internal const string Version = "2.2.2";
     }
 }

@@ -48,7 +48,7 @@ Requires **64-bit Windows**, .NET Framework 4.x with Windows Forms and WPF, and 
 
 For a portable copy, keep `DesktopHover.exe`, [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) together. The [repository ZIP](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip) includes all three. Desktop Hover supports the Windows desktop and File Explorer only.
 
-**[Desktop Hover v2.2.1](docs/releases/v2.2.1.md)** adds a folder preview switch to Settings and the tray menu, improves Workspace spacing and fixes input backgrounds in translucent themes. On v2.1 or newer, choose **Update** in Settings when it appears. On older builds, quit from the tray, replace the EXE and start it again.
+**[Desktop Hover v2.2.2](docs/releases/v2.2.2.md)** lets you edit folder rules, refreshes pinned previews when filters change and shows file and folder counts in the size dialog. On v2.1 or newer, choose **Update** in Settings when it appears. On older builds, quit from the tray, replace the EXE and start it again.
 
 The download button points to the latest published release. The older [v1.6 download](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) displays **1.5.2** in its file properties.
 
@@ -76,11 +76,13 @@ Pin an image with **Ctrl+Alt+P**, open **… → Compare with…** and choose a 
 
 ### Set up your workspace
 
-Hover over a folder to see file counts and up to four local image thumbnails.
+Hover over a folder to see file and subfolder counts and up to four local image thumbnails. A **+** means the preview stopped after 10,000 entries. Pin the folder and choose **… → Calculate folder size** to include subfolders. The calculation skips hidden, excluded and online-only items.
 
 To hide folder previews, turn off **Settings → Enabled file types → Folders**. You can also use **Enabled file types → Folders** in the tray menu. The change is saved immediately. Files inside folders still preview normally.
 
-In **Personalize → Workspace**, choose a preview position and select **Apply**. Enable **Quick Look** to press **Space** on a selected item in Explorer or on the desktop. To restore windows on startup, enable session restore. This stores local paths and window bounds in the settings folder. Restored media starts paused.
+In **Personalize → Workspace → Folder rules**, select a folder and adjust the preview width, delay, volume or hold key. Choose **Update rule**, then **Apply**. Subfolders inherit the rule unless they have a more specific one.
+
+Enable **Quick Look** in **Workspace** to press **Space** on a selected item in Explorer or on the desktop. Session restore saves local paths and window positions in the settings folder. Restored media starts paused. Turning off session restore removes the saved list.
 
 <details>
 <summary>Folder preview and Workspace screenshots</summary>
@@ -91,6 +93,8 @@ In **Personalize → Workspace**, choose a preview position and select **Apply**
 | Pin the folder and choose **… → Calculate folder size**. | Open **Workspace** below the current tab to set folder rules, adjust animations or save profiles. |
 
 ![Workspace options for folder previews, Quick Look, session restore and app exclusions](docs/assets/showcase/workspace-general.png)
+
+![Editing the preview settings for a folder and its subfolders](docs/assets/showcase/workspace-rules.png)
 
 </details>
 

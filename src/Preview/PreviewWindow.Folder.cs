@@ -146,6 +146,7 @@ namespace DesktopHover
         private void ReadFolder(bool fresh)
         {
             if (folderOrigin == null || CurrentPath == null) return;
+            if (showingFolder) { ClearFolder(); UpdateFileButtons(); return; }
             var origin = new HoverItem { Root = folderOrigin.Root, Tab = folderOrigin.Tab, Path = CurrentPath };
             ClearFolder();
             folderOrigin = origin;
