@@ -9,7 +9,7 @@ namespace DesktopHover
     internal sealed class PersonalizationWindow : Form
     {
         private readonly float scale;
-        private readonly Font body, heading;
+        private readonly Font body, heading, controlFont;
         private readonly Label title;
         private readonly WindowCaptionButton close;
         private readonly HoverButton[] tabs = new HoverButton[4];
@@ -31,14 +31,11 @@ namespace DesktopHover
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.Manual;
             ShowInTaskbar = false; KeyPreview = true; DoubleBuffered = true;
+            controlFont = new Font("Segoe UI", 14, GraphicsUnit.Pixel);
             body = new Font("Segoe UI", 14 * scale, GraphicsUnit.Pixel);
             heading = new Font("Segoe UI", 18 * scale, FontStyle.Bold, GraphicsUnit.Pixel);
             Font = body;
             title = Caption(this, 24, 10, 348, 36, true);
-            workspace = ButtonFor(this, "workspace", 386, 8, 166, delegate
-            {
-                using (var window = new WorkspaceWindow(settings, scale, apply)) window.ShowDialog(this);
-            });
             title.MouseDown += delegate(object sender, MouseEventArgs e)
             {
                 if (e.Button == MouseButtons.Left)
@@ -52,12 +49,20 @@ namespace DesktopHover
                 int page = i;
                 tabs[i] = ButtonFor(this, tabKeys[i], 24 + i * 147, 56, 139, () => SelectPage(page));
                 pages[i] = new Panel { AutoScroll = true, Visible = false, Name = tabKeys[i] + "-page" };
+                UiDrawing.BindNativeTheme(pages[i]);
                 Controls.Add(pages[i]);
             }
             BuildAppearance(pages[0]);
             BuildFormats(pages[1]);
             BuildApp(pages[2]);
             BuildGuide(pages[3]);
+            workspace = ButtonFor(this, "workspace", 24, 496, WidthUnits, delegate
+            {
+                var area = Screen.FromControl(this).WorkingArea;
+                using (var window = new WorkspaceWindow(settings, Math.Min(scale, area.Width / 684f), apply))
+                    window.ShowDialog(this);
+            });
+            workspace.Navigation = true;
             if (releases != null) releases.Changed += SyncRelease;
             UpdateSettings(initial);
         }
@@ -80,7 +85,7 @@ namespace DesktopHover
 
         private HoverButton ButtonFor(Control parent, string name, int x, int y, int width, Action action)
         {
-            var button = new HoverButton { Name = name, Compact = true, UiScale = scale };
+            var button = new HoverButton { Name = name, Compact = true, UiScale = scale, Font = controlFont };
             Place(parent, button, x, y, width, 36);
             button.Click += delegate { action(); };
             return button;
@@ -88,7 +93,7 @@ namespace DesktopHover
 
         private HoverToggle Toggle(Panel page, string key, int top, Action<AppSettings> edit)
         {
-            var toggle = new HoverToggle { Name = key, UiScale = scale };
+            var toggle = new HoverToggle { Name = key, UiScale = scale, Font = controlFont };
             Place(page, toggle, 0, top, WidthUnits, 44);
             toggle.Click += delegate { Change(edit); };
             return toggle;
@@ -430,7 +435,8 @@ namespace DesktopHover
                 SyncFormat();
                 SetToggle(updates, settings.CheckUpdates, T("update_hint"));
                 check.Text = check.AccessibleName = T("check_now");
-                workspace.Text = Latvian ? "Darbvieta" : "Workspace";
+                workspace.Text = workspace.AccessibleName = T("workspace");
+                workspace.Detail = workspace.AccessibleDescription = T("workspace_hint");
                 releasePage.Text = releasePage.AccessibleName = Latvian ? "Skatīt izmaiņas  ↗" : "View changelog  ↗";
                 SyncRelease();
                 backupTitle.Text = T("settings") + "   ·   INI";
@@ -456,17 +462,17 @@ namespace DesktopHover
         {
             Rectangle work = Screen.FromControl(owner).WorkingArea;
             ClientSize = new Size(Math.Min(Px(628) + SystemInformation.VerticalScrollBarWidth, work.Width - Px(16)),
-                Math.Min(Px(496), work.Height - Px(16)));
+                Math.Min(Px(568), work.Height - Px(16)));
             Location = new Point(Math.Max(work.Left, Math.Min(work.Right - Width, owner.Left + (owner.Width - Width) / 2)),
                 Math.Max(work.Top, Math.Min(work.Bottom - Height, owner.Top + (owner.Height - Height) / 2)));
             close.Left = ClientSize.Width - Px(54);
-            workspace.Left = close.Left - Px(178);
-            title.Width = workspace.Left - Px(32);
+            title.Width = close.Left - Px(32);
+            workspace.SetBounds(Px(24), ClientSize.Height - Px(72), ClientSize.Width - Px(48), Px(54));
             int segment = (ClientSize.Width - Px(40)) / 4;
             for (int i = 0; i < tabs.Length; i++)
             {
                 tabs[i].SetBounds(Px(24) + segment * i, Px(56), segment - Px(8), Px(36));
-                pages[i].SetBounds(Px(24), Px(112), ClientSize.Width - Px(48), ClientSize.Height - Px(128));
+                pages[i].SetBounds(Px(24), Px(112), ClientSize.Width - Px(48), workspace.Top - Px(124));
             }
             using (var path = Brand.RoundRect(new RectangleF(0, 0, Width, Height), Px(12))) Region = new Region(path);
             SelectPage(page);
@@ -496,7 +502,7 @@ namespace DesktopHover
         {
             if (disposing && releases != null) releases.Changed -= SyncRelease;
             base.Dispose(disposing);
-            if (disposing) { body.Dispose(); heading.Dispose(); }
+            if (disposing) { body.Dispose(); heading.Dispose(); controlFont.Dispose(); }
         }
 
         [DllImport("user32.dll")] private static extern bool ReleaseCapture();

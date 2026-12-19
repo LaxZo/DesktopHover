@@ -31,7 +31,12 @@ Uruchom **DesktopHover.exe**. Najedź kursorem na zdjęcie, dokument lub film na
 
 Najedź na archiwum **.7z**, **.rar** lub **.zip**, aby zobaczyć foldery, ścieżki i rozmiary plików przed kompresją. Aby znaleźć zdjęcie bez rozpakowywania archiwum, przypnij okno, naciśnij **Ctrl+F** i wpisz **.png**.
 
+<details>
+<summary>Zrzut ekranu z podglądem archiwum</summary>
+
 ![Ścieżka · Rozmiar · Fjord.7z](../assets/archives/pl.png)
+
+</details>
 
 Tabela pozwala przeglądać i przeszukiwać do 4096 wpisów. Do odczytu 7z i RAR służy systemowy moduł Windows lub zainstalowany program 7-Zip. Zaszyfrowana lista plików może być niedostępna.
 
@@ -41,9 +46,14 @@ Tabela pozwala przeglądać i przeszukiwać do 4096 wpisów. Do odczytu 7z i RAR
 
 Domyślnie okno i zdjęcie mają zaokrąglone rogi. Zmiana jest od razu widoczna także w przypiętym oknie. Wyłącz, aby okno podglądu i obraz miały proste rogi.
 
+<details>
+<summary>Porównaj zaokrąglone i proste narożniki</summary>
+
 | Zaokrąglone | Proste |
 | :---: | :---: |
 | ![Zaokrąglone](../assets/hover-round.png) | ![Proste](../assets/hover-square.png) |
+
+</details>
 
 ## Skróty klawiszowe
 

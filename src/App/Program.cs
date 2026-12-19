@@ -156,7 +156,7 @@ namespace DesktopHover
             hotkeys=new AppHotkeys(delegate { SetPaused(!paused); }, PinPreview, settings);
             trayMenu=new TrayMenu(
                 delegate { settings.StartWithWindows=Startup.IsEnabled(); return settings.Clone(); },
-                delegate { return paused; }, ApplySettings, SetPaused, ShowSettings, delegate { ExitThread(); }, PinPreview, delegate { return lastPreview != null && settings.Allows(lastPreview.Path); });
+                delegate { return paused; }, ApplySettings, SetPaused, ShowSettings, delegate { ExitThread(); }, PinPreview, delegate { return lastPreview != null && settings.AllowsPreview(lastPreview.Path); });
             trayMenu.SetHotkeyState(hotkeys.ToggleRegistered, hotkeys.PinRegistered);
             trayMenu.Opening+=delegate { Reset(); };
             InitializeWorkspace();
@@ -232,7 +232,7 @@ namespace DesktopHover
         }
         private void PinPreview()
         {
-            if (lastPreview == null || !settings.Allows(lastPreview.Path) || !ShellResolver.Previewable(lastPreview.Path)) return;
+            if (lastPreview == null || !settings.AllowsPreview(lastPreview.Path) || !ShellResolver.Previewable(lastPreview.Path)) return;
             Reset();
             var existing = pins.Find(p => String.Equals(p.CurrentPath, lastPreview.Path, StringComparison.OrdinalIgnoreCase));
             if (existing != null)
@@ -255,7 +255,7 @@ namespace DesktopHover
         {
             foreach (PreviewWindow window in pins.ToArray())
             {
-                if (!settings.Allows(window.CurrentPath) || (!settings.FolderPreview && ShellResolver.LocalDirectory(window.CurrentPath))) window.Close();
+                if (!settings.AllowsPreview(window.CurrentPath)) window.Close();
                 else window.Configure(settings);
             }
         }
@@ -282,8 +282,7 @@ namespace DesktopHover
                 throw;
             }
             settings=updated.Clone();
-            if (lastPreview != null && (!settings.Allows(lastPreview.Path) ||
-                (!settings.FolderPreview && ShellResolver.LocalDirectory(lastPreview.Path))))
+            if (lastPreview != null && !settings.AllowsPreview(lastPreview.Path))
             { lastPreview = null; lastPlayback = null; }
             WatchWindowsAccent(settings.UseWindowsAccent || settings.Theme == "system");
             trayMenu.SetHotkeyState(hotkeys.ToggleRegistered, hotkeys.PinRegistered);
@@ -292,7 +291,7 @@ namespace DesktopHover
             preview.Configure(settings);
             ConfigurePins();
             UpdateTrayText();
-            if(preview.CurrentPath==null || (!settings.FolderPreview && ShellResolver.LocalDirectory(preview.CurrentPath))) Reset();
+            if(preview.CurrentPath==null) Reset();
             if(settingsWindow!=null && !settingsWindow.IsDisposed)
             {
                 settingsWindow.SetHotkeyState(hotkeys.ToggleRegistered, hotkeys.PinRegistered);
@@ -394,7 +393,7 @@ namespace DesktopHover
                     resultReady=false;
                     if(resultGeneration==generation)
                     {
-                        if(result!=null && RuleKey(result.Path) && settings.Allows(result.Path) && result.Bounds.Contains(now) && Native.IsShellRoot(result.Root))
+                        if(result!=null && RuleKey(result.Path) && settings.AllowsPreview(result.Path) && result.Bounds.Contains(now) && Native.IsShellRoot(result.Root))
                         {
                             if(root!=result.Root || surface!=result.Surface) { preview.ClearPreview(); shown=null; return; }
                             if(shown==null || !string.Equals(shown.Path,result.Path,StringComparison.OrdinalIgnoreCase))

@@ -70,6 +70,63 @@ namespace DesktopHover
                 Check(MediaFiles.Kind("file."+ext)!=MediaKind.None && PreviewFormats.Extensions.Contains("."+ext),"format catalog   "+ext);
         }
 
+        // DrawToBitmap misses the difference between GDI and DWM alpha on real glass.
+        private static void WorkspaceFields()
+        {
+            using (var background = new Form { FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false,
+                StartPosition = FormStartPosition.Manual, TopMost = true, BackColor = Color.FromArgb(116,51,113),
+                Bounds = Rectangle.Intersect(TestDisplay.WorkingArea, new Rectangle(AtDisplay(40,40), new Size(960,870))) })
+            {
+                background.Show();
+                foreach (string theme in new[] { "glass", "acrylic", "mica", "dark", "light" })
+                {
+                    float scale = theme == "acrylic" && background.Height >= 800 ? 1.25f : 1f;
+                    var settings = new AppSettings { Theme = theme, AccentHex = "c436ad", Language = "en", AnimationsEnabled = false };
+                    if (theme == "acrylic" || theme == "mica")
+                        settings.Rules.Add(new FolderRule(@"C:\Photos", 960, 240, 50, Keys.Alt));
+                    Brand.SetTheme(settings);
+                    using (var dialog = new WorkspaceWindow(settings, scale, p => true))
+                    {
+                        dialog.Owner = background;
+                        dialog.TopMost = true;
+                        dialog.StartPosition = FormStartPosition.Manual;
+                        dialog.Location = AtDisplay(90,80);
+                        dialog.Show(); Pump(240);
+                        Check(TestDisplay.WorkingArea.Contains(dialog.Bounds), theme + " workspace fields on selected display");
+                        Console.WriteLine(theme + " backdrop active: " + WindowBackdrop.IsActive(dialog));
+                        for (int i = 0; i < 5; i++)
+                        {
+                            dialog.SelectSection(i);
+                            var page = dialog.Controls["workspace-page-" + i];
+                            if (i == 0 && theme == "acrylic")
+                            {
+                                var apps = (TextBox)page.Controls.Find("pause-apps",true).Single();
+                                apps.Focus(); apps.Text = "demo.exe"; apps.SelectionStart = apps.TextLength;
+                            }
+                            Pump(110);
+                            string name = "fields-" + theme + "-" + i + ".png";
+                            CaptureScreen(dialog, name);
+                            using (var bitmap = new Bitmap(Path.Combine(output, name)))
+                            {
+                                foreach (var panel in page.Controls.OfType<HoverField>())
+                                foreach (Control child in panel.Controls)
+                                {
+                                    if (!child.Visible || !(child is TextBox || child is Label || child is ListBox)) continue;
+                                    // Sample a blank patch just inside and outside the child's upper edge.
+                                    var origin = dialog.PointToClient(child.PointToScreen(Point.Empty));
+                                    int x = origin.X + (child is TextBox && !(panel is HoverNumberBox) ? child.ClientSize.Width - 14 : 5);
+                                    Color a = bitmap.GetPixel(x, origin.Y + 2), b = bitmap.GetPixel(x, origin.Y - 3);
+                                    Check(Math.Abs(a.R-b.R) <= 10 && Math.Abs(a.G-b.G) <= 10 && Math.Abs(a.B-b.B) <= 10,
+                                        name + " continuous background at " + child.GetType().Name + " " + origin + " " + a + " " + b);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Brand.SetTheme("dark");
+        }
+
         private static void Version22Windows()
         {
             var at=AtDisplay(300,300);
@@ -86,11 +143,18 @@ namespace DesktopHover
                 Until(()=>preview.HasImage,5000);
                 Check(TestDisplay.WorkingArea.Contains(preview.Bounds) && Field<string>(preview,"folderSummary").Contains("4 files"),"folder card and tiles on requested monitor");
                 Snapshot(preview,"workspace-folder.png");
+                prefs.FolderPreview=false; preview.Configure(prefs);
+                Check(!preview.Visible && preview.CurrentPath==null, "disabling folders closes the current card");
+                Check(!preview.ShowImage(root,at,Rectangle.Empty) && !preview.ShowFile(root,at,Rectangle.Empty),
+                    "both preview entry points honor the folder preference");
+                Check(preview.ShowFile(Path.Combine(root,"Sky.png"),at,Rectangle.Empty),"images inside a disabled folder still open");
+                Until(()=>preview.HasImage,5000);
+                prefs.FolderPreview=true; preview.Configure(prefs);
+                Check(preview.ShowFile(root,at,Rectangle.Empty),"re-enabling folders restores folder cards");
+                Until(()=>preview.HasImage,5000);
                 var excluded=prefs.Clone(); excluded.SetFolderExcluded(root,true); preview.Configure(excluded);
                 Check(!preview.Visible,"excluding a folder hides its card");
-                prefs.FolderPreview=false; preview.Configure(prefs);
-                Check(!preview.ShowFile(root,at,Rectangle.Empty),"folder previews can be disabled");
-                prefs.FolderPreview=true;
+
             }
             TestSession(prefs,root);
             using (var news = new WhatsNewWindow(prefs,TestDisplay))
@@ -107,16 +171,91 @@ namespace DesktopHover
                     dialog.SelectSection(i); Pump(60); Snapshot(dialog,"workspace-"+i+".png");
                 }
             }
-            using (var owner=new SettingsWindow(prefs,false,null,null))
+            var light = prefs.Clone();
+            light.Theme = "light"; light.Language = "lv";
+            light.Rules.Add(new FolderRule(@"C:\Photos", 960, 240, 50, Keys.Alt));
+            Brand.SetTheme(light);
+            using (var dialog=new WorkspaceWindow(light,1.25f,p=>true))
             {
-                owner.ShowCentered(at); owner.ShowPersonalization(1);
+                dialog.StartPosition=FormStartPosition.Manual; dialog.Location=AtDisplay(110,90); dialog.Show(); Pump(60);
+                Check(TestDisplay.WorkingArea.Contains(dialog.Bounds),"scaled light workspace stays on selected monitor");
+                var folders=(HoverToggle)dialog.Controls.Find("type_folders",true).Single();
+                folders.PerformClick();
+                Check(!Field<AppSettings>(dialog,"draft").FolderPreview && light.FolderPreview,"workspace keeps the folder change in its draft");
+                Snapshot(dialog,"workspace-light.png");
+                dialog.SelectSection(1);
+                var field=dialog.Controls["workspace-page-1"].Controls.OfType<HoverNumberBox>().First();
+                field.Controls.OfType<HoverButton>().Single(b=>b.Text=="+").PerformClick();
+                Check(Field<AppSettings>(dialog,"draft").OpenMs==light.OpenMs+1,"styled increment updates the duration");
+                var editor=field.Controls.OfType<TextBox>().Single();
+                editor.Focus(); editor.Text="999";
+                Field<System.Collections.Generic.List<HoverButton>>(dialog,"tabs")[2].Focus(); dialog.SelectSection(2); Pump(50);
+                Check(Field<AppSettings>(dialog,"draft").OpenMs==800,"leaving duration commits a clamped value");
+                Field<ListBox>(dialog,"rules").SelectedIndex=0;
+                Pump(50); Snapshot(dialog,"workspace-rules-light.png");
+                var empty = dialog.Controls.Find("no-rules",true).Single();
+                Check(!empty.Visible,"empty message is hidden for populated folder rules");
+                ((HoverButton)dialog.Controls.Find("remove-rule",true).Single()).PerformClick();
+                Check(empty.Visible && Field<AppSettings>(dialog,"draft").Rules.Count==0 && light.Rules.Count==1,
+                    "removing the last rule restores the empty message and does not change settings until Apply");
+            }
+            Brand.SetTheme(prefs);
+            string prefsFile=Path.Combine(output,"folder-toggle.ini");
+            Action<AppSettings> save=value=>{ prefs=value.Clone(); prefs.Save(prefsFile); };
+            using (var owner=new SettingsWindow(prefs,false,save,null))
+            {
+                owner.ShowCentered(at); Pump(80);
+                var toggle=Field<HoverToggle[]>(owner,"typeToggles").Single(t=>t.Name=="type_folders");
+                toggle.PerformClick(); Pump(60);
+                Check(!toggle.Checked && !AppSettings.Load(prefsFile).FolderPreview && prefs.PreviewImages,
+                    "folder switch saves immediately without disabling images");
+                CheckToggleSpacing(owner);
+                Snapshot(owner,"workspace-main.png");
+                var latvian = prefs.Clone(); latvian.Language="lv"; latvian.Theme="light";
+                owner.UpdateSettings(latvian); Pump(60);
+                Check(toggle.Text=="Mapes" && !toggle.Checked,"Latvian folder switch displays the saved state");
+                Snapshot(owner,"workspace-main-lv.png");
+                var lightEnglish=prefs.Clone(); lightEnglish.Theme="light";
+                owner.UpdateSettings(lightEnglish); Pump(60);
+                Snapshot(owner,"workspace-main-light.png");
+                owner.UpdateSettings(prefs); Pump(60);
+                using(var tray=new TrayMenu(()=>prefs,()=>false,save,delegate{},delegate{},delegate{}))
+                {
+                    var item=(ToolStripMenuItem)((ToolStripMenuItem)tray.Items["file-types"]).DropDownItems["type_folders"];
+                    item.PerformClick();
+                    owner.UpdateSettings(prefs);
+                    Check(toggle.Checked && AppSettings.Load(prefsFile).FolderPreview,"tray and main window share the folder preference");
+                }
+                owner.ShowPersonalization(1);
                 var panel=Field<PersonalizationWindow>(owner,"personalization");
                 prefs.SetFormat(".mp4",new FormatOptions { Width=600, Delay=333, Volume=42 });
                 panel.UpdateSettings(prefs);
                 Field<ListBox>(panel,"formats").SelectedItem=".mp4"; Pump(50);
                 var choices=Field<WorksheetPicker[]>(panel,"fields");
                 Check(choices.Take(3).All(c=>c.SelectedIndex>0),"custom width, delay and volume are not shown as inherited");
+                var navigation=Field<HoverButton>(panel,"workspace");
+                Check(navigation.Top>Field<Panel[]>(panel,"pages")[1].Bottom && navigation.Bottom<panel.ClientSize.Height &&
+                    TestDisplay.WorkingArea.Contains(panel.Bounds),"Workspace opens from a separate row below the personalization pages");
                 Snapshot(panel,"workspace-formats.png");
+                using (var timer = new System.Windows.Forms.Timer { Interval=150 })
+                {
+                    timer.Tick += delegate
+                    {
+                        timer.Stop();
+                        var dialog = Application.OpenForms.OfType<WorkspaceWindow>().Single();
+                        Check(TestDisplay.WorkingArea.Contains(dialog.Bounds),"Workspace opens on the owner's monitor");
+                        ((HoverToggle)dialog.Controls.Find("type_folders",true).Single()).PerformClick();
+                        ((HoverButton)dialog.Controls.Find("workspace-apply",true).Single()).PerformClick();
+                    };
+                    timer.Start();
+                    navigation.PerformClick();
+                    Check(!toggle.Checked && !AppSettings.Load(prefsFile).FolderPreview,"workspace Apply updates the main folder switch");
+                }
+                prefs.FolderPreview=true;
+                panel.Close();
+                owner.FitToArea(TestDisplay.WorkingArea,1.25f); Pump(60);
+                CheckToggleSpacing(owner);
+                Snapshot(owner,"settings-spacing-125.png");
             }
             using (var window=new PreviewWindow(true))
             {
@@ -235,6 +374,16 @@ namespace DesktopHover
                 }
                 var pins=Field<System.Collections.Generic.List<PreviewWindow>>(context,"pins");
                 Until(()=>pins.Count==2 && pins.All(p=>p.HasImage),8000);
+                typeof(HoverContext).GetField("lastPreview",Private).SetValue(context,new HoverItem { Path=root });
+                Call(context,"PinPreview");
+                Until(()=>pins.Count==3 && pins[2].HasImage,5000);
+                prefs.FolderPreview=false;
+                Call(context,"ConfigurePins");
+                Pump(80);
+                Check(pins.Count==2 && pins.All(p=>File.Exists(p.CurrentPath)),"disabling folders closes only the pinned folder");
+                Call(context,"PinPreview");
+                Check(pins.Count==2,"pin shortcut cannot reopen a disabled folder");
+                prefs.FolderPreview=true;
                 Call(context,"Tile",true); Pump(120);
                 for (int i=0;i<2;i++) locations[i]=pins[i].Bounds;
                 Check(!locations[0].IntersectsWith(locations[1]) && locations.All(b=>TestDisplay.WorkingArea.Contains(b)),
@@ -269,6 +418,15 @@ namespace DesktopHover
                         Check(dialog.Controls.OfType<PictureBox>().Single().Image!=null,"CBZ shows the embedded PNG");
                     if (file=="workspace-epub.png")
                         Check(dialog.Controls.OfType<TextBox>().Single().Text.Contains("Chapter one"),"EPUB shows chapter text");
+                    if (file=="workspace-archive.png")
+                    {
+                        var search = dialog.Controls.OfType<FlowLayoutPanel>().Single().Controls.OfType<HoverSearchBox>().Single();
+                        var grid = dialog.Controls.OfType<DataGridView>().Single();
+                        search.Editor.Text = "final";
+                        Check(grid.Rows.Count==1 && grid[0,0].Value.ToString()=="docs/final.pdf","themed archive search filters entries");
+                        search.ClearButton.PerformClick();
+                        Check(grid.Rows.Count==301,"clearing the archive search restores all entries");
+                    }
                     if (file=="workspace-cells.png")
                     {
                         var grid=dialog.Controls.OfType<DataGridView>().Single();

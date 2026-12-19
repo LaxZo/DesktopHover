@@ -15,8 +15,10 @@ namespace DesktopHover
     {
         private TreeView NewTree()
         {
-            return new TreeView { Dock = DockStyle.Fill, HideSelection = false, BackColor = Brand.Surface,
-                ForeColor = Brand.Text, BorderStyle = BorderStyle.None, ItemHeight = Px(27) };
+            var tree = new TreeView { Dock = DockStyle.Fill, HideSelection = false, BackColor = Brand.Surface,
+                ForeColor = Brand.Text, LineColor = Brand.Border, BorderStyle = BorderStyle.None, ItemHeight = Px(29) };
+            UiDrawing.BindNativeTheme(tree);
+            return tree;
         }
 
         internal static string HumanBytes(string value)
@@ -42,17 +44,26 @@ namespace DesktopHover
                     MultiSelect = true, ClipboardCopyMode = DataGridViewClipboardCopyMode.EnableWithoutHeaderText,
                     ReadOnly = true, BackgroundColor = Brand.Background, BorderStyle = BorderStyle.None, VirtualMode = true,
                     AllowUserToResizeColumns = true, GridColor = Brand.Border, RowHeadersWidth = Px(54),
-                    EnableHeadersVisualStyles = false };
+                    EnableHeadersVisualStyles = false, RowHeadersVisible = !archive, ColumnHeadersHeight = Px(32),
+                    ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single,
+                    RowHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single };
+                foreach (ScrollBar bar in grid.Controls.OfType<ScrollBar>()) UiDrawing.BindNativeTheme(bar);
+                grid.DefaultCellStyle.Padding = new Padding(Px(6),0,Px(6),0);
                 grid.DefaultCellStyle.BackColor = Brand.Surface; grid.DefaultCellStyle.ForeColor = Brand.Text;
-                grid.DefaultCellStyle.SelectionBackColor = Brand.AccentFill; grid.DefaultCellStyle.SelectionForeColor = Color.White;
-                grid.ColumnHeadersDefaultCellStyle.BackColor = Brand.Background; grid.ColumnHeadersDefaultCellStyle.ForeColor = Brand.Text;
+                grid.DefaultCellStyle.SelectionBackColor = Brand.AccentFill; grid.DefaultCellStyle.SelectionForeColor = Brand.AccentMark(Color.White);
+                grid.ColumnHeadersDefaultCellStyle.BackColor = Brand.HoverSurface; grid.ColumnHeadersDefaultCellStyle.ForeColor = Brand.Text;
+                grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = Brand.SelectedSurface;
+                grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = Brand.Accent;
+                grid.ColumnHeadersDefaultCellStyle.Padding = new Padding(Px(6),0,Px(6),0);
                 grid.RowHeadersDefaultCellStyle = grid.ColumnHeadersDefaultCellStyle;
                 grid.RowTemplate.Height = Px(27);
-                var strip = new FlowLayoutPanel { Dock = DockStyle.Top, Height = Px(46), Padding = new Padding(Px(5)) };
-                var freeze = new CheckBox { Text = LabelFor("Freeze first row","Fiksēt pirmo rindu"), Width = Px(186), Checked = !archive };
-                var search = new TextBox { BackColor=Brand.Surface, ForeColor=Brand.Text, Width = Px(240), Visible = archive, AccessibleName = LabelFor("Filter","Filtrs") };
+                var strip = new FlowLayoutPanel { Dock = DockStyle.Top, Height = Px(54), Padding = new Padding(Px(7)) };
+                var freeze = archive ? null : new HoverCheckBox { UiScale = scale, Text = LabelFor("Freeze first row","Fiksēt pirmo rindu"),
+                    Height = Px(34), Width = Px(186), Checked = true };
+                var search = archive ? new HoverSearchBox(scale) { Width = Px(290), Height = Px(34) } : null;
                 int offset = 0;
-                var start = new NumericUpDown { Minimum=1, Maximum=Math.Max(1,model.Columns), Value=1, Width=Px(90) };
+                string startLabel = LabelFor("Start column","Sākuma kolonna");
+                var start = !archive && model.Columns > 128 ? new HoverNumberBox(scale, startLabel, 1, model.Columns, 1) : null;
                 int[] order = Enumerable.Range(0,model.Rows).ToArray();
                 string prefix = "";
                 int sortColumn = 0;
@@ -62,13 +73,13 @@ namespace DesktopHover
                     if (archive)
                     {
                         var indices = Enumerable.Range(0,rows.Length).Where(i => rows[i][0].StartsWith(prefix,StringComparison.OrdinalIgnoreCase) &&
-                            rows[i][0].IndexOf(search.Text,StringComparison.OrdinalIgnoreCase) >= 0);
+                            rows[i][0].IndexOf(search.Editor.Text,StringComparison.OrdinalIgnoreCase) >= 0);
                         if (sortColumn == 1) indices = indices.OrderBy(i => { long n; return Int64.TryParse(rows[i][1].Split(' ')[0],out n) ? n : -1; });
                         else indices = indices.OrderBy(i => rows[i][0],StringComparer.OrdinalIgnoreCase);
                         order = (ascending ? indices : indices.Reverse()).ToArray();
                     }
                     grid.RowCount = order.Length;
-                    if (order.Length > 0) grid.Rows[0].Frozen = freeze.Checked;
+                    if (order.Length > 0) grid.Rows[0].Frozen = freeze != null && freeze.Checked;
                     grid.Invalidate();
                 };
                 grid.CellValueNeeded += (s,e) =>
@@ -79,7 +90,7 @@ namespace DesktopHover
                 };
                 Action columns = delegate
                 {
-                    offset = (int)start.Value - 1;
+                    offset = start == null ? 0 : start.Value - 1;
                     grid.Columns.Clear();
                     for (int i=0; i<Math.Min(128,model.Columns-offset); i++)
                     {
@@ -90,6 +101,7 @@ namespace DesktopHover
                             (i == 0 ? LabelFor("Path","Ceļš") : LabelFor("Size","Izmērs")) : header,
                             Width = Px(archive && i == 0 ? 406 : 128), SortMode = DataGridViewColumnSortMode.Programmatic });
                     }
+                    if (archive && grid.ColumnCount > 0) grid.Columns[0].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
                     fill();
                 };
                 if (archive)
@@ -113,18 +125,24 @@ namespace DesktopHover
                     }
                     root.Expand();
                     tree.AfterSelect += (s,e) => { prefix = (string)e.Node.Tag ?? ""; fill(); };
-                    search.TextChanged += delegate { fill(); };
+                    search.Editor.AccessibleName = LabelFor("Filter","Filtrs");
+                    search.ClearButton.AccessibleName = L10n.Text(language, "clear_search");
+                    search.Editor.TextChanged += delegate { fill(); };
                     grid.ColumnHeaderMouseClick += (s,e) => { ascending = sortColumn != e.ColumnIndex || !ascending; sortColumn=e.ColumnIndex; fill(); };
-                    strip.Controls.Add(new Label { Text=LabelFor("Filter","Filtrs"), Width=Px(80) }); strip.Controls.Add(search);
+                    strip.Controls.Add(new Label { Text=search.Editor.AccessibleName, Width=Px(64), Height=Px(34), TextAlign=ContentAlignment.MiddleLeft });
+                    strip.Controls.Add(search);
                     form.Controls.Add(tree);
                 }
                 else
                 {
                     strip.Controls.Add(freeze);
-                    if (model.Columns > 128)
-                    { strip.Controls.Add(new Label { Text=LabelFor("Start column","Sākuma kolonna"), Width=Px(116) }); strip.Controls.Add(start); }
-                    strip.Controls.Add(new Label { Text = "Ctrl+C   ·   TSV", Width = Px(136) });
-                    start.ValueChanged += delegate { columns(); };
+                    if (start != null)
+                    {
+                        strip.Controls.Add(new Label { Text=startLabel, Width=Px(116), Height=Px(34), TextAlign=ContentAlignment.MiddleRight });
+                        strip.Controls.Add(start);
+                        start.ValueChanged += delegate { columns(); };
+                    }
+                    strip.Controls.Add(new Label { Text = "Ctrl+C   ·   TSV", ForeColor=Brand.Muted, Width = Px(136), Height=Px(34), TextAlign=ContentAlignment.MiddleCenter });
                     freeze.CheckedChanged += delegate { fill(); };
                 }
                 form.Controls.Add(grid); grid.BringToFront(); form.Controls.Add(strip);
@@ -148,7 +166,9 @@ namespace DesktopHover
                             var items = archive.Entries.Where(x => x.Length > 0 && x.Length < (comic ? 16*1024*1024 : 1024*1024) &&
                                 (comic ? new[] { ".jpg",".jpeg",".png" } : new[] { ".xhtml",".html",".htm" }).Contains(Path.GetExtension(x.Name).ToLowerInvariant()))
                                 .OrderBy(x => x.FullName).ToArray();
-                            var list = new ListBox { Dock = DockStyle.Left, Width = Px(210), BackColor = Brand.Surface, ForeColor = Brand.Text };
+                            var list = new ListBox { Dock = DockStyle.Left, Width = Px(210), BackColor = Brand.Surface, ForeColor = Brand.Text,
+                                BorderStyle = BorderStyle.None, IntegralHeight = false };
+                            UiDrawing.BindNativeTheme(list);
                             var box = ReaderBox(); box.WordWrap = true; box.Visible = !comic;
                             var image = new PictureBox { Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.Zoom, Visible = comic };
                             image.Disposed += delegate { if (image.Image != null) image.Image.Dispose(); };

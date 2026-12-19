@@ -31,7 +31,12 @@ Käynnistä **DesktopHover.exe**. Vie osoitin kuvan, asiakirjan tai videon pää
 
 Vie osoitin **.7z**-, **.rar**- tai **.zip**-arkiston päälle. Näet kansiot, tiedostopolut ja alkuperäiset koot. Voit etsiä kuvan purkamatta arkistoa kiinnittämällä ikkunan, painamalla **Ctrl+F** ja kirjoittamalla **.png**.
 
+<details>
+<summary>Arkiston esikatselukuva</summary>
+
 ![Polku · Koko · Fjord.7z](../assets/archives/fi.png)
+
+</details>
 
 Taulukosta voi hakea enintään 4 096 arkistokohdetta. Sovellus lukee 7z- ja RAR-arkistot Windowsin omalla lukijalla tai asennetulla 7-Zipillä. Salattua tiedostoluetteloa ei ehkä voi näyttää.
 
@@ -41,9 +46,14 @@ Taulukosta voi hakea enintään 4 096 arkistokohdetta. Sovellus lukee 7z- ja RAR
 
 Ikkunan ja kuvan kulmat ovat oletuksena pyöristetyt. Muutos näkyy heti myös kiinnitetyssä ikkunassa. Poista käytöstä, jos haluat ikkunaan ja kuvaan suorat kulmat.
 
+<details>
+<summary>Vertaa pyöristettyjä ja suoria kulmia</summary>
+
 | Pyöristetyt | Suorat |
 | :---: | :---: |
 | ![Pyöristetyt](../assets/hover-round.png) | ![Suorat](../assets/hover-square.png) |
+
+</details>
 
 ## Pikanäppäimet
 

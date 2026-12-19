@@ -31,7 +31,12 @@ Avvia **DesktopHover.exe**. Passa il puntatore su una foto, un documento o un vi
 
 Passa il puntatore su un archivio **.7z**, **.rar** o **.zip** per vedere cartelle, percorsi e dimensioni originali. Per trovare una foto senza estrarre i file, fissa l’anteprima, premi **Ctrl+F** e digita **.png**.
 
+<details>
+<summary>Schermata dell’anteprima di un archivio</summary>
+
 ![Percorso · Dimensione · Fjord.7z](../assets/archives/it.png)
+
+</details>
 
 La tabella mostra fino a 4.096 voci. Per 7z e RAR l’app usa il lettore di Windows oppure 7-Zip, se installato. Gli elenchi di file cifrati potrebbero non essere disponibili.
 
@@ -41,9 +46,14 @@ La tabella mostra fino a 4.096 voci. Per 7z e RAR l’app usa il lettore di Wind
 
 Per impostazione predefinita la finestra e l’immagine hanno angoli arrotondati. La modifica è subito visibile anche nelle anteprime fissate. Disattiva per avere angoli retti nella finestra e nell’immagine.
 
+<details>
+<summary>Confronta gli angoli arrotondati e quelli retti</summary>
+
 | Arrotondati | Retti |
 | :---: | :---: |
 | ![Arrotondati](../assets/hover-round.png) | ![Retti](../assets/hover-square.png) |
+
+</details>
 
 ## Scorciatoie da tastiera
 

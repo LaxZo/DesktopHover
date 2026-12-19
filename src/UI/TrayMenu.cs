@@ -12,7 +12,7 @@ namespace DesktopHover
         private readonly Func<bool> canPin;
         private readonly ToolStripMenuItem pin, autoPlay, loopVideo, fileTypes;
         private readonly ToolStripMenuItem rules, quiet, corners, hold, display;
-        private readonly ToolStripMenuItem[] fileTypeItems = new ToolStripMenuItem[5];
+        private readonly ToolStripMenuItem[] fileTypeItems = new ToolStripMenuItem[PreviewTypes.All.Length];
         private readonly Action<AppSettings> applySettings;
         private readonly Font menuFont = new Font("Segoe UI", 12, FontStyle.Regular, GraphicsUnit.Pixel);
         private readonly ToolStripMenuItem open, enabled, size, delay, volume, theme, darkTheme, lightTheme, glassTheme, upscale, startup, animations, quit;
@@ -73,24 +73,10 @@ namespace DesktopHover
             loopVideo = AddItem(Items, "loop_video", delegate { Change(value => value.LoopVideo = !value.LoopVideo); });
             fileTypes = AddItem(Items, "file-types", null);
             Style((ToolStripDropDownMenu)fileTypes.DropDown);
-            string[] typeKeys = { "type_images", "type_documents", "type_text", "type_audio", "type_video" };
             for (int i = 0; i < fileTypeItems.Length; i++)
             {
-                int index = i;
-                fileTypeItems[i] = AddItem(fileTypes.DropDownItems, typeKeys[i], delegate
-                {
-                    Change(value =>
-                    {
-                        switch(index)
-                        {
-                            case 0: value.PreviewImages = !value.PreviewImages; break;
-                            case 1: value.PreviewDocuments = !value.PreviewDocuments; break;
-                            case 2: value.PreviewText = !value.PreviewText; break;
-                            case 3: value.PreviewAudio = !value.PreviewAudio; break;
-                            case 4: value.PreviewVideo = !value.PreviewVideo; break;
-                        }
-                    });
-                });
+                var type = PreviewTypes.All[i];
+                fileTypeItems[i] = AddItem(fileTypes.DropDownItems, type.Key, () => Change(type.Toggle));
             }
             rules = AddItem(Items, "preview-rules", null);
             Style((ToolStripDropDownMenu)rules.DropDown);
@@ -202,9 +188,11 @@ namespace DesktopHover
             autoPlay.Text = L10n.Text(language, "autoplay"); autoPlay.Checked = current.AutoPlayMedia;
             loopVideo.Text = L10n.Text(language, "loop_video"); loopVideo.Checked = current.LoopVideo;
             fileTypes.Text = L10n.Text(language, "file_types");
-            bool[] allowed = { current.PreviewImages, current.PreviewDocuments, current.PreviewText, current.PreviewAudio, current.PreviewVideo };
             for (int i = 0; i < fileTypeItems.Length; i++)
-            { fileTypeItems[i].Text = L10n.Text(language, fileTypeItems[i].Name); fileTypeItems[i].Checked = allowed[i]; }
+            {
+                fileTypeItems[i].Text = L10n.Text(language, fileTypeItems[i].Name);
+                fileTypeItems[i].Checked = PreviewTypes.All[i].Enabled(current);
+            }
             enabled.Text = L10n.Text(language, readPaused() ? "preview_paused" : "preview_on");
             enabled.Checked = !readPaused();
             size.Text = L10n.Text(language, "image_size");

@@ -31,7 +31,12 @@ Käivita **DesktopHover.exe**. Liiguta kursor töölaual või File Exploreris fo
 
 Liiguta kursor **.7z**, **.rar** või **.zip** arhiivi kohale. Näed kaustu, failiteid ja failide algseid suurusi. Foto leidmiseks ilma arhiivi lahti pakkimata kinnita aken, vajuta **Ctrl+F** ja sisesta **.png**.
 
+<details>
+<summary>Arhiivi eelvaate kuvatõmmis</summary>
+
 ![Asukoht · Suurus · Fjord.7z](../assets/archives/et.png)
+
+</details>
 
 Tabelis saab otsida kuni 4096 arhiivikirje hulgast. 7z ja RAR kasutavad Windowsi arhiivilugejat või installitud 7-Zipi. Krüptitud faililoend ei pruugi olla saadaval.
 
@@ -41,9 +46,14 @@ Tabelis saab otsida kuni 4096 arhiivikirje hulgast. 7z ja RAR kasutavad Windowsi
 
 Vaikimisi on akna ja pildi nurgad ümarad. Muudatus on kohe näha ka kinnitatud aknas. Väljalülitamisel on aknal ja pildil täisnurksed nurgad.
 
+<details>
+<summary>Võrdle ümaraid ja täisnurkseid nurki</summary>
+
 | Ümarad | Täisnurksed |
 | :---: | :---: |
 | ![Ümarad](../assets/hover-round.png) | ![Täisnurksed](../assets/hover-square.png) |
+
+</details>
 
 ## Kiirklahvid
 

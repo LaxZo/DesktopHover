@@ -31,7 +31,12 @@ Execute **DesktopHover.exe**. Passe o ponteiro sobre uma foto, um documento ou u
 
 Passe o ponteiro sobre um arquivo **.7z**, **.rar** ou **.zip** para ver pastas, caminhos e tamanhos antes da compactação. Para encontrar uma foto sem extrair os arquivos, fixe a prévia, pressione **Ctrl+F** e digite **.png**.
 
+<details>
+<summary>Captura de tela da prévia do arquivo compactado</summary>
+
 ![Caminho · Tamanho · Fjord.7z](../assets/archives/pt.png)
+
+</details>
 
 A tabela mostra até 4.096 entradas. Para 7z e RAR, o aplicativo usa o leitor do Windows ou o 7-Zip instalado. Listas de arquivos criptografadas podem ficar indisponíveis.
 
@@ -41,9 +46,14 @@ A tabela mostra até 4.096 entradas. Para 7z e RAR, o aplicativo usa o leitor do
 
 Por padrão, a janela e a imagem têm cantos arredondados. A mudança aparece na hora, inclusive nas prévias fixadas. Desative para usar cantos retos na janela e na imagem.
 
+<details>
+<summary>Compare os cantos arredondados e retos</summary>
+
 | Arredondados | Retos |
 | :---: | :---: |
 | ![Arredondados](../assets/hover-round.png) | ![Retos](../assets/hover-square.png) |
+
+</details>
 
 ## Atalhos de teclado
 

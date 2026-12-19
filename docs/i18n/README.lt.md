@@ -31,7 +31,12 @@ Paleiskite **DesktopHover.exe**. Darbalaukyje arba failų naršyklėje užveskit
 
 Užveskite žymeklį ant **.7z**, **.rar** arba **.zip** archyvo. Matysite aplankus, failų kelius ir dydžius iki glaudinimo. Norėdami rasti nuotrauką neišskleidę archyvo, prisekite langą, paspauskite **Ctrl+F** ir įveskite **.png**.
 
+<details>
+<summary>Archyvo peržiūros ekrano kopija</summary>
+
 ![Kelias · Dydis · Fjord.7z](../assets/archives/lt.png)
+
+</details>
 
 Lentelėje galima peržiūrėti ir ieškoti iki 4096 archyvo įrašų. 7z ir RAR formatams naudojamas „Windows“ archyvų skaitytuvas arba įdiegta „7-Zip“ programa. Užšifruotas sąrašas gali būti nepasiekiamas.
 
@@ -41,9 +46,14 @@ Lentelėje galima peržiūrėti ir ieškoti iki 4096 archyvo įrašų. 7z ir RAR
 
 Pagal numatytąją nuostatą lango ir vaizdo kampai suapvalinti. Pakeitimas iškart matomas ir prisegtame lange. Išjunkite, jei norite stačių lango ir vaizdo kampų.
 
+<details>
+<summary>Palyginti suapvalintus ir stačius kampus</summary>
+
 | Suapvalinti | Statūs |
 | :---: | :---: |
 | ![Suapvalinti](../assets/hover-round.png) | ![Statūs](../assets/hover-square.png) |
+
+</details>
 
 ## Spartieji klavišai
 

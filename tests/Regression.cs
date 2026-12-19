@@ -32,6 +32,11 @@ namespace DesktopHover
             AppLog.TestDirectory = Path.Combine(output, "application-logs");
             try
             {
+                if (args.Length > 1 && args[1] == "fields")
+                {
+                    WorkspaceFields();
+                    Console.WriteLine("PASS: " + assertions + " assertions"); return 0;
+                }
                 if (args.Length > 1 && args[1] == "preview-navigation")
                 {
                     PreviewNavigation();
@@ -194,6 +199,7 @@ namespace DesktopHover
                 Version22Data();
                 if (args.Length > 1 && args[1] == "ci")
                 { Console.WriteLine("PASS: " + assertions + " assertions"); return 0; }
+                WorkspaceFields();
                 Version22Windows();
                 if (args.Length > 1 && args[1] == "version22")
                 { Console.WriteLine("PASS: " + assertions + " assertions"); return 0; }
@@ -519,6 +525,28 @@ namespace DesktopHover
                 Check(Field<Bitmap>(window, "preview").GetPixel(0, 0).R > 200, "GIF restart selects its first frame");
             }
         }
+        private static void CheckToggleSpacing(SettingsWindow window)
+        {
+            var general = Field<HoverToggle[]>(window, "generalToggles");
+            var types = Field<HoverToggle[]>(window, "typeToggles");
+            float scale = Field<float>(window, "uiScale");
+            int pitch = general[1].Top - general[0].Top;
+            bool even = true;
+            foreach (var group in new[] { general, types })
+            {
+                for (int i = 0; i < group.Length; i++)
+                {
+                    if (Math.Abs(group[i].Height - pitch) > 1 || group[i].Left != general[0].Left) even = false;
+                    if (i > 0 && group[i].Top != group[i - 1].Bottom) even = false;
+                }
+            }
+            int headingSpace = types[0].Top - general[general.Length - 1].Bottom;
+            bool wide = Field<bool>(window, "wideLayout");
+            var next = Field<HoverButton>(window, wide ? "rulesButton" : "toggleShortcutButton");
+            Check(even && Math.Abs(headingSpace - pitch) <= 1 && types[types.Length - 1].Bottom < next.Top,
+                "same row spacing for settings, heading and file types without overlap at scale " + scale + ", wide=" + wide);
+        }
+
         private static void SettingsLayout()
         {
             using (var window = new SettingsWindow(new AppSettings { Language = "lv", AnimationsEnabled = false }, false, null, null))
@@ -541,6 +569,7 @@ namespace DesktopHover
                 Check(!viewport.VerticalScroll.Visible && viewport.ClientRectangle.Contains(last.Bounds), "wide desktop layout shows every setting without scrolling");
                 Check(viewport.Controls["autoplay-toggle"].Left > Field<HoverSlider>(window, "widthSlider").Right,
                     "playback switches occupy a separate column without overlap");
+                CheckToggleSpacing(window);
                 Snapshot(window, "settings-app-window.png");
                 Size chosen = window.Size;
                 window.ShowCentered(AtDisplay(300, 300));
@@ -573,10 +602,12 @@ namespace DesktopHover
                 Check(!Field<bool>(window, "wideLayout") && viewport.VerticalScroll.Visible, "narrow window reflows into one scrolling column");
                 viewport.ScrollControlIntoView(last); Pump(50);
                 Check(viewport.ClientRectangle.Contains(last.Bounds) && !viewport.HorizontalScroll.Visible, "narrow layout keeps footer reachable without horizontal scrolling");
+                CheckToggleSpacing(window);
                 Snapshot(window, "settings-narrow.png");
                 window.FitToArea(new Rectangle(0, 0, 1920, 1040), 1.5f);
                 Pump(50);
                 Check(window.Height <= 1016 && Field<float>(window, "uiScale") == 1.5f, "settings adapt to 150 percent DPI");
+                CheckToggleSpacing(window);
                 Snapshot(window, "settings-150-percent.png");
             }
         }

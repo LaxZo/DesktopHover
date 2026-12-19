@@ -53,8 +53,8 @@ namespace DesktopHover
         private readonly ToolTip windowToolTip = UiDrawing.CreateToolTip();
         private readonly HoverSlider widthSlider, volumeSlider, slideIntervalSlider;
         private readonly HoverToggle upscaleToggle, startupToggle, enabledToggle, animationsToggle, autoPlayToggle, loopVideoToggle, windowsInfoTipsToggle;
-        private readonly HoverToggle[] typeToggles = new HoverToggle[5];
-        private static readonly string[] TypeKeys = { "type_images", "type_documents", "type_text", "type_audio", "type_video" };
+        private readonly HoverToggle[] generalToggles;
+        private readonly HoverToggle[] typeToggles = new HoverToggle[PreviewTypes.All.Length];
         private bool paused, syncing;
         private readonly Font headingFont = new Font("Segoe UI", 15, FontStyle.Bold, GraphicsUnit.Pixel);
         private readonly Font titleFont = new Font("Segoe UI", 16, FontStyle.Bold, GraphicsUnit.Pixel);
@@ -274,17 +274,17 @@ namespace DesktopHover
             };
             Controls.Add(slideIntervalSlider);
 
-            upscaleToggle = AddToggle(616);
+            upscaleToggle = AddToggle();
             upscaleToggle.Click += delegate { this.settings.Upscale = !this.settings.Upscale; Apply(); };
-            startupToggle = AddToggle(658);
+            startupToggle = AddToggle();
             startupToggle.Click += delegate { this.settings.StartWithWindows = !this.settings.StartWithWindows; Apply(); };
-            enabledToggle = AddToggle(700);
+            enabledToggle = AddToggle();
             enabledToggle.Click += delegate
             {
                 UpdatePaused(!this.paused);
                 if (this.pauseChanged != null) this.pauseChanged(this.paused);
             };
-            animationsToggle = AddToggle(742);
+            animationsToggle = AddToggle();
             animationsToggle.Name = "animations-toggle";
             animationsToggle.Click += delegate
             {
@@ -292,32 +292,24 @@ namespace DesktopHover
                 Apply();
             };
 
-            autoPlayToggle = AddToggle(786);
+            autoPlayToggle = AddToggle();
             autoPlayToggle.Name = "autoplay-toggle";
             autoPlayToggle.Click += delegate { this.settings.AutoPlayMedia = !this.settings.AutoPlayMedia; Apply(); };
-            loopVideoToggle = AddToggle(828);
+            loopVideoToggle = AddToggle();
             loopVideoToggle.Name = "loop-video-toggle";
             loopVideoToggle.Click += delegate { this.settings.LoopVideo = !this.settings.LoopVideo; Apply(); };
-            windowsInfoTipsToggle = AddToggle(870);
+            windowsInfoTipsToggle = AddToggle();
             windowsInfoTipsToggle.Name = "windows-infotips-toggle";
             windowsInfoTipsToggle.Click += delegate { this.settings.ShowWindowsInfoTips = !this.settings.ShowWindowsInfoTips; Apply(); };
+            generalToggles = new[] { upscaleToggle, startupToggle, enabledToggle, animationsToggle,
+                autoPlayToggle, loopVideoToggle, windowsInfoTipsToggle };
             for (int i = 0; i < typeToggles.Length; i++)
             {
-                int index = i;
-                var toggle = AddToggle(874 + i * 42);
-                toggle.Name = TypeKeys[i];
-                toggle.Click += delegate
-                {
-                    switch (index)
-                    {
-                        case 0: this.settings.PreviewImages = !this.settings.PreviewImages; break;
-                        case 1: this.settings.PreviewDocuments = !this.settings.PreviewDocuments; break;
-                        case 2: this.settings.PreviewText = !this.settings.PreviewText; break;
-                        case 3: this.settings.PreviewAudio = !this.settings.PreviewAudio; break;
-                        case 4: this.settings.PreviewVideo = !this.settings.PreviewVideo; break;
-                    }
-                    Apply();
-                };
+                var type = PreviewTypes.All[i];
+                var toggle = AddToggle();
+                toggle.Name = type.Key;
+                toggle.Compact = true;
+                toggle.Click += delegate { type.Toggle(this.settings); Apply(); };
                 typeToggles[i] = toggle;
             }
 
@@ -490,10 +482,9 @@ namespace DesktopHover
                 "Desktop Hover", MessageBoxIcon.Information);
         }
 
-        private HoverToggle AddToggle(int y)
+        private HoverToggle AddToggle()
         {
             var toggle = new HoverToggle();
-            toggle.SetBounds(24, y, 376, 40);
             Controls.Add(toggle);
             return toggle;
         }
@@ -710,11 +701,11 @@ namespace DesktopHover
             LocalizeToggle(loopVideoToggle, "loop_video", "loop_video_detail");
             windowsInfoTipsToggle.Checked = settings.ShowWindowsInfoTips;
             LocalizeToggle(windowsInfoTipsToggle, "windows_infotips", "windows_infotips_detail");
-            bool[] enabledTypes = { settings.PreviewImages, settings.PreviewDocuments, settings.PreviewText, settings.PreviewAudio, settings.PreviewVideo };
             for (int i = 0; i < typeToggles.Length; i++)
             {
-                typeToggles[i].Checked = enabledTypes[i];
-                LocalizeToggle(typeToggles[i], TypeKeys[i], "preview_detail");
+                var type = PreviewTypes.All[i];
+                typeToggles[i].Checked = type.Enabled(settings);
+                LocalizeToggle(typeToggles[i], type.Key, "preview_detail");
             }
             syncing = false;
             if (advancedWindow != null && !advancedWindow.IsDisposed) advancedWindow.UpdateSettings(settings);
@@ -798,10 +789,22 @@ namespace DesktopHover
 
         private Rectangle MapContent(Rectangle rect)
         {
-            bool right = wideLayout && rect.Y >= 616 && rect.Y < 1090;
-            float origin = right ? 56 + columnWidth : 24;
-            return Rectangle.Round(new RectangleF(origin + (rect.X - 24) * columnWidth / 376,
-                rect.Y + (rect.Y >= 840 ? 86 : 0) - (right ? 444 : 0), rect.Width * columnWidth / 376, rect.Height));
+            return Rectangle.Round(new RectangleF(24 + (rect.X - 24) * columnWidth / 376,
+                rect.Y, rect.Width * columnWidth / 376, rect.Height));
+        }
+
+        // Both section headings and all switches share the same vertical spacing.
+        private const int ToggleRowHeight = 38;
+        private int FileTypesHeadingRow { get { return generalToggles.Length + 1; } }
+        private Rectangle ToggleRow(int row)
+        {
+            return Rectangle.Round(new RectangleF(wideLayout ? 56 + columnWidth : 24,
+                (wideLayout ? 132 : 612) + row * ToggleRowHeight, columnWidth, ToggleRowHeight));
+        }
+
+        private int ActionsTop
+        {
+            get { return ToggleRow(FileTypesHeadingRow + typeToggles.Length).Bottom + (wideLayout ? 6 : 10); }
         }
 
         private Rectangle ControlBounds(Control control, Rectangle original)
@@ -810,23 +813,24 @@ namespace DesktopHover
             {
                 float half = (columnWidth - 8) / 2;
                 float x = (wideLayout ? 56 + columnWidth : 24) + (control == rulesButton ? 0 : half + 8);
-                return Rectangle.Round(new RectangleF(x, wideLayout ? 708 : 1278, half, 32));
+                return Rectangle.Round(new RectangleF(x, wideLayout ? ActionsTop : ActionsTop + 104, half, 32));
             }
-            if (wideLayout && control is HoverToggle)
+            var toggle = control as HoverToggle;
+            if (toggle != null)
             {
-                int index = Array.IndexOf(typeToggles, (HoverToggle)control);
-                if (index >= 0) return Rectangle.Round(new RectangleF(56 + columnWidth, 510 + index * 38, columnWidth, 38));
+                int index = Array.IndexOf(generalToggles, toggle);
+                if (index >= 0) return ToggleRow(index + 1);
+                index = Array.IndexOf(typeToggles, toggle);
+                if (index >= 0) return ToggleRow(FileTypesHeadingRow + index + 1);
             }
-            if (control == windowsInfoTipsToggle) return Rectangle.Round(new RectangleF(wideLayout ? 56 + columnWidth : 24,
-                wideLayout ? 426 : 870, columnWidth, 40));
             if (control == advancedButton || control == logButton)
             {
                 float half = (columnWidth - 8) / 2;
                 return Rectangle.Round(new RectangleF(control == advancedButton ? 24 : 32 + half,
-                    wideLayout ? 708 : 1238, half, 32));
+                    wideLayout ? ActionsTop : ActionsTop + 64, half, 32));
             }
             if (control == toggleShortcutButton || control == pinShortcutButton)
-                return Rectangle.Round(new RectangleF(24, (wideLayout ? 644 : 1174) + (control == pinShortcutButton ? 31 : 0), columnWidth, 28));
+                return Rectangle.Round(new RectangleF(24, (wideLayout ? ActionsTop - 64 : ActionsTop) + (control == pinShortcutButton ? 31 : 0), columnWidth, 28));
             bool stacked = UpdateAvailable && canvasWidth < 610;
             if (control == autosavedLabel) return Rectangle.Round(new RectangleF(24, stacked ? footerY - 34 : footerY,
                 stacked ? canvasWidth - 48 : canvasWidth - (UpdateAvailable ? 436 : 280), 32));
@@ -850,13 +854,16 @@ namespace DesktopHover
                 canvasWidth = Math.Max(280, (content.ClientSize.Width - SystemInformation.VerticalScrollBarWidth) / uiScale);
                 wideLayout = canvasWidth >= 860;
                 columnWidth = wideLayout ? (canvasWidth - 80) / 2 : canvasWidth - 48;
-                footerY = Math.Max(wideLayout ? 764 : 1332, content.ClientSize.Height / uiScale + 80 - 54);
-                if (UpdateAvailable && canvasWidth < 610) footerY = Math.Max(footerY, 1366);
+                int footerTop = ActionsTop + (wideLayout ? 56 : 158);
+                if (UpdateAvailable && canvasWidth < 610) footerTop += 34;
+                footerY = Math.Max(footerTop, content.ClientSize.Height / uiScale + 80 - 54);
                 foreach (var item in designBounds)
                 {
                     Rectangle rect = ControlBounds(item.Key, item.Value);
-                    item.Key.Bounds = new Rectangle((int)Math.Round(rect.X * uiScale), (int)Math.Round((rect.Y - 80) * uiScale),
-                        (int)Math.Round(rect.Width * uiScale), (int)Math.Round(rect.Height * uiScale));
+                    int top = (int)Math.Round((rect.Top - 80) * uiScale);
+                    int bottom = (int)Math.Round((rect.Bottom - 80) * uiScale);
+                    item.Key.Bounds = new Rectangle((int)Math.Round(rect.X * uiScale), top,
+                        (int)Math.Round(rect.Width * uiScale), bottom - top);
                     var button = item.Key as HoverButton; if (button != null) button.UiScale = uiScale;
                     var toggle = item.Key as HoverToggle; if (toggle != null) toggle.UiScale = uiScale;
                     var slider = item.Key as HoverSlider; if (slider != null) slider.UiScale = uiScale;
@@ -926,12 +933,10 @@ namespace DesktopHover
                 new Rectangle(170, 94, (int)canvasWidth - 208, 22), TextFormatFlags.Right);
 
             if (wideLayout)
-            {
-                using (var pen = new Pen(Brand.Border)) g.DrawLine(pen, columnWidth + 40, 139, columnWidth + 40, 734);
-                UiDrawing.Text(g, T("settings"), headingFont,
-                    Rectangle.Round(new RectangleF(columnWidth + 56, 139, columnWidth, 25)), Brand.Text,
-                    TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
-            }
+                using (var pen = new Pen(Brand.Border)) g.DrawLine(pen, columnWidth + 40, 139, columnWidth + 40, ActionsTop + 26);
+            const TextFormatFlags headingFlags = TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine;
+            UiDrawing.Text(g, T("settings"), headingFont, ToggleRow(0), Brand.Text, headingFlags);
+            UiDrawing.Text(g, T("file_types"), headingFont, ToggleRow(FileTypesHeadingRow), Brand.Text, headingFlags);
 
             DrawText(g, T("image_size"), headingFont, Brand.Text, new Rectangle(24, 139, 376, 25));
             string size = settings.MaxWidth + " \u00d7 " + settings.MaxHeight + " px";
@@ -948,7 +953,6 @@ namespace DesktopHover
             DrawText(g, String.Format(L10n.Culture(settings.Language), T("slide_interval_value"), settings.SlideIntervalSeconds),
                 Font, Brand.Accent, new Rectangle(302, 530, 98, 24), TextFormatFlags.Right);
             DrawText(g, T("slide_interval_detail"), smallFont, Brand.Muted, new Rectangle(24, 590, 376, 20));
-            DrawText(g, T("file_types"), headingFont, Brand.Text, new Rectangle(24, 840, 376, 25));
             float divider = footerY - (UpdateAvailable && canvasWidth < 610 ? 46 : 12);
             using (var pen = new Pen(Brand.Border)) g.DrawLine(pen, 24, divider, canvasWidth - 24, divider);
         }
@@ -960,9 +964,7 @@ namespace DesktopHover
 
         private void DrawText(Graphics g, string text, Font font, Color color, Rectangle rectangle, TextFormatFlags alignment)
         {
-            if (rectangle.Y >= 139 && rectangle.Y < 1090) rectangle = MapContent(rectangle);
-            else if (rectangle.Y >= 1090)
-                rectangle = Rectangle.Round(new RectangleF(24, wideLayout ? rectangle.Y - 444 : rectangle.Y + 86, columnWidth, rectangle.Height));
+            if (rectangle.Y >= 139) rectangle = MapContent(rectangle);
             UiDrawing.Text(g, text, font, rectangle, color,
                 alignment | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
         }
@@ -1113,6 +1115,7 @@ namespace DesktopHover
         public bool ThemeSelector { get; set; }
         public bool ProjectLink { get; set; }
         internal bool UpdateAction { get; set; }
+        internal bool Navigation { get; set; }
         public bool Selected
         {
             get { return selected; }
@@ -1175,10 +1178,12 @@ namespace DesktopHover
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;
-            WindowBackdrop.Clear(g, this);
+            bool nested = Parent is HoverField && !WindowBackdrop.IsActive(this);
+            if (nested) g.Clear(Brand.Surface);
+            else WindowBackdrop.Clear(g, this);
             g.ScaleTransform(UiScale, UiScale);
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            Color fill = UiMotion.Blend(Brand.Surface, Brand.SelectedSurface, selectionMotion.Value);
+            Color fill = UiMotion.Blend(nested ? Brand.Background : Brand.Surface, Brand.SelectedSurface, selectionMotion.Value);
             float inset = (float)pressMotion.Value * 1.5f;
             var bounds = new RectangleF(.5f + inset, .5f + inset, LogicalWidth - 1 - inset * 2, LogicalHeight - 1 - inset * 2);
             SettingsWindow.FillRound(g, bounds, 9, fill);
@@ -1186,7 +1191,8 @@ namespace DesktopHover
             using (var pen = new Pen(UiMotion.Blend(Brand.Border, Brand.Accent, selectionMotion.Value)))
                 g.DrawPath(pen, path);
             double emphasis = Focused && ShowFocusCues ? 1 : Math.Max(selectionMotion.Value, hoverMotion.Value);
-            Color textColor = UiMotion.Blend(Brand.Text, Brand.Accent, emphasis);
+            Color textColor = Enabled ? UiMotion.Blend(Brand.Text, Brand.Accent, emphasis)
+                : UiMotion.Blend(Brand.Muted, Brand.Surface, .4);
             if (LanguageSelector)
             {
                 Brand.DrawLanguageIcon(g, new Rectangle(10, (LogicalHeight - 21) / 2, 21, 21), textColor);
@@ -1223,6 +1229,17 @@ namespace DesktopHover
                 UiDrawing.Text(g, Text, Font, new Rectangle(31, 0, LogicalWidth - 40, LogicalHeight), textColor,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding |
                     TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+            }
+            else if (Navigation)
+            {
+                int middle = LogicalHeight / 2;
+                for (int i = 0; i < 4; i++)
+                    SettingsWindow.FillRound(g, new RectangleF(16 + 11 * (i % 2), middle - 10 + 11 * (i / 2), 8, 8), 2, Brand.Accent);
+                UiDrawing.Text(g, Text, Font, new Rectangle(50, middle - 21, LogicalWidth - 90, 22), textColor, TextFormatFlags.VerticalCenter);
+                using (var detailFont = new Font("Segoe UI", 12, GraphicsUnit.Pixel))
+                    UiDrawing.Text(g, Detail, detailFont, new Rectangle(50, middle, LogicalWidth - 90, 19), Brand.Muted, TextFormatFlags.VerticalCenter);
+                using (var pen = new Pen(textColor, 1.6f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+                    g.DrawLines(pen, new[] { new Point(LogicalWidth - 24, middle - 5), new Point(LogicalWidth - 19, middle), new Point(LogicalWidth - 24, middle + 5) });
             }
             else if (Compact)
             {
@@ -1356,6 +1373,7 @@ namespace DesktopHover
         private readonly UiTween checkMotion, hoverMotion;
         public string Detail { get; set; }
         public string DefaultActionText { get; set; }
+        internal bool Compact { get; set; }
         public bool Checked
         {
             get { return isChecked; }
@@ -1404,11 +1422,15 @@ namespace DesktopHover
             g.ScaleTransform(UiScale, UiScale);
             g.SmoothingMode = SmoothingMode.AntiAlias;
             double emphasis = Focused && ShowFocusCues ? 1 : hoverMotion.Value;
-            UiDrawing.Text(g, Text, Font, new Rectangle(0, 0, LogicalWidth - 58, 22), UiMotion.Blend(Brand.Text, Brand.Accent, emphasis),
+            int captionTop = Compact ? 0 : (LogicalHeight - 34) / 2;
+            UiDrawing.Text(g, Text, Font, new Rectangle(0, captionTop, LogicalWidth - 58, Compact ? LogicalHeight : 18), UiMotion.Blend(Brand.Text, Brand.Accent, emphasis),
                 TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
-            using (var detailFont = new Font("Segoe UI", 11, FontStyle.Regular, GraphicsUnit.Pixel))
-                UiDrawing.Text(g, Detail, detailFont, new Rectangle(0, 22, LogicalWidth - 58, 16), Brand.Muted,
-                    TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+            if (!Compact)
+            {
+                using (var detailFont = new Font("Segoe UI", 12, FontStyle.Regular, GraphicsUnit.Pixel))
+                    UiDrawing.Text(g, Detail, detailFont, new Rectangle(0, captionTop + 18, LogicalWidth - 58, 16), Brand.Muted,
+                        TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+            }
             float trackTop = (LogicalHeight - 24) / 2f;
             SettingsWindow.FillRound(g, new RectangleF(LogicalWidth - 43, trackTop, 42, 24), 12,
                 UiMotion.Blend(Brand.ToggleOff, Brand.AccentFill, checkMotion.Value));

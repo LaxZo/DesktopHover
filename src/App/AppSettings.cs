@@ -98,6 +98,13 @@ namespace DesktopHover
             if (extension == null) return;
             if (disabled) disabledExtensions.Add(extension); else disabledExtensions.Remove(extension);
         }
+        // Use only for resolved shell items. A disabled folder card must not
+        // disable individual files inside the folder or change folder rules.
+        internal bool AllowsPreview(string path)
+        {
+            return Allows(path) && (FolderPreview || !ShellResolver.LocalDirectory(path));
+        }
+
         internal bool Allows(string path)
         {
             if (String.IsNullOrWhiteSpace(path)) return false;

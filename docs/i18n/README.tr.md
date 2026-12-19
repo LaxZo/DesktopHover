@@ -31,7 +31,12 @@
 
 Klasörleri, dosya yollarını ve sıkıştırılmamış boyutları görmek için işaretçiyi bir **.7z**, **.rar** veya **.zip** arşivinin üzerine getirin. Arşivi çıkarmadan fotoğraf bulmak için pencereyi sabitleyin, **Ctrl+F** tuşlarına basın ve **.png** yazın.
 
+<details>
+<summary>Arşiv önizlemesinin ekran görüntüsü</summary>
+
 ![Yol · Boyut · Fjord.7z](../assets/archives/tr.png)
+
+</details>
 
 Tablo en fazla 4096 kaydı gösterir. Uygulama 7z ve RAR için Windows’un arşiv okuyucusunu veya yüklü 7-Zip uygulamasını kullanır. Şifreli dosya listeleri görüntülenemeyebilir.
 
@@ -41,9 +46,14 @@ Tablo en fazla 4096 kaydı gösterir. Uygulama 7z ve RAR için Windows’un arş
 
 Pencere ve görüntünün köşeleri varsayılan olarak yuvarlatılır. Değişiklik sabitlenmiş pencerelere de hemen uygulanır. Pencere ve görüntüde düz köşeler için kapatın.
 
+<details>
+<summary>Yuvarlak ve düz köşeleri karşılaştır</summary>
+
 | Yuvarlak | Düz |
 | :---: | :---: |
 | ![Yuvarlak](../assets/hover-round.png) | ![Düz](../assets/hover-square.png) |
+
+</details>
 
 ## Klavye kısayolları
 

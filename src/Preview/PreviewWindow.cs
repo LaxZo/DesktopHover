@@ -157,7 +157,7 @@ namespace DesktopHover
             UpdateLanguage();
             ApplyMediaVolume();
             if (slideshowTimer != null) slideshowTimer.Interval = slideIntervalSeconds * 1000;
-            if ((!interactive && resize) || (CurrentPath != null && !settings.Allows(CurrentPath))) ClearPreview();
+            if ((!interactive && resize) || (CurrentPath != null && !settings.AllowsPreview(CurrentPath))) ClearPreview();
             else Invalidate();
             if (themeChanged && mediaKind == MediaKind.Document && (OfficePreviewReader.SupportsTheming(CurrentPath) || FontPreview.Supports(CurrentPath)))
             {
@@ -257,7 +257,12 @@ namespace DesktopHover
         public bool ShowImage(string path, DrawingPoint cursor, Rectangle itemBounds)
         {
             if (IsDisposed || String.IsNullOrEmpty(path)) return false;
-            if (!previewSettings.Allows(path)) { ClearPreview(); return false; }
+            if (!previewSettings.AllowsPreview(path)) { ClearPreview(); return false; }
+            return ShowImageCore(path, cursor, itemBounds);
+        }
+
+        private bool ShowImageCore(string path, DrawingPoint cursor, Rectangle itemBounds)
+        {
             if (!refreshing && String.Equals(CurrentPath, path, StringComparison.OrdinalIgnoreCase) &&
                 mediaKind == MediaKind.Image && (imageTask != null || preview != null)) return true;
             ClearPreview(false);
@@ -383,6 +388,7 @@ namespace DesktopHover
         internal bool ShowFile(string path, DrawingPoint cursor, Rectangle itemBounds)
         {
             MediaKind kind = MediaFiles.Kind(path);
+            if (IsDisposed) return false;
             if (!previewSettings.Allows(path)) { ClearPreview(); return false; }
             if (interactive && !interactiveSized)
             {
@@ -394,9 +400,9 @@ namespace DesktopHover
             if (ShellResolver.LocalDirectory(path))
             {
                 if (!previewSettings.FolderPreview) { ClearPreview(); return false; }
-                return ShowImage(path, cursor, itemBounds);
+                return ShowImageCore(path, cursor, itemBounds);
             }
-            if (kind == MediaKind.Image) return ShowImage(path, cursor, itemBounds);
+            if (kind == MediaKind.Image) return ShowImageCore(path, cursor, itemBounds);
             if (kind == MediaKind.Text || ArchiveListing.Supports(path)) return ShowText(path, cursor, itemBounds);
             if (kind == MediaKind.Document) return ShowDocument(path, cursor, itemBounds);
             if (kind == MediaKind.Audio || kind == MediaKind.Video) return ShowMedia(path, kind, cursor, itemBounds);

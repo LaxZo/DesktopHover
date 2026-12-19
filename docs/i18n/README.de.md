@@ -31,7 +31,12 @@ Starte **DesktopHover.exe**. Zeige auf dem Desktop oder im Datei-Explorer mit de
 
 Zeige auf eine **.7z**-, **.rar**- oder **.zip**-Datei. Die Vorschau zeigt Ordner, Pfade und unkomprimierte Dateigrößen. Um ein Foto zu finden, hefte das Fenster an, drücke **Strg+F** und gib **.png** ein. Das Archiv bleibt gepackt.
 
+<details>
+<summary>Screenshot der Archivvorschau</summary>
+
 ![Pfad · Größe · Fjord.7z](../assets/archives/de.png)
+
+</details>
 
 Die Tabelle zeigt bis zu 4.096 Einträge. Für 7z und RAR nutzt die App die Archivfunktion von Windows oder eine installierte Version von 7-Zip. Verschlüsselte Dateilisten sind unter Umständen nicht lesbar.
 
@@ -41,9 +46,14 @@ Die Tabelle zeigt bis zu 4.096 Einträge. Für 7z und RAR nutzt die App die Arch
 
 Die Ecken von Fenster und Bild sind standardmäßig abgerundet. Änderungen siehst du sofort, auch im angehefteten Fenster. Ausschalten für eckige Fenster- und Bildränder in der Vorschau.
 
+<details>
+<summary>Abgerundete und eckige Ecken vergleichen</summary>
+
 | Abgerundet | Eckig |
 | :---: | :---: |
 | ![Abgerundet](../assets/hover-round.png) | ![Eckig](../assets/hover-square.png) |
+
+</details>
 
 ## Tastenkürzel
 

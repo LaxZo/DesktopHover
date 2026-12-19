@@ -80,7 +80,7 @@ namespace DesktopHover
             DragDrop += delegate(object sender, DragEventArgs e)
             {
                 var files = e.Data.GetData(DataFormats.FileDrop) as string[];
-                if (files != null && files.Length == 1 && previewSettings.Allows(files[0]) && ShellResolver.Previewable(files[0]))
+                if (files != null && files.Length == 1 && previewSettings.AllowsPreview(files[0]) && ShellResolver.Previewable(files[0]))
                     PinFile(new HoverItem { Path = files[0] }, null);
             };
         }

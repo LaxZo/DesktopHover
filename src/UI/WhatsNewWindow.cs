@@ -17,12 +17,12 @@ namespace DesktopHover
             using (var outline=Brand.RoundRect(new RectangleF(0,0,Width,Height),16)) Region=new Region(outline);
             Text=(lv ? "Kas jauns" : "What’s new") + "   ·   Desktop Hover " + AppInfo.Version;
             Controls.Add(new Label { Text=Text, Bounds=new Rectangle(28,24,495,38), Font=new Font("Segoe UI",16,FontStyle.Bold) });
-            string[] names = lv ? new[] { "Mapju saturs", "Salīdzini attēlus", "Piespraustie logi" }
-                : new[] { "Folder previews", "Compare images", "Pinned windows" };
-            string[] hints = lv ? new[] { "Uzved peli uz mapes, lai redzētu pirmos attēlus.",
-                "Piespraud attēlu un izvēlnē … izvēlies Salīdzināt ar…", "Sistēmas teknē sakārto logus blakus vai režģī." } :
-                new[] { "Hover over a folder to see a contact sheet.",
-                    "Pin an image and choose Compare with… from the … menu.", "Use the tray menu to tile previews or move them to another display." };
+            string[] names = lv ? new[] { "Mapju priekšskatījumi", "Caurspīdīgās tēmas", "Darbvieta" }
+                : new[] { "Folder previews", "Translucent themes", "Workspace" };
+            string[] hints = lv ? new[] { "Iestatījumos vai teknes izvēlnē atver sadaļu “Ieslēgtie failu tipi” un pārslēdz “Mapes”.",
+                "Teksta un skaitļu laukiem tagad ir vienmērīgs fons.", "Poga “Darbvieta” tagad ir loga “Pielāgot” apakšā." } :
+                new[] { "Choose Enabled file types → Folders in Settings or the tray menu.",
+                    "Text and number fields now have a consistent background.", "Find Workspace at the bottom of the Personalize window." };
             for (int i=0;i<3;i++)
             {
                 int y=76+i*75;

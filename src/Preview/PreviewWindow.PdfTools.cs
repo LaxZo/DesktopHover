@@ -19,15 +19,24 @@ namespace DesktopHover
                 var token = lifetime.Token;
                 var pages = new ListView { View=View.LargeIcon, Dock=DockStyle.Left, Width=Px(190),
                     BackColor=Brand.Surface, ForeColor=Brand.Text, LargeImageList=images, MultiSelect=false,
-                    Activation=ItemActivation.OneClick, HideSelection=false };
+                    Activation=ItemActivation.OneClick, HideSelection=false, BorderStyle=BorderStyle.None };
+                UiDrawing.BindNativeTheme(pages);
                 var text = ReaderBox(); text.WordWrap = true; text.Text = "…";
-                var strip = new FlowLayoutPanel { Dock=DockStyle.Top, Height=Px(45) };
-                var find = new TextBox { BackColor=Brand.Surface, ForeColor=Brand.Text, Width=Px(225), AccessibleName = "Ctrl+F" };
-                var next = new HoverButton { Compact=true, UiScale=scale, Width=Px(100), Height=Px(30), Text=LabelFor("Find","Meklēt") };
-                var status = new Label { Width=Px(206), Height=Px(32) };
-                var back = new HoverButton { Compact=true, UiScale=scale, Height=Px(30), Width=Px(55),Text="‹" };
-                var forward = new HoverButton { Compact=true, UiScale=scale, Height=Px(30), Width=Px(55),Text="›" };
-                strip.Controls.AddRange(new Control[]{back,forward,status,find,next});
+                var strip = new FlowLayoutPanel { Dock=DockStyle.Top, Height=Px(54), Padding = new Padding(Px(7)) };
+                var search = new HoverSearchBox(scale) { Width=Px(225), Height=Px(34) };
+                var find = search.Editor;
+                find.AccessibleName = LabelFor("Find","Meklēt") + " (Ctrl+F)";
+                search.ClearButton.AccessibleName = L10n.Text(language, "clear_search");
+                form.KeyDown += delegate(object sender, KeyEventArgs e)
+                {
+                    if (e.KeyData != (Keys.Control | Keys.F)) return;
+                    find.Focus(); find.SelectAll(); e.SuppressKeyPress = true;
+                };
+                var next = new HoverButton { Compact=true, UiScale=scale, Width=Px(100), Height=Px(34), Text=LabelFor("Find","Meklēt") };
+                var status = new Label { Width=Px(150), Height=Px(34), TextAlign=ContentAlignment.MiddleCenter };
+                var back = new HoverButton { Compact=true, UiScale=scale, Height=Px(34), Width=Px(55),Text="‹" };
+                var forward = new HoverButton { Compact=true, UiScale=scale, Height=Px(34), Width=Px(55),Text="›" };
+                strip.Controls.AddRange(new Control[]{back,forward,status,search,next});
                 form.Controls.Add(text); form.Controls.Add(pages); form.Controls.Add(strip);
                 form.AcceptButton=next;
                 next.Click += delegate

@@ -48,7 +48,7 @@ Nepieciešama **64 bitu Windows** sistēma, .NET Framework 4.x ar Windows Forms 
 
 Ja vēlies lietotni izmantot bez instalēšanas, glabā `DesktopHover.exe`, [LICENSE](LICENSE) un [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) vienā mapē. Visi trīs faili ir [repozitorija ZIP arhīvā](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip). Priekšskatījumi darbojas Windows darbvirsmā un failu pārlūkā File Explorer.
 
-**Desktop Hover v2.2** piedāvā mapju priekšskatījumus, attēlu salīdzināšanu un darbvietas profilus. Sākot ar v2.1, iestatījumos vari izvēlēties **Atjaunināt**, kad poga ir pieejama. Vecākām versijām aizver lietotni teknes izvēlnē, aizstāj EXE un palaid lietotni vēlreiz.
+**[Desktop Hover v2.2.1](docs/releases/v2.2.1.md)** ļauj izslēgt mapju priekšskatījumus iestatījumos un teknes izvēlnē. Darbvietā ir uzlabots izkārtojums un izlabots ievades lauku fons caurspīdīgajās tēmās. Sākot ar v2.1, iestatījumos vari izvēlēties **Atjaunināt**, kad poga ir pieejama. Vecākām versijām aizver lietotni teknes izvēlnē, aizstāj EXE un palaid lietotni vēlreiz.
 
 Lejupielādes poga ved uz jaunāko publicēto laidienu. Vecākā [v1.6 laidiena](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) izpildfaila rekvizītos norādīta versija **1.5.2**.
 
@@ -76,12 +76,23 @@ Piespraud attēlu ar **Ctrl+Alt+P**, atver **… → Salīdzināt ar…** un izv
 
 ### Iekārto darbvietu
 
-| Uzvedot peli | Piespraustā logā |
-| --- | --- |
-| ![Mapes saturs ar četriem sīktēliem](docs/assets/showcase/workspace-folder.png) | ![Formāta slēdzis un individuālie MP4 iestatījumi](docs/assets/showcase/workspace-formats.png) |
-| Apskati failu skaitu un līdz četriem lokālo attēlu sīktēliem. | Izvēlnē **…** apskati faila informāciju, aprēķini mapes izmēru vai maini atskaņošanas ātrumu. |
+Uzved kursoru uz mapes, lai redzētu failu skaitu un līdz četriem lokālo attēlu sīktēliem.
 
-Personalizācijas logā atver **Darbvieta**. Tur vari izvēlēties loga novietojumu, mapju noteikumus un profilus. Ieslēdz **Quick Look**, lai ar atstarpes taustiņu atvērtu atlasītā faila priekšskatījumu darbvirsmā vai File Explorer. Sesijas atjaunošana pēc izvēles saglabā lokālos failu ceļus un logu novietojumu iestatījumu mapē. Multivides atskaņošana pēc atjaunošanas ir apturēta.
+Lai paslēptu mapju priekšskatījumus, iestatījumos atver sadaļu **Ieslēgtie failu tipi** un izslēdz **Mapes**. Tas pats slēdzis pieejams arī sistēmas teknes izvēlnē. Izmaiņas saglabājas uzreiz. Mapēs esošo failu priekšskatījumi turpina darboties.
+
+Atver **Pielāgot → Darbvieta**, izvēlies priekšskatījuma novietojumu un spied **Saglabāt**. Ieslēdz **Quick Look**, lai ar atstarpes taustiņu atvērtu atlasītā faila priekšskatījumu darbvirsmā vai File Explorer. Sesijas atjaunošana pēc izvēles saglabā lokālos failu ceļus un logu novietojumu iestatījumu mapē. Multivides atskaņošana pēc atjaunošanas ir apturēta.
+
+<details>
+<summary>Mapes priekšskatījuma un darbvietas ekrānattēli</summary>
+
+| Uzvedot peli | Personalizācijas logā |
+| --- | --- |
+| ![Mapes saturs ar četriem sīktēliem](docs/assets/showcase/workspace-folder.png) | ![Formāta slēdzis un individuālie MP4 iestatījumi](docs/assets/preferences/formats-lv.png) |
+| Piespraud mapi un izvēlnē **…** izvēlies **Aprēķināt mapes izmēru**. | Zem cilnes satura atver **Darbvieta**, lai pielāgotu mapju noteikumus, animācijas un profilus. |
+
+![Mapju, Quick Look, sesijas atjaunošanas un lietotņu izņēmumu iestatījumi](docs/assets/showcase/workspace-general-lv.png)
+
+</details>
 
 <details>
 <summary>Jaunie īsceļi un formāti</summary>
@@ -96,8 +107,6 @@ Personalizācijas logā atver **Darbvieta**. Tur vari izvēlēties loga novietoj
 | EPUB, CBZ un CBR | EPUB nodaļām un CBZ attēliem izmanto **… → Pārlūkot saturu**. CBR rāda arhīva saturu sarakstā. |
 | RAW un multivide | CR2, CR3, NEF, ARW, OGG, OPUS un M4B pieejamība ir atkarīga no Windows kodekiem. BLEND failā jābūt saderīgam iegultam sīktēlam. |
 
-![Mapju, Quick Look, sesijas atjaunošanas un lietotņu izņēmumu iestatījumi](docs/assets/showcase/workspace-general.png)
-
 Visas 44 izmaiņas apkopotas [v2.2 pārbaudes sarakstā](docs/v2.2-checklist.md). Pilno testu komplektu uz izvēlētā monitora palaiž ar `./scripts/test.ps1 -DisplayName 'LG ULTRAWIDE'`. Laidiena failus lokāli sagatavo ar `./scripts/release.ps1 -FullSuite -DisplayName 'LG ULTRAWIDE'`. Skripts sagatavo ZIP, EXE, kontrolsummas un aprakstu angļu valodā. Publicēšana paliek manuāla.
 
 </details>
@@ -110,9 +119,14 @@ Uzved kursoru uz faila un nospied <kbd>Ctrl+Alt+P</kbd>. Atkārto to ar citu fai
 
 Atver **Iestatījumi → Pielāgot**. Pirmajā palaišanas reizē automātiski atveras **Pamācība**. Šeit vari to izlasīt vēlreiz.
 
+<details>
+<summary>Izskata un failu tipu ekrānattēli</summary>
+
 | Izskats | Failu tipi |
 | :---: | :---: |
 | ![Zila akcenta krāsa, 18 px stūru rādiuss un 20% caurspīdīgums.](docs/assets/preferences/appearance-lv.png) | ![MP4 priekšskatījums ar 1080 px platumu, 250 ms aizturi un 40% skaļumu. Atskaņošana sākumā apturēta.](docs/assets/preferences/formats-lv.png) |
+
+</details>
 
 - **Izskats** ļauj izvēlēties krāsu, lietot Windows akcentu vai atjaunot rozā krāsu. Stūru rādiusu var mainīt no 4 līdz 32 px vai izslēgt noapaļošanu. Caurspīdīgumu var mainīt no 0 līdz 60%. Caurspīdīgajā tēmā mainās fona tonējums. Citās tēmās audio un video logi paliek necaurspīdīgi.
 - **Failu tipi** ļauj atrast paplašinājumu un izvēlēties priekšskatījuma platumu un aizturi. Audio un video var mainīt arī skaļumu un automātisko atskaņošanu. Punkts iezīmē mainītos formātus. **Atiestatīt** atjauno kopējos iestatījumus tikai izvēlētajam formātam. Lai izslēgtu formātu, izmanto papildu iestatījumus.
@@ -123,9 +137,14 @@ Atver **Iestatījumi → Pielāgot**. Pirmajā palaišanas reizē automātiski a
 
 Kad pieejama jaunāka stabilā versija, spied **Atjaunināt** iestatījumu loga apakšā blakus GitHub, tēmas un valodas pogām vai atver **Pielāgot → Lietotne → Atjaunināt**. Abas pogas rāda vienu un to pašu lejupielādes progresu. Piemērā redzams simulēts laidiens.
 
+<details>
+<summary>Abu atjaunināšanas pogu ekrānattēli</summary>
+
 | Iestatījumi | Pielāgot → Lietotne |
 | :---: | :---: |
 | ![Poga Atjaunināt atrodas pa kreisi no GitHub pogas.](docs/assets/preferences/update-settings-lv.png) | ![Cilnē Lietotne redzama pieejamā versija un poga Atjaunināt.](docs/assets/preferences/update-app-lv.png) |
+
+</details>
 
 Desktop Hover salīdzina lejupielādētā EXE versiju un SHA-256 kontrolsummu ar laidiena datiem, saglabā iestatījumus, aizver priekšskatījumus un restartējas. Iepriekšējā versija paliek tajā pašā mapē kā `DesktopHover.exe.previous`. Ja Windows nevar palaist jauno failu, lietotne atjauno iepriekšējo. Ja mapē nav rakstīšanas tiesību, lejupielādē failu no **GitHub Releases** un saglabā to mapē, kurā vari veikt izmaiņas.
 
@@ -133,7 +152,12 @@ Desktop Hover salīdzina lejupielādētā EXE versiju un SHA-256 kontrolsummu ar
 
 Uzved kursoru uz `.7z`, `.rar` vai `.zip` faila, lai bez atarhivēšanas redzētu failu ceļus un nesaspiestos izmērus. Piemērā mapē ir viens fotoattēls. Lai to atrastu, piespraud logu ar <kbd>Ctrl+Alt+P</kbd>, nospied <kbd>Ctrl+F</kbd> un ieraksti `.png`.
 
+<details>
+<summary>Arhīva priekšskatījuma ekrānattēls</summary>
+
 ![Arhīvā Fjord.7z ir četri faili. Trešajā rindā redzams Photos/Fjord.png un tā izmērs baitos.](docs/assets/archives/lv.png)
+
+</details>
 
 Tabulā var apskatīt un meklēt līdz 4096 arhīva ierakstiem. 7z un RAR failiem lietotne izmanto Windows arhīvu lasītāju. Ja tas nav pieejams, lietotne meklē 7-Zip mapē `%ProgramFiles%\7-Zip`. Šifrēti failu saraksti, vairākās daļās sadalīti arhīvi un faili virs 512 MiB var nebūt pieejami.
 
@@ -141,17 +165,27 @@ Tabulā var apskatīt un meklēt līdz 4096 arhīva ierakstiem. 7z un RAR failie
 
 Atver **Iestatījumi → Priekšskatījuma noteikumi → Noapaļoti stūri**. To pašu slēdzi atradīsi, ar labo pogu noklikšķinot uz teknes ikonas un atverot **Priekšskatījuma noteikumus**. Izmaiņas uzreiz redzamas gan logam, gan attēlam, arī piespraustā skatā. Oriģinālam un kopētajam attēlam stūri paliek neskarti.
 
+<details>
+<summary>Salīdzini noapaļotus un taisnus stūrus</summary>
+
 | Noapaļoti · pēc noklusējuma | Taisni |
 | :---: | :---: |
 | ![Gan fotoattēlam, gan tā rāmim ir noapaļoti stūri.](docs/assets/hover-round.png) | ![Tas pats fotoattēls un rāmis ar taisniem stūriem.](docs/assets/hover-square.png) |
+
+</details>
 
 ### Aplūko attēlu 100% mērogā
 
 Piespraud fotoattēlu ar <kbd>Ctrl+Alt+P</kbd>. Šajā piemērā noklikšķini uz **38%** vai nospied <kbd>1</kbd>, tad pavelc attēlu, lai tuvāk apskatītu mājiņu. Noklikšķini uz **100%** vai nospied <kbd>0</kbd>, lai atkal redzētu visu ainavu.
 
+<details>
+<summary>Salīdzini attēlu loga izmērā un 100% mērogā</summary>
+
 | Ietilpst logā · 38% | Faktiskais izmērs · 100% |
 | :---: | :---: |
 | ![Piespraustajā logā redzams viss Fjord.png attēls ar mājiņu ezera krastā saulrietā.](docs/assets/fit.png) | ![Tas pats attēls 100% mērogā. Tuvplānā redzama mājiņa un tās atspulgs.](docs/assets/actual.png) |
+
+</details>
 
 Ja ieskenēta lapa ir pagriezta sāniski, izmanto abas izliektās bultiņas rīkjoslā. Ar <kbd>Ctrl+R</kbd> pagriez priekšskatījumu pa labi, ar <kbd>Ctrl+Shift+R</kbd> pa kreisi. Sākotnējais fails paliek nemainīgs.
 
@@ -159,7 +193,12 @@ Ja ieskenēta lapa ir pagriezta sāniski, izmanto abas izliektās bultiņas rīk
 
 Piespraud priekšskatījumu ar <kbd>Ctrl+Alt+P</kbd>. Noklikšķini uz skaitītāja **3 / 7** vai nospied <kbd>Ctrl+K</kbd>. Ķeksītis rāda pašreizējo failu. Ieraksti `.png`, lai redzētu abus piemērā esošos attēlus, vai `#2`, lai uzreiz atlasītu `Fjord.png`. Ar <kbd>Enter</kbd> priekšskati atlasīto failu, ar <kbd>Esc</kbd> turpini lasīt `gallery.js`.
 
+<details>
+<summary>Failu saraksta ekrānattēls</summary>
+
 ![Sarakstā ir septiņi priekšskatāmi faili. Ar ķeksīti atzīmēts trešais fails gallery.js. Virs tā ir Coast.png un Fjord.png.](docs/assets/folder-lv.png)
+
+</details>
 
 ### Atrodi vajadzīgo koda rindu
 
@@ -203,7 +242,12 @@ Ekrānattēlos redzami parauga faili pēc peles uzvešanas. Word rāda dokumenta
 
 Atver **Iestatījumi → Priekšskatījuma noteikumi**. Piemērā zemāk turi <kbd>Shift</kbd>, lai skatītos video bez skaņas. Piespraud logu ar <kbd>Ctrl+Alt+P</kbd>, lai turpinātu skatīties izvēlētajā monitorā ar skaņu. Abās norādītajās mapēs un to apakšmapēs priekšskatījumi ir izslēgti.
 
+<details>
+<summary>Priekšskatījuma noteikumu ekrānattēls</summary>
+
 ![Priekšskatījuma noteikumos skaņa ieslēdzas pēc piespraušanas, izvēlēts Shift taustiņš un 2560 × 1080 monitors. Sarakstā ir divas izslēgtās mapes.](docs/assets/rules-lv.png)
+
+</details>
 
 ### Tēmas un valodas
 
@@ -344,7 +388,7 @@ Iestatījumu loga apakšā atver **Priekšskatījuma noteikumi**. Nospied **F4**
 | Atskaņošanas skaļums | 0–100% audio un video failiem. 0% izslēdz skaņu. |
 | Automātiska mediju atskaņošana | Sākt audio/video pēc peles uzvešanas vai atvērt pauzē un atskaņot piespraustajā logā. |
 | Atkārtot video | Pēc beigām automātiski sākt video no jauna. Sākotnēji ieslēgts; pieejams iestatījumos un teknes izvēlnē. Pauze vai peles aizvirzīšana no parastā priekšskatījuma aptur atskaņošanu. Audio netiek atkārtots. |
-| Ieslēgtie failu tipi | Atsevišķi ieslēdz attēlus/GIF, dokumentus/dizaina projektus, tekstu/kodu, audio un video. |
+| Ieslēgtie failu tipi | Atsevišķi ieslēdz vai izslēdz attēlu un GIF, dokumentu un dizaina projektu, teksta un koda, audio, video un mapju priekšskatījumus. |
 | Windows failu apraksti | Pēc noklusējuma izslēgti. Ieslēdz, lai atļautu Windows failu aprakstus pārlūkā Explorer un darbvirsmā arī tad, kad priekšskatījumi ir apturēti. |
 | Izskats | Tumšā, gaišā vai caurspīdīgā tēma. Izslēdz **Izmantot Windows akcenta krāsu**, lai atjaunotu savu krāsu vai noklusējuma rozā akcentu. |
 | Animācijas | Ieslēgt vai izslēgt saskarnes kustību iestatījumos vai teknes izvēlnē. Sākotnēji ieslēgtas. |

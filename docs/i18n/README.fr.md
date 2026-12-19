@@ -31,7 +31,12 @@ Lancez **DesktopHover.exe**. Sur le bureau ou dans l’Explorateur de fichiers, 
 
 Survolez une archive **.7z**, **.rar** ou **.zip** pour voir les dossiers, les chemins et les tailles avant compression. Pour retrouver une photo sans extraire les fichiers, épinglez l’aperçu, appuyez sur **Ctrl+F** et saisissez **.png**.
 
+<details>
+<summary>Capture d’écran de l’aperçu d’une archive</summary>
+
 ![Chemin · Taille · Fjord.7z](../assets/archives/fr.png)
+
+</details>
 
 Le tableau affiche jusqu’à 4 096 entrées. Pour les formats 7z et RAR, l’application utilise le lecteur de Windows ou 7-Zip, s’il est installé. Les listes de fichiers chiffrées peuvent être illisibles.
 
@@ -41,9 +46,14 @@ Le tableau affiche jusqu’à 4 096 entrées. Pour les formats 7z et RAR, l’ap
 
 Par défaut, les coins de la fenêtre et de l’image sont arrondis. Le changement est immédiat, même dans une fenêtre épinglée. Désactivez pour des angles droits sur la fenêtre et l’image.
 
+<details>
+<summary>Comparer les coins arrondis et les angles droits</summary>
+
 | Coins arrondis | Angles droits |
 | :---: | :---: |
 | ![Coins arrondis](../assets/hover-round.png) | ![Angles droits](../assets/hover-square.png) |
+
+</details>
 
 ## Raccourcis clavier
 

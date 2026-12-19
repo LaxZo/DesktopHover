@@ -74,7 +74,7 @@ namespace DesktopHover
                     {
                         resolvingSelection = false;
                         if (selected == null || paused || !settings.QuickLook || root != GetForegroundWindow() ||
-                            !settings.Allows(selected.Path)) return;
+                            !settings.AllowsPreview(selected.Path)) return;
                         var previous = pins.Find(p => p.QuickLook);
                         if (previous != null) previous.Close();
                         lastPreview = selected; lastPlayback = null;
@@ -174,7 +174,7 @@ namespace DesktopHover
                     int x,y,w,h;
                     if (a.Length != 5 || !Int32.TryParse(a[0], out x) || !Int32.TryParse(a[1], out y) ||
                         !Int32.TryParse(a[2], out w) || !Int32.TryParse(a[3], out h) || w < 1 || h < 1 ||
-                        !settings.Allows(a[4]) || !ShellResolver.Previewable(a[4])) continue;
+                        !settings.AllowsPreview(a[4]) || !ShellResolver.Previewable(a[4])) continue;
                     var kind = MediaFiles.Kind(a[4]);
                     lastPlayback = new PreviewWindow.PlaybackBookmark { Path=a[4], Paused=true, Slide = kind==MediaKind.Document ? 0 : -1 };
                     var area = Screen.FromPoint(new Point(x,y)).WorkingArea;

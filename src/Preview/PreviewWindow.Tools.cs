@@ -62,8 +62,10 @@ namespace DesktopHover
 
         private TextBox ReaderBox()
         {
-            return new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both,
+            var box = new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both,
                 BackColor = Brand.Surface, ForeColor = Brand.Text, Font = codeFont, BorderStyle = BorderStyle.None, WordWrap = false };
+            UiDrawing.BindNativeTheme(box);
+            return box;
         }
 
         private void FolderSize()
@@ -150,13 +152,13 @@ namespace DesktopHover
             {
                 dialog.StartPosition = FormStartPosition.CenterParent;
                 dialog.ClientSize = new Size(Px(360),Px(70));
-                var number = new NumericUpDown { Minimum = 1, Maximum = textPreview.SourceLines.Length, Value = 1,
-                    Left = Px(14), Top = Px(20), Width = Px(195) };
+                var number = new HoverNumberBox(scale, LabelFor("Line","Rinda"), 1, Math.Max(1,textPreview.SourceLines.Length), 1)
+                    { Left = Px(14), Top = Px(15), Width = Px(195) };
                 var ok = new HoverButton { Text = "OK", Compact = true, Left = Px(230), Top = Px(15), Width = Px(98),
                     Height = Px(36), DialogResult = DialogResult.OK };
                 dialog.Controls.AddRange(new Control[] { number,ok }); dialog.AcceptButton = ok;
                 if (dialog.ShowDialog(this) != DialogResult.OK || !HasReader) return;
-                int row = Array.FindIndex(textPreview.Lines,line => line.SourceRow >= (int)number.Value - 1);
+                int row = Array.FindIndex(textPreview.Lines,line => line.SourceRow >= number.Value - 1);
                 if (row >= 0) ScrollText(row-textOffset);
             }
         }
@@ -168,7 +170,7 @@ namespace DesktopHover
             using (var clock = new Timer { Interval = 800 })
             {
                 var box = ReaderBox();
-                var follow = new CheckBox { Text = LabelFor("Follow latest lines","Sekot jaunākajām rindām"),
+                var follow = new HoverCheckBox { UiScale = scale, Text = LabelFor("Follow latest lines","Sekot jaunākajām rindām"),
                     Checked = true, Dock = DockStyle.Top, Height = Px(36) };
                 dialog.Controls.Add(box); dialog.Controls.Add(follow);
                 string seen = null;

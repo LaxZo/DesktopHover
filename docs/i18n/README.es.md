@@ -31,7 +31,12 @@ Ejecuta **DesktopHover.exe**. Coloca el puntero sobre una foto, un documento o u
 
 Coloca el puntero sobre un archivo **.7z**, **.rar** o **.zip** para ver las carpetas, las rutas y los tamaños sin comprimir. Para encontrar una foto sin extraer el contenido, fija la vista previa, pulsa **Ctrl+F** y escribe **.png**.
 
+<details>
+<summary>Captura de la vista previa del archivo comprimido</summary>
+
 ![Ruta · Tamaño · Fjord.7z](../assets/archives/es.png)
+
+</details>
 
 La tabla muestra hasta 4096 entradas. Para 7z y RAR se usa el lector de Windows o una instalación de 7-Zip. Es posible que las listas cifradas no se puedan leer.
 
@@ -41,9 +46,14 @@ La tabla muestra hasta 4096 entradas. Para 7z y RAR se usa el lector de Windows 
 
 La ventana y la imagen tienen esquinas redondeadas de forma predeterminada. El cambio se aplica al instante, incluso en la vista fija. Desactiva para usar esquinas rectas en la ventana y la imagen.
 
+<details>
+<summary>Comparar esquinas redondeadas y rectas</summary>
+
 | Redondeadas | Rectas |
 | :---: | :---: |
 | ![Redondeadas](../assets/hover-round.png) | ![Rectas](../assets/hover-square.png) |
+
+</details>
 
 ## Atajos de teclado
 

@@ -1,6 +1,8 @@
 # README artwork and screenshots
 
-The [preferences screenshots](preferences) show the v2.1 Windows Forms controls. The `personalization` regression test renders the blue accent and MP4 examples. The `updater` test uses a simulated newer release to show both Update buttons. The tests store their own preferences in temporary directories.
+All 18 language guides keep the illustrated walkthrough visible. Standalone screenshots belong inside a closed `<details>` block with a localized `<summary>`. Include the entire comparison table in that block so its headings stay with the images.
+
+The [preferences screenshots](preferences) show the v2.2.1 Windows Forms controls. The `personalization` regression test renders the blue accent and MP4 examples. The `updater` test uses a simulated newer release to show both Update buttons. The tests store their own preferences in temporary directories.
 
 ## Illustrated walkthrough
 
@@ -28,7 +30,7 @@ The [English](reader-en.png) and [Latvian](reader-lv.png) pinned code screenshot
 
 The hover-preview interaction shown in these screenshots is similar to QTTabBar's preview feature and the Hover Zoom+ browser extension: content appears when you rest the pointer over a file.
 
-The Preview rules screenshots use Desktop Hover **2.0**, Settings uses **1.11**, and the tray menu uses **1.10**. The other eight screenshots in the table are from **2026-11-01**. The samples use a 720 × 540 preview limit, a 0.45-second delay and 65% playback volume. Interface animations are disabled for stable captures. The Settings window has a 1000 × 780 content area at 100% scaling.
+The Preview rules screenshots use Desktop Hover **2.0**, Settings uses **2.2.1**, and the tray menu uses **1.10**. The other eight screenshots in the table are from **2026-11-01**. The samples use a 720 × 540 preview limit, a 0.45-second delay and 65% playback volume. Interface animations are disabled for stable captures. The `version22` tests capture the 1000 × 780 Settings window at 100% scaling, with volume muted and folder previews turned off. Use `workspace-main.png` and `workspace-main-light.png` from the test output for the full-size dark and light screenshots.
 
 | File | Content |
 | --- | --- |

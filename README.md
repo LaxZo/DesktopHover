@@ -48,7 +48,7 @@ Requires **64-bit Windows**, .NET Framework 4.x with Windows Forms and WPF, and 
 
 For a portable copy, keep `DesktopHover.exe`, [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) together. The [repository ZIP](https://github.com/LaxZo/DesktopHover/archive/refs/heads/main.zip) includes all three. Desktop Hover supports the Windows desktop and File Explorer only.
 
-**Desktop Hover v2.2** adds [folder previews, image comparison and workspace profiles](docs/releases/v2.2.md). On v2.1 or newer, choose **Update** in Settings when it appears. On older builds, quit from the tray, replace the EXE and start it again.
+**[Desktop Hover v2.2.1](docs/releases/v2.2.1.md)** adds a folder preview switch to Settings and the tray menu, improves Workspace spacing and fixes input backgrounds in translucent themes. On v2.1 or newer, choose **Update** in Settings when it appears. On older builds, quit from the tray, replace the EXE and start it again.
 
 The download button points to the latest published release. The older [v1.6 download](https://github.com/LaxZo/DesktopHover/releases/tag/v1.6) displays **1.5.2** in its file properties.
 
@@ -76,12 +76,23 @@ Pin an image with **Ctrl+Alt+P**, open **… → Compare with…** and choose a 
 
 ### Set up your workspace
 
-| On hover | In a pinned window |
+Hover over a folder to see file counts and up to four local image thumbnails.
+
+To hide folder previews, turn off **Settings → Enabled file types → Folders**. You can also use **Enabled file types → Folders** in the tray menu. The change is saved immediately. Files inside folders still preview normally.
+
+In **Personalize → Workspace**, choose a preview position and select **Apply**. Enable **Quick Look** to press **Space** on a selected item in Explorer or on the desktop. To restore windows on startup, enable session restore. This stores local paths and window bounds in the settings folder. Restored media starts paused.
+
+<details>
+<summary>Folder preview and Workspace screenshots</summary>
+
+| On hover | In Personalize |
 | --- | --- |
 | ![A folder with four local image thumbnails](docs/assets/showcase/workspace-folder.png) | ![Individual preview switch and custom MP4 settings](docs/assets/showcase/workspace-formats.png) |
-| See file counts and up to four local image thumbnails. | Use **…** for details, folder size, document tools or video speed. |
+| Pin the folder and choose **… → Calculate folder size**. | Open **Workspace** below the current tab to set folder rules, adjust animations or save profiles. |
 
-Open **Personalize → Workspace** to choose a preview position, set folder rules or save a profile. Enable **Quick Look** to press **Space** on a selected item in Explorer or on the desktop. To restore windows on startup, enable session restore. This stores local paths and window bounds in the settings folder. Restored media starts paused.
+![Workspace options for folder previews, Quick Look, session restore and app exclusions](docs/assets/showcase/workspace-general.png)
+
+</details>
 
 <details>
 <summary>Explore the new shortcuts and format support</summary>
@@ -96,8 +107,6 @@ Open **Personalize → Workspace** to choose a preview position, set folder rule
 | EPUB, CBZ and CBR | Browse EPUB chapters and CBZ images through **… → Browse contents**. CBR supports directory listing. |
 | RAW and media | CR2, CR3, NEF, ARW, OGG, OPUS and M4B depend on available Windows codecs. BLEND requires a compatible embedded thumbnail. |
 
-![Workspace options for folder previews, Quick Look, session restore and app exclusions](docs/assets/showcase/workspace-general.png)
-
 See the [v2.2 verification checklist](docs/v2.2-checklist.md) for all 44 changes. Run the full regression suite on a named display with `./scripts/test.ps1 -DisplayName 'LG ULTRAWIDE'`. Build local release files with `./scripts/release.ps1 -FullSuite -DisplayName 'LG ULTRAWIDE'`. The package includes a ZIP, an EXE, English notes and checksums. No release is published automatically.
 
 </details>
@@ -110,9 +119,14 @@ Hover over a file and press <kbd>Ctrl+Alt+P</kbd>. Repeat on another file to ope
 
 Open **Settings → Personalize**. On a new installation, **Quick guide** opens automatically. You can reopen it here at any time.
 
+<details>
+<summary>Appearance and file type screenshots</summary>
+
 | Appearance | File types |
 | :---: | :---: |
 | ![A custom blue accent, 18 px corners and 20% transparency.](docs/assets/preferences/appearance-en.png) | ![An MP4 rule uses a 1080 px preview, 250 ms delay and 40% volume, starting paused.](docs/assets/preferences/formats-en.png) |
+
+</details>
 
 - **Appearance** lets you choose a color, follow Windows or reset to pink. Adjust the radius from 4 to 32 px or turn off rounding. Transparency ranges from 0 to 60%. Translucent mode adjusts the background tint. In other themes audio and video windows stay opaque.
 - **File types** lets you search for an extension and override the hover width and delay. For audio and video you can also set volume and autoplay. A dot marks edited formats. **Reset** returns that extension to global settings. Use **Advanced settings** to disable formats entirely.
@@ -123,9 +137,14 @@ Open **Settings → Personalize**. On a new installation, **Quick guide** opens 
 
 When a newer stable version is available, click **Update** next to the GitHub, theme and language buttons in Settings, or open **Personalize → App → Update**. Both buttons show the same download progress. The example below uses a simulated release.
 
+<details>
+<summary>Where to find both Update buttons</summary>
+
 | Settings | Personalize → App |
 | :---: | :---: |
 | ![Update appears to the left of the GitHub button in the Settings footer.](docs/assets/preferences/update-settings-en.png) | ![The App tab shows the available version and an Update button.](docs/assets/preferences/update-app-en.png) |
+
+</details>
 
 Desktop Hover checks the downloaded EXE against the release's SHA-256 digest and version, saves settings, closes previews and restarts. The previous executable stays beside the new one as `DesktopHover.exe.previous`. If Windows cannot launch the new file, Desktop Hover restores the previous one. If the folder is read-only, use **GitHub Releases** and install in a writable folder.
 
@@ -133,7 +152,12 @@ Desktop Hover checks the downloaded EXE against the release's SHA-256 digest and
 
 Hover over a `.7z`, `.rar` or `.zip` file to see paths and uncompressed sizes without extracting anything. In this example, the folder contains one photo. To find it, pin the preview with <kbd>Ctrl+Alt+P</kbd>, press <kbd>Ctrl+F</kbd> and type `.png`.
 
+<details>
+<summary>Archive preview screenshot</summary>
+
 ![Fjord.7z contains four files. The third row shows Photos/Fjord.png and its size in bytes.](docs/assets/archives/en.png)
+
+</details>
 
 The table lists and searches up to 4,096 entries. For 7z and RAR, Desktop Hover uses the Windows archive reader. If that reader is missing, it looks for 7-Zip in `%ProgramFiles%\7-Zip`. Encrypted file lists, split archives and files above 512 MiB may be unavailable.
 
@@ -141,17 +165,27 @@ The table lists and searches up to 4,096 entries. For 7z and RAR, Desktop Hover 
 
 Open **Settings → Preview rules → Rounded corners** or right-click the tray icon and open **Preview rules**. The switch changes both the window and the image immediately, including pinned previews. The original image and clipboard copy keep all their pixels.
 
+<details>
+<summary>Compare rounded and square corners</summary>
+
 | Rounded · default | Square |
 | :---: | :---: |
 | ![The photo and its frame have matching rounded corners.](docs/assets/hover-round.png) | ![The same photo and frame with square corners.](docs/assets/hover-square.png) |
+
+</details>
 
 ### Inspect an image at 100%
 
 Pin a photo with <kbd>Ctrl+Alt+P</kbd>. Click **38%** in this example or press <kbd>1</kbd>, then drag the photo to inspect the cabin. Click **100%** or press <kbd>0</kbd> to see the whole scene again.
 
+<details>
+<summary>Compare fit to window and 100% zoom</summary>
+
 | Fit to window · 38% | Actual size · 100% |
 | :---: | :---: |
 | ![Fjord.png fitted to the pinned window, showing a cabin beside a lake at sunset.](docs/assets/fit.png) | ![The same photo at 100%, panned to the cabin and its reflection.](docs/assets/actual.png) |
+
+</details>
 
 If a scan is sideways, use the two curved arrows next to the fit button. <kbd>Ctrl+R</kbd> turns the preview right and <kbd>Ctrl+Shift+R</kbd> turns it left. The original file stays unchanged.
 
@@ -159,7 +193,12 @@ If a scan is sideways, use the two curved arrows next to the fit button. <kbd>Ct
 
 Pin a preview with <kbd>Ctrl+Alt+P</kbd>. Click the **3 / 7** counter or press <kbd>Ctrl+K</kbd>. The checkmark shows the current file. Type `.png` to see both images in this example, or `#2` to go straight to `Fjord.png`. Press <kbd>Enter</kbd> to preview the highlighted file or <kbd>Esc</kbd> to keep reading `gallery.js`.
 
+<details>
+<summary>File picker screenshot</summary>
+
 ![The file list shows seven available previews. The current file is gallery.js at position 3, with Coast.png and Fjord.png above it.](docs/assets/folder-en.png)
+
+</details>
 
 ### Find a line of code
 
@@ -203,7 +242,12 @@ These hover previews show sample files. Word displays a document excerpt and Exc
 
 Open **Settings → Preview rules**. For example, hold <kbd>Shift</kbd> to preview a video silently, then pin it with <kbd>Ctrl+Alt+P</kbd> to hear it on your chosen display. The two example folders below stay out of previews, including their subfolders.
 
+<details>
+<summary>Preview rules screenshot</summary>
+
 ![Preview rules with sound only when pinned, Shift to preview, a 2560 × 1080 display and two excluded folders.](docs/assets/rules-en.png)
+
+</details>
 
 ### Themes and languages
 
@@ -344,7 +388,7 @@ Open **Preview rules** at the bottom of Settings. Press **F4** to open a focused
 | Playback volume | 0–100% for audio and video. Set 0% to mute. |
 | Autoplay audio and video | Start playback on hover, or open paused and play from a pinned window. |
 | Loop videos | Restart videos after playback ends. Enabled by default; available in Settings and the tray menu. Pausing or leaving a hover preview stops playback. Audio is not looped. |
-| Enabled file types | Independently enable images/GIFs, documents/design projects, text/code, audio and video. |
+| Enabled file types | Choose which previews to show for images and GIFs, documents and design projects, text and code, audio, video and folders. |
 | Windows file tooltips | Off by default. Turn this on to allow Windows file descriptions in Explorer and on the desktop, including while hover previews are paused. |
 | Appearance | Dark, light or translucent. Turn off **Use Windows accent color** to restore your custom color or the default pink. |
 | Animations | Enable or disable interface motion in Settings or the tray menu. Enabled by default. |

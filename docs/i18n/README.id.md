@@ -31,7 +31,12 @@ Jalankan **DesktopHover.exe**. Arahkan penunjuk ke foto, dokumen, atau video di 
 
 Arahkan penunjuk ke arsip **.7z**, **.rar**, atau **.zip** untuk melihat folder, lokasi berkas, dan ukuran sebelum dikompresi. Untuk mencari foto tanpa mengekstrak arsip, sematkan jendela, tekan **Ctrl+F**, lalu ketik **.png**.
 
+<details>
+<summary>Tangkapan layar pratinjau arsip</summary>
+
 ![Lokasi · Ukuran · Fjord.7z](../assets/archives/id.png)
+
+</details>
 
 Tabel menampilkan hingga 4.096 entri. Untuk 7z dan RAR, aplikasi menggunakan pembaca arsip Windows atau 7-Zip yang terpasang. Daftar berkas terenkripsi mungkin tidak dapat ditampilkan.
 
@@ -41,9 +46,14 @@ Tabel menampilkan hingga 4.096 entri. Untuk 7z dan RAR, aplikasi menggunakan pem
 
 Secara bawaan, sudut jendela dan gambar membulat. Perubahan juga langsung berlaku pada jendela yang disematkan. Nonaktifkan agar sudut jendela dan gambar menjadi siku-siku.
 
+<details>
+<summary>Bandingkan sudut membulat dan siku-siku</summary>
+
 | Membulat | Siku-siku |
 | :---: | :---: |
 | ![Membulat](../assets/hover-round.png) | ![Siku-siku](../assets/hover-square.png) |
+
+</details>
 
 ## Pintasan papan ketik
 
